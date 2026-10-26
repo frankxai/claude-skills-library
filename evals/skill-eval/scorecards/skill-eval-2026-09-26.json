@@ -1,0 +1,424 @@
+{
+  "runId": "skill-eval-2026-09-26",
+  "ranAt": "2026-09-26",
+  "nextRunDue": "2026-10-26",
+  "cadence": "monthly + on skill change",
+  "antiGoodhart": "These numbers describe how skills transfer across models; do not tune skills to the rubric.",
+  "budgetUsd": 2,
+  "spentUsd": 0,
+  "knownSpentUsd": 0,
+  "spendKnown": true,
+  "budgetBreached": false,
+  "lanes": [
+    {
+      "lane": "anthropic/claude-opus-5.5",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    },
+    {
+      "lane": "openai/gpt-6-luna",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    },
+    {
+      "lane": "google/gemini-3.8-flash",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    },
+    {
+      "lane": "zai/glm-5.3",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family",
+        "hosts pinned to baseten, fireworks, deepinfra, modal, crusoe, digitalocean"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    },
+    {
+      "lane": "deepseek/deepseek-v4.1-flash",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family",
+        "hosts pinned to baseten, fireworks, deepinfra, modal, parasail"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    },
+    {
+      "lane": "moonshotai/kimi-k3",
+      "verdict": "UNAVAILABLE",
+      "metrics": [
+        {
+          "name": "pass_rate",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "mean_rubric",
+          "value": null,
+          "sourceLane": "evals/skill-eval/run.mjs"
+        },
+        {
+          "name": "metered_cost_usd",
+          "value": 0,
+          "sourceLane": "gateway /v1/models list prices x reported usage"
+        }
+      ],
+      "caveats": [
+        "n=0 graded of 10 cases",
+        "one task per skill; rubric graded by a single model from another family"
+      ],
+      "weakness": "Tests the skill as a system prompt, not whether a harness triggers it on its own.",
+      "results": [
+        {
+          "skill": "free-skills/ui-ux-design-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/social-media-strategy",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/mcp-architecture",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/langgraph-patterns",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/nextjs-react-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/product-management-expert",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/claude-sdk",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/suno-ai-mastery",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/video-production-workflow",
+          "status": "unavailable"
+        },
+        {
+          "skill": "free-skills/feynman-thinking",
+          "status": "unavailable"
+        }
+      ]
+    }
+  ]
+}
