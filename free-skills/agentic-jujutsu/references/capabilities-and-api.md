@@ -368,7 +368,9 @@ for (let i = 1; i <= 10; i++) {
 
 ## Performance Characteristics
 
-| Metric | Git | Agentic Jujutsu |
+These figures are reported by the package author. This library has not reproduced them; treat them as claims to test on your own workload, not as measurements.
+
+| Metric | Git | Agentic Jujutsu (vendor-reported) |
 |--------|-----|-----------------|
 | Concurrent commits | 15 ops/s | 350 ops/s (23x) |
 | Context switching | 500-1000ms | 50-100ms (10x) |

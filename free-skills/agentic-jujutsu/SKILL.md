@@ -1,22 +1,22 @@
 ---
 name: agentic-jujutsu
-description: Quantum-resistant, self-learning version control for AI agents, with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/versioning, coordinating multiple agents over shared state, or building experience-replay and learning loops into an agentic system.
+description: Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/versioning, coordinating multiple agents over shared state, or building experience-replay and learning loops into an agentic system.
 metadata:
   version: "2.3.2"
 ---
 
 # Agentic Jujutsu - AI Agent Version Control
 
-> Quantum-ready, self-learning version control designed for multiple AI agents working simultaneously without conflicts.
+> Self-learning version control for multiple AI agents working at the same time, built on Jujutsu's lock-free model.
 
 ## When to Use This Skill
 
 Use **agentic-jujutsu** when you need:
 - ✅ Multiple AI agents modifying code simultaneously
-- ✅ Lock-free version control (23x faster than Git)
+- ✅ Lock-free version control (no index lock between agents)
 - ✅ Self-learning AI that improves from experience
-- ✅ Quantum-resistant security for future-proof protection
-- ✅ Automatic conflict resolution (87% success rate)
+- ✅ SHA3-512 integrity fingerprints (the package labels them quantum-resistant)
+- ✅ Automatic conflict resolution (the package reports a success rate; this library has not measured it)
 - ✅ Pattern recognition and intelligent suggestions
 - ✅ Multi-agent coordination without blocking
 

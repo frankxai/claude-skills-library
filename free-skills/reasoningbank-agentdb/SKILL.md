@@ -1,15 +1,15 @@
 ---
 name: reasoningbank-agentdb
-description: "Implement ReasoningBank adaptive learning with AgentDB's 150x faster vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems."
+description: "Implement ReasoningBank adaptive learning with the AgentDB vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems."
 ---
 
 # ReasoningBank with AgentDB
 
 ## What This Skill Does
 
-Provides ReasoningBank adaptive learning patterns using AgentDB's high-performance backend (150x-12,500x faster). Enables agents to learn from experiences, judge outcomes, distill memories, and improve decision-making over time with 100% backward compatibility.
+Provides ReasoningBank adaptive learning patterns on the AgentDB vector backend. Enables agents to learn from experiences, judge outcomes, distill memories, and improve decision-making over time.
 
-**Performance**: 150x faster pattern retrieval, 500x faster batch operations, <1ms memory access.
+**Performance**: AgentDB's author reports large speedups over a plain store; this library has not reproduced them, so benchmark on your own data before relying on them.
 
 ## Prerequisites
 
@@ -296,6 +296,8 @@ const newMemories = await distillMemories(
 ---
 
 ## Performance Characteristics
+
+Figures below are reported by the AgentDB author and have not been reproduced here.
 
 - **Pattern Search**: 150x faster (100µs vs 15ms)
 - **Memory Retrieval**: <1ms (with cache)
