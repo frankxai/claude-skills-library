@@ -11,6 +11,7 @@ library that ships both, with provenance pinned to commits, counts that check th
 hooks that block "done" until the evidence exists.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+[![skills.sh](https://skills.sh/b/frankxai/claude-skills-library)](https://skills.sh/frankxai/claude-skills-library)
 [![Skills](https://img.shields.io/badge/skills-117-blue.svg)](docs/CATALOG.md)
 [![Packs](https://img.shields.io/badge/packs-8-06b6d4.svg)](#packs-skills-that-enforce)
 [![Runtimes](https://img.shields.io/badge/runtimes-6-blueviolet.svg)](#works-with-six-runtimes)
@@ -66,6 +67,8 @@ npx skills add frankxai/claude-skills-library
 npx skills add frankxai/skills            # AI architects: MCP, orchestration, model routing
 npx skills add frankxai/creator-skills    # creators: video, music, images, brand voice
 ```
+
+Every top-level skill has its own row on the [skills.sh listing](https://skills.sh/frankxai/claude-skills-library), with live install counts.
 
 ```bash
 # 3. Clone and copy only what you want
