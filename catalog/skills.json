@@ -85,7 +85,7 @@
         },
         {
           "name": "agentic-jujutsu",
-          "description": "Quantum-resistant, self-learning version control for AI agents, with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/versioning, coordinating multiple agents over shared state, or building experience-replay and learning loops into an agentic system.",
+          "description": "Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/versioning, coordinating multiple agents over shared state, or building experience-replay and learning loops into an agentic system.",
           "path": "free-skills/agentic-jujutsu",
           "version": "2.3.2",
           "hasEvals": false,
@@ -1419,7 +1419,7 @@
         },
         {
           "name": "reasoningbank-agentdb",
-          "description": "Implement ReasoningBank adaptive learning with AgentDB's 150x faster vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems.",
+          "description": "Implement ReasoningBank adaptive learning with the AgentDB vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems.",
           "path": "free-skills/reasoningbank-agentdb",
           "version": null,
           "hasEvals": false,
