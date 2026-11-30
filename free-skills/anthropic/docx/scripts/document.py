@@ -44,6 +44,10 @@ from .utilities import XMLEditor
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 
 
+def _generate_hex_id():
+    """Generate a random 8-character hexadecimal identifier (for w14:paraId)."""
+    return "".join(random.choice("0123456789ABCDEF") for _ in range(8))
+
 class DocxXMLEditor(XMLEditor):
     """XMLEditor that automatically applies RSID, author, and date to new elements.
 
