@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 1,
-    "skills": 117,
+    "skills": 118,
     "skillsWithEvals": 28,
     "skillsWithEvalVerdict": 23,
     "skillsWithVersion": 61,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 117,
+      "skillCount": 118,
       "skills": [
         {
           "name": "acos-meta",
@@ -457,6 +457,20 @@
             "path": "free-skills/cacos"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/cacos@1.0.0"
+        },
+        {
+          "name": "character-visual-lock",
+          "description": "Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sprites, brand characters. Triggers include \"keep this character consistent\", \"the face changed between renders\", \"same character different image\", \"character sheet\", \"lock the design\", \"why does she look different here\". Produces a five-part lock (silhouette, hex palette, face, wardrobe, one tie-breaker mark) plus a mandatory forbidden list, and validates it before any generation is spent.",
+          "path": "free-skills/character-visual-lock",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/character-visual-lock"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/character-visual-lock"
         },
         {
           "name": "claude-sdk",
