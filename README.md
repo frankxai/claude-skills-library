@@ -39,6 +39,7 @@ Two doors are open right now:
 
 - [Operator lab waitlist](https://frankx.ai/community): join the waitlist at frankx.ai/community.
 - [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
+- [Build your own retrieval memory](https://github.com/AI-Architect-Academy/track-01-memory-that-holds): a free 90-minute track with no API key. You finish with working retrieval, citations, and a refusal path that `node check.mjs` verifies.
 
 For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md) for which ones are best formed today.
 
