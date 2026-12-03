@@ -54,21 +54,10 @@ For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md
 
 Three ways in. Pick one.
 
-**Which harness are you on?**
-
-| Harness | Use | Why |
-| --- | --- | --- |
-| Claude Code | 1 (plugin) or 2 | The plugin marketplace is a Claude Code mechanism; it is the only path that auto-updates |
-| Codex | 2 | Run the command, select Codex at the prompt |
-| GitHub Copilot | 2 | Same command, same prompt |
-| Cursor | 2 | Same |
-| Gemini CLI | 2 | Same |
-| Windsurf | 2 | Same |
-| Anything else that reads Agent Skills | 3 | Clone and copy the folder |
-
-Path 2 is one command for every non-Claude harness — `npx skills add` asks which runtime you
-are on and writes the skills where that runtime reads them. Path 1 is Claude Code only.
-Path 3 always works and is the only path that lets you take a single skill.
+**Not on Claude Code?** Paths 2 and 3 are portable. The six runtime adapters — including the
+per-skill MCP wrap for Codex, the template for Gemini CLI and the convert step for Cursor —
+are documented in [Works with six runtimes](#works-with-six-runtimes). Use this section only
+for the command; use that one for what your runtime needs around it.
 
 ```text
 # 1. Claude Code plugin — auto-updating, skills discovered on their own
