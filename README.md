@@ -45,11 +45,13 @@ For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md
 ## Install
 
 > [!IMPORTANT]
-> **Skills that ship with their evals.** The first skill from this library is being packaged with its
-> full promptfoo eval suite and the run output that shows exactly where it fails. If you would pay
-> for skills that arrive proven, say which one should be first and what that is worth to you:
-> **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)**. Two
-> steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
+> **Skills that ship with their evals.** Ten skills from this library are packaged with their eval
+> cases, a no-plugin baseline and the recorded output of the first run:
+> [`packs/skills-with-evals`](packs/skills-with-evals). On that run no skill passed the verdict rule,
+> and [the results](packs/skills-with-evals/RESULTS.md) say why, case by case. If you would pay for
+> skills that arrive with a passing record, say which one should be rerun first and what that is worth
+> to you: **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)**.
+> Two steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
 
 Three ways in. Pick one.
 
@@ -57,6 +59,9 @@ Three ways in. Pick one.
 # 1. Claude Code plugin — auto-updating, skills discovered on their own
 /plugin marketplace add frankxai/claude-skills-library
 /plugin install claude-skills-library@claude-skills-library
+
+# or only the ten skills that carry eval cases and a recorded run
+/plugin install skills-with-evals@claude-skills-library
 ```
 
 ```bash
@@ -153,10 +158,13 @@ whether it has moved upstream since. This library is built around those gaps.
 | Scheduled agents | "Report your findings" | A digest primitive that fails the run if nothing durable was written |
 
 The honest gap on our side: **evals**. All 117 in this library read well. 28 now ship an eval
-suite; none ships recorded results from running one. A case file is a claim about behaviour, not
-evidence of it, and the catalog counts suites rather than verdicts. Running them on a model and
-publishing where they fail is the next moat and the first bet in
-[`docs/STRATEGY.md`](docs/STRATEGY.md).
+suite, and ten of those have a recorded run against a no-plugin baseline in
+[`packs/skills-with-evals`](packs/skills-with-evals). Seven reached a verdict before the cost ceiling stopped it,
+and none passed: two showed lift but timed out, two added nothing over a baseline that already knew
+the material, one never fired, and two had cases that assumed files the sandbox did not have. A case
+file is a claim about behaviour, not evidence of it, and the catalog counts suites rather than
+verdicts. Rerunning the fixed cases with a judge from a second provider, and publishing where they
+still fail, is the first bet in [`docs/STRATEGY.md`](docs/STRATEGY.md).
 
 ---
 
@@ -377,13 +385,15 @@ Yes. See [`runtimes/`](runtimes/) for Antigravity, OpenCode, Codex, Gemini CLI, 
 Every first-party skill here is free and MIT. That is not changing. Skills under `free-skills/anthropic/` keep Anthropic's own terms.
 
 A skill is prose until something tests it. The idea on the table: a pack where every skill ships
-with its eval suite, the cases it passes, and the cases it fails. There is no paid product today.
-Before building one, say whether it should exist, and name the band.
+with its eval suite, the cases it passes, and the cases it fails. The first version is already in
+this repo and free: [`packs/skills-with-evals`](packs/skills-with-evals), ten skills, their cases,
+the summary script and the full output of a run in which none of them passed. There is no paid
+product today. Before building one, say whether it should exist, and name the band.
 
 **[Tell us what it is worth](https://github.com/frankxai/claude-skills-library/discussions/new?category=ideas&title=Skills%20with%20evals)**
 
-The first fifty people to answer get one skill with its full eval suite and run output, free. At
-fifty answers the eval harness is published open-source regardless.
+Answers decide which skill is rerun first. Nothing is held back for people who answer: the cases,
+the script and the record are MIT like the rest of the library.
 
 ---
 
