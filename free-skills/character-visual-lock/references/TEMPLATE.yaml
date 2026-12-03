@@ -1,0 +1,64 @@
+# Copy this, fill every <angle bracket>, delete this comment.
+# Canon wins over any lock: if the lock and the source material disagree, the
+# source is right and the lock is a bug.
+
+id: <kebab-case-id>
+name: <Character Name>
+origin: <where this character comes from, or "original">
+canon_status: derived          # derived | canon
+approval: unapproved           # unapproved | approved-by-<owner>
+
+fixed:
+  # One sentence. Readable in pure black at thumbnail size.
+  silhouette: >-
+    <outline, posture, what they carry, the one shape that identifies them>
+
+  # Seven minimum: skin, hair, primary garment, secondary garment, accent,
+  # metal/hardware, effect/glow. Each carries the phrase it was derived from.
+  palette:
+    - hex: "#000000"
+      from: "<the phrase that produced this colour>"
+      used_for: <skin | hair | garment | accent | hardware | effect>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    - hex: "#000000"
+      from: "<phrase>"
+      used_for: <...>
+    derived: true
+
+  face:
+    eyes: "<colour, quality, and any conditional change>"
+    hair: "<colour, length, style, and how it is worn by default>"
+    skin: "<tone, texture, any permanent marks>"
+
+  wardrobe: "<default state, not the formal one>"
+
+  # The tie-breaker. Asymmetrical. Specific enough that it cannot be guessed.
+  mark: >-
+    <the single detail that proves two images are the same person>
+
+variable:
+  - pose
+  - setting
+  - lighting
+  - <conditional effect, if any>
+
+forbidden:
+  - <the drift you have already seen>
+  - <what the model adds by default that contradicts this character>
+  - <an off-brand guard for the setting>
+
+reference_images: []   # two minimum before this lock can hold identity

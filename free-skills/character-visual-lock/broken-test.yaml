@@ -1,0 +1,65 @@
+# Worked example. Seven hex values, one asymmetrical mark, a real refusal list.
+# The mark is the whole point: a scar in a named place is a person; "beautiful"
+# is a stock photo.
+
+id: example-sable-quill
+name: Sable Quill
+origin: original example, not from any existing canon
+canon_status: derived
+approval: unapproved
+
+fixed:
+  silhouette: >-
+    Narrow, upright, always carrying something - a ledger, a lamp, a folded map. One shoulder
+    sits higher than the other from a decade of carrying weight on that side.
+
+  palette:
+    - hex: "#4a3527"
+      from: "deep brown, sun-worn"
+      used_for: skin
+    - hex: "#1a1410"
+      from: "black, cut short and uneven"
+      used_for: hair
+    - hex: "#2f3a46"
+      from: "slate coat, worn at the cuffs"
+      used_for: primary garment
+    - hex: "#6b5a43"
+      from: "leather satchel, oiled dark"
+      used_for: secondary garment
+    - hex: "#c2792a"
+      from: "amber lamp-glow she carries, never lit in daylight"
+      used_for: accent
+    - hex: "#9aa0a6"
+      from: "brass fittings, tarnished"
+      used_for: hardware
+    - hex: "#e8d9b"
+      from: "paper, always a folded page in the left hand"
+      used_for: prop
+    derived: true
+
+  face:
+    eyes: "Grey-brown, one pupil larger than the other and permanently so."
+    hair: "Black, short, cut unevenly by her own hand."
+    skin: "Deep brown, sun-worn, a burn scar on the right forearm from a lamp accident."
+
+  wardrobe: "Slate coat worn at the cuffs, oiled leather satchel across the body, no jewellery."
+
+  mark: >-
+    The uneven pupils, and a burn scar on the right forearm that she never covers. Both are
+    visible in any three-quarter view; neither can be inferred from a description.
+
+variable:
+  - pose
+  - setting
+  - whether the lamp is lit (it is not, in daylight)
+  - lighting
+
+forbidden:
+  - symmetrical pupils
+
+  - a tailored or new-looking coat
+  - the lamp lit in daylight
+  - a clean or unscarred right forearm
+
+
+reference_images: []
