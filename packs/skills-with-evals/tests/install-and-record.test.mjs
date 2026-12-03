@@ -17,7 +17,12 @@ const rows = (markdown) =>
     .split('\n')
     .filter((line) => line.startsWith('| ') && !line.startsWith('| Skill') && !line.startsWith('|---'))
     .map((line) => line.split('|').slice(1, -1).map((cell) => cell.trim()));
-const number = (cell) => (cell === 'n/a' ? null : Number(cell));
+// Number('') is 0, so an emptied cell would pass as a measured zero. Only n/a or a decimal is a score.
+const number = (cell) => {
+  if (cell === 'n/a') return null;
+  assert.match(cell, /^[+-]?\d+\.\d{2}$/, `not a score: "${cell}"`);
+  return Number(cell);
+};
 
 describe('skills-with-evals: installable from the marketplace', () => {
   const marketplace = JSON.parse(read(REPO, '.claude-plugin', 'marketplace.json'));
