@@ -1,4 +1,7 @@
-<p align="center"><img src=".github/assets/hero.svg" width="100%" alt="Claude Skills Library hero banner"/></p>
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
+  <img src=".github/assets/hero-dark.png" width="100%" alt="Claude Skills Library: a skills library that shows its work. Each skill climbs a four-rung proof ladder: validated, structured, specified, proven.">
+</picture>
 
 <div align="center">
 
@@ -18,7 +21,7 @@ hooks that block "done" until the evidence exists.
 [![Pack tests](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[**Install**](#install) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
+[**Install**](#install) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
 
 **[Subscribe to the Waitlist](https://www.frankx.ai/waitlist?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**
 
@@ -26,31 +29,7 @@ hooks that block "done" until the evidence exists.
 
 ---
 
-> [!TIP]
-> **Free before you pay.** Six free assets sit beside the paid packs and none is a teaser: a worked
-> revenue loop with its arithmetic and a 30-day kill criterion, a real claims audit against a live
-> page with file and line numbers, three prompt patterns that survive regeneration, one complete
-> business pack, and the MIT open-core plugin kernel.
-> **[Start with one](https://www.agenticincome.ai/offers).**
-
-## Where to start
-
-Two doors are open right now:
-
-- [Operator lab waitlist](https://frankx.ai/community): join the waitlist at frankx.ai/community.
-- [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
-- [Build your own retrieval memory](https://github.com/AI-Architect-Academy/track-01-memory-that-holds): a free 90-minute track with no API key. You finish with working retrieval, citations, and a refusal path that `node check.mjs` verifies.
-
-For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md) for which ones are best formed today.
-
 ## Install
-
-> [!IMPORTANT]
-> **Skills that ship with their evals.** The first skill from this library is being packaged with its
-> full promptfoo eval suite and the run output that shows exactly where it fails. If you would pay
-> for skills that arrive proven, say which one should be first and what that is worth to you:
-> **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)**. Two
-> steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
 
 Three ways in. Pick one.
 
@@ -91,6 +70,50 @@ Some skills are namespaced (`free-skills/anthropic/pdf`). Copy the folder that d
 "Review this PR with the github-code-review skill."
 "Run the verification-quality skill before you call this done."
 ```
+
+---
+
+## The proof ladder
+
+Every skill states how far it has been proven, and the rung is read from what its folder contains,
+never from a label someone typed. The catalog site shows the rung on every skill, and
+[`scripts/check_counts.py`](scripts/check_counts.py) fails the build when this table drifts from the tree.
+
+| Rung | What earns it | Skills |
+|---|---|---:|
+| **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 118 |
+| **Structured** | Ships `references/` or `scripts/`, loaded only when the skill fires | 60 |
+| **Specified** | Ships an eval suite: cases that say what the skill must and must not do | 23 |
+| **Proven** | Ships a recorded eval run with a pass rate | 0 |
+
+The last row is the honest one. Recorded runs are the next rung, and the
+[strategy](docs/STRATEGY.md) puts them ahead of adding more skills.
+
+---
+
+## Where to start
+
+Two doors are open right now:
+
+- [Operator lab waitlist](https://frankx.ai/community): join the waitlist at frankx.ai/community.
+- [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
+- [Build your own retrieval memory](https://github.com/AI-Architect-Academy/track-01-memory-that-holds): a free 90-minute track with no API key. You finish with working retrieval, citations, and a refusal path that `node check.mjs` verifies.
+
+For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md) for which ones are best formed today.
+
+> [!TIP]
+> **Free before you pay.** Six free assets sit beside the paid packs and none is a teaser: a worked
+> revenue loop with its arithmetic and a 30-day kill criterion, a real claims audit against a live
+> page with file and line numbers, three prompt patterns that survive regeneration, one complete
+> business pack, and the MIT open-core plugin kernel.
+> **[Start with one](https://www.agenticincome.ai/offers).**
+
+> [!IMPORTANT]
+> **Skills that ship with their evals.** The first skill from this library is being packaged with its
+> full promptfoo eval suite and the run output that shows exactly where it fails. If you would pay
+> for skills that arrive proven, say which one should be first and what that is worth to you:
+> **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)**. Two
+> steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
 
 ---
 
@@ -306,7 +329,9 @@ is recorded in [`ABSORBED.md`](ABSORBED.md).
 
 ## Catalog site
 
-`scripts/generate_site.py` renders the catalog to `docs/index.html`. It deploys as a static site to
+`scripts/generate_site.py` renders the catalog to `docs/index.html`. Every skill shows its rung on the proof ladder,
+opens into a sheet with the command that installs it alone, and deep-links as `#skill=<name>`. The
+visual system (tokens, type, components) is documented in [`docs/DESIGN.md`](docs/DESIGN.md). It deploys as a static site to
 Vercel with the committed [`vercel.json`](vercel.json), or to GitHub Pages from the `docs/` folder.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Ffrankxai%2Fclaude-skills-library)
