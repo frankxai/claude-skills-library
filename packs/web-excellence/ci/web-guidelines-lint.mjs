@@ -32,11 +32,20 @@
 //     "bannedHex": ["#ab47c7", "#43bfe3"],  // error on any added line using one
 //     "gradientText": "error",              // "warn" (default) | "error" | "off"
 //     "maxFontFamilies": 3,                 // whole repo, not just added lines
-//     "fontScanIgnore": ["public/games/"]   // path prefixes the font count skips
+//     "fontScanIgnore": ["public/games/"],  // path prefixes the font count skips
+//     "maxRadius": 4,                       // px; larger corners error (pills/circles exempt)
+//     "rawBlur": "error",                   // backdrop blur not routed through a var()
+//     "glowShadow": "warn"                  // zero-offset halo box-shadow
 //   }
 //
 // Any other key (except `$`-prefixed metadata such as `$schema`) is a
 // malformed config and exits 2, so a misspelt key cannot disarm a check.
+//
+// maxRadius, rawBlur and glowShadow are the three generated-UI signatures a
+// brand with a decided material can rule out mechanically: soft 16-28px card
+// corners on a square-cornered brand, a fresh blur value per component instead
+// of one glass token, and the zero-offset coloured halo. All three are off
+// unless the repo sets them, and all three are ratchets like every line rule.
 //
 // font-family-budget is the one check that is not a ratchet: a family budget is
 // a property of the whole site, so it counts every tracked file. A repo that
@@ -118,7 +127,7 @@ const files = candidates.filter(f => {
 // A config that is present but wrong exits 2. Silently falling back to the
 // defaults would turn a typo into a gate that looks armed and checks nothing.
 const BRAND_CONFIG = '.claude/ci/brand-lint.json';
-const BRAND_KEYS = ['bannedHex', 'gradientText', 'maxFontFamilies', 'fontScanIgnore'];
+const BRAND_KEYS = ['bannedHex', 'gradientText', 'maxFontFamilies', 'fontScanIgnore', 'maxRadius', 'rawBlur', 'glowShadow'];
 function loadBrandConfig() {
   if (!existsSync(BRAND_CONFIG)) return {};
   const fail = why => {
@@ -152,7 +161,16 @@ function loadBrandConfig() {
   if (!Array.isArray(ignore) || ignore.some(p => typeof p !== 'string' || !p.trim())) {
     fail('fontScanIgnore must be an array of non-empty path prefixes');
   }
+  if (has('maxRadius') && !(Number.isInteger(cfg.maxRadius) && cfg.maxRadius >= 0)) {
+    fail('maxRadius must be a non-negative integer (pixels)');
+  }
+  for (const k of ['rawBlur', 'glowShadow']) {
+    if (has(k) && !['warn', 'error', 'off'].includes(cfg[k])) fail(`${k} must be "warn", "error" or "off"`);
+  }
   return {
+    maxRadius: has('maxRadius') ? cfg.maxRadius : undefined,
+    rawBlur: has('rawBlur') ? cfg.rawBlur : 'off',
+    glowShadow: has('glowShadow') ? cfg.glowShadow : 'off',
     bannedHex: hex.map(h => h.replace(/^#/, '').toLowerCase()),
     gradientText: has('gradientText') ? cfg.gradientText : 'warn',
     maxFontFamilies: has('maxFontFamilies') ? cfg.maxFontFamilies : undefined,
@@ -530,6 +548,73 @@ if (brand.gradientText !== 'off') {
     /background-clip\s*:\s*text|(?:^|["'`\s:])bg-clip-text(?:[\s"'`/]|$)|[bB]ackgroundClip\s*:\s*['"]text['"]/,
     'gradient-clipped text — a generated-UI signature; set headings in a solid colour',
     null, scope => /gradient|\bbg-(?:linear|radial|conic)(?:-|\b)/i.test(scope)]);
+}
+
+// --------------------------------------------------- material signatures
+// A corner is a pill (>= 999px, or a percentage) or a circle by intent; those
+// never count against maxRadius. rem/em are read at 16px.
+const PX_PER = { px: 1, rem: 16, em: 16 };
+function radiusOver(line, max) {
+  const out = [];
+  for (const m of line.matchAll(/border(?:-(?:top|bottom|start|end)-(?:left|right|start|end))?-radius\s*:\s*([^;}"'`]+)/gi)) {
+    for (const v of m[1].matchAll(/(-?[\d.]+)(px|rem|em)\b/g)) {
+      const px = parseFloat(v[1]) * PX_PER[v[2]];
+      if (px > max && px < 999) out.push(`${v[1]}${v[2]}`);
+    }
+  }
+  // Tailwind v4 scale. rounded-full and rounded-none are intent, not drift.
+  const TW = { xs: 2, sm: 4, '': 4, md: 6, lg: 8, xl: 12, '2xl': 16, '3xl': 24, '4xl': 32 };
+  for (const m of line.matchAll(/(?:^|["'`\s:])rounded(?:-(?:[trblse]|tl|tr|bl|br|ss|se|es|ee))?(?:-(xs|sm|md|lg|xl|2xl|3xl|4xl))?(?=[\s"'`/]|$)/g)) {
+    const px = TW[m[1] ?? ''];
+    if (px > max) out.push(`rounded${m[1] ? '-' + m[1] : ''}`);
+  }
+  for (const m of line.matchAll(/(?:^|["'`\s:])rounded(?:-[a-z]{1,2})?-\[([\d.]+)(px|rem)\]/g)) {
+    const px = parseFloat(m[1]) * PX_PER[m[2]];
+    if (px > max && px < 999) out.push(`rounded-[${m[1]}${m[2]}]`);
+  }
+  return out;
+}
+if (brand.maxRadius !== undefined) {
+  const max = brand.maxRadius;
+  const re = { test: line => radiusOver(line, max).length > 0, exec: line => [radiusOver(line, max)[0]] };
+  RULES.push(['max-radius', 'error', re,
+    line => `corner ${radiusOver(line, max).join(', ')} is over this repo's maxRadius ${max}px (${BRAND_CONFIG}) — use a radius token; pills and circles are exempt`]);
+}
+
+// A blur written as a literal is a new material. The one glass token is
+// written blur(var(--…)); `none` and Tailwind's arbitrary-var form pass.
+if (brand.rawBlur !== 'off') {
+  RULES.push(['raw-blur', brand.rawBlur,
+    /backdrop-filter\s*:[^;]*blur\(\s*[\d.]+|[bB]ackdropFilter\s*:\s*['"`][^'"`]*blur\(\s*[\d.]+|(?:^|["'`\s:])backdrop-blur(?:-(?:xs|sm|md|lg|xl|2xl|3xl))?(?=[\s"'`/]|$)|(?:^|["'`\s:])backdrop-blur-\[[\d.]+/,
+    `literal backdrop blur — route it through the repo's one glass token, e.g. blur(var(--glass-blur)) (${BRAND_CONFIG})`]);
+}
+
+// The halo: a non-inset shadow layer with both offsets zero and a real blur.
+// A 0 0 0 Npx ring (spread only) is a focus or border ring and passes.
+function glowLayer(line) {
+  const decl = /box-shadow\s*:\s*([^;}]+)|[bB]oxShadow\s*:\s*['"`]([^'"`]+)|(?:^|["'`\s:])shadow-\[([^\]]+)\]/g;
+  for (const m of line.matchAll(decl)) {
+    const value = (m[1] ?? m[2] ?? m[3].replace(/_/g, ' '));
+    let depth = 0, cur = '';
+    const layers = [];
+    for (const c of value) {
+      if (c === '(') depth++;
+      if (c === ')') depth--;
+      if (c === ',' && depth === 0) { layers.push(cur); cur = ''; } else cur += c;
+    }
+    layers.push(cur);
+    for (const l of layers) {
+      const t = l.trim();
+      if (/^inset\b|\binset$/.test(t)) continue;
+      const g = /^0(?:px)?\s+0(?:px)?\s+([\d.]+)(px|rem)/.exec(t);
+      if (g && parseFloat(g[1]) * PX_PER[g[2]] >= 8) return true;
+    }
+  }
+  return false;
+}
+if (brand.glowShadow !== 'off') {
+  RULES.push(['glow-shadow', brand.glowShadow, { test: glowLayer, exec: l => (glowLayer(l) ? [''] : null) },
+    'zero-offset halo shadow — a generated-UI signature; express state with a hairline, a fill or a token shadow'] );
 }
 
 // Rules that match a whole JSX tag rather than a bare pattern. Prettier breaks
