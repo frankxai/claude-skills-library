@@ -614,7 +614,7 @@
         },
         {
           "name": "feynman-thinking",
-          "description": "Transform Claude into a Feynman mentor. Focuses on simple explanations, architectural models, Socratic questioning, and stripping away unnecessary complexity. Triggers on: feynman, feynman alignment, explain simply, explain architecture, explain logic, explain concept, build mental model.",
+          "description": "Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socratic questions that expose hidden assumptions, then flags needless abstraction. Use when the user asks to explain something simply, \"Feynman style\", to build a mental model of a system, to explain an architecture to a junior developer, or to challenge a design for over-engineering. Do not use for mechanical edits (renames, typo fixes, formatting, format conversions), boilerplate config, or when the user asks for code only without an explanation.",
           "path": "free-skills/feynman-thinking",
           "version": "2.0.0",
           "hasEvals": true,
@@ -1050,7 +1050,7 @@
         },
         {
           "name": "model-routing",
-          "description": "Intelligent model selection — routes tasks to Haiku (fast/cheap), Sonnet (balanced), or Opus (complex/strategic) by analyzing task complexity. Use when deciding which model to run, optimizing cost vs quality, or building a tiered routing layer.",
+          "description": "Picks the Claude model tier (Haiku, Sonnet, Opus, Fable) and effort level for a task class, with current model IDs and per-token prices. Use when the user asks which Claude model to run, wants to cut API or agent spend by routing work to cheaper tiers, needs exact model IDs or prices for a routing table, or is setting the model on a subagent or Task call. Do not use for ordinary coding, ORM or database \"models\", ML model training, or general cost questions that do not involve choosing a Claude model.",
           "path": "free-skills/model-routing",
           "version": "1.0.0",
           "hasEvals": true,
