@@ -89,6 +89,27 @@ def count_packs() -> int:
     )
 
 
+LADDER_ROW = re.compile(r"^\| \*\*(Validated|Structured|Specified|Proven)\*\* \|.*\| (\d+) \|$", re.M)
+
+
+def check_ladder(text: str, failures: list[str]) -> int:
+    """The proof-ladder table: each rung's count is the skills at or above it,
+    computed the same way the catalog site computes it."""
+    from generate_site import LEVELS, build_data
+    levels = [lv[0] for lv in LEVELS]
+    data = build_data()
+    truth = {name: sum(1 for r in data if r["level"] >= i + 1) for i, name in enumerate(levels)}
+    rows = LADDER_ROW.findall(text)
+    seen = {name for name, _ in rows}
+    for name, count in rows:
+        if int(count) != truth[name]:
+            failures.append(f"README.md: proof ladder '{name}' says {count}; there are {truth[name]}.")
+    for name in levels:
+        if name not in seen:
+            failures.append(f"README.md: proof ladder has no '{name}' row — an unmatched row checks nothing.")
+    return len(rows)
+
+
 def main() -> int:
     skills = collect()
     truth = len(skills)
@@ -98,6 +119,7 @@ def main() -> int:
     failures: list[str] = []
 
     category_rows = check_categories(text, skills, failures)
+    ladder_rows = check_ladder(text, failures)
 
     for label, rx in PACK_COUNT_CLAIMS:
         found = rx.findall(text)
@@ -145,7 +167,8 @@ def main() -> int:
     pack_claims = sum(len(rx.findall(text)) for _, rx in PACK_COUNT_CLAIMS)
     print(f"OK: {claims} README count claim(s) agree with {truth} skills "
           f"across {cats} categories; {category_rows} category row(s) agree; "
-          f"{pack_claims} claim(s) agree with {pack_truth} packs.")
+          f"{pack_claims} claim(s) agree with {pack_truth} packs; "
+          f"{ladder_rows} proof-ladder row(s) agree.")
     return 0
 
 

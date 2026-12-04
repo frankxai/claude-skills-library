@@ -36,6 +36,13 @@ Describe any executable helpers and whether the agent should **run** or **read**
 
 - `scripts/do_thing.py` — run to perform X deterministically.
 
+## Evals (optional, and how a skill climbs the proof ladder)
+
+A skill with `references/` or `scripts/` is *Structured*. Add `evals/<case-name>/case.yaml`
+files and it becomes *Specified*: at least one case where it must fire and one where it must
+not. Commit a recorded run under `results/` and it becomes *Proven*. The catalog site reads the
+rung from the folder; see `docs/DESIGN.md`.
+
 ## Examples (optional)
 
 Show one or two worked examples so the agent can pattern-match the desired output.
