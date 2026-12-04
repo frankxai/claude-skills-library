@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/fleet-worktree-supervision",
+  "source": {
+    "repository": "https://github.com/ComposioHQ/agent-orchestrator",
+    "commit": "94437220ea1ac27a4d9163da99ee8d00a4d8b624",
+    "path": "README.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Adapted isolated worktree-per-session and session lane board to Starlight RAM capacity gates, ~/.agent-harness containment, and one-chair rule.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}
