@@ -38,6 +38,7 @@ hooks that block "done" until the evidence exists.
 Two doors are open right now:
 
 - [Operator lab waitlist](https://www.frankx.ai/community?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library#operator-lab): join the operator lab waitlist on the community page.
+- [Starlight playbooks](https://starlightintelligence.ai/playbooks?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library): inspect multi-skill agent playbooks and adoption paths.
 - [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
 - [Build your own retrieval memory](https://github.com/AI-Architect-Academy/track-01-memory-that-holds): a free 90-minute track with no API key. You finish with working retrieval, citations, and a refusal path that `node check.mjs` verifies.
 
@@ -66,9 +67,12 @@ for the command; use that one for what your runtime needs around it.
 ```
 
 ```bash
-# 2. skills.sh — the top-level skills, or a curated lane
+# 2. skills.sh — the top-level skills, individual skills, or a curated lane
 #    (the skills nested under anthropic/, creative/ and technical/ come via the plugin or a clone)
 npx skills add frankxai/claude-skills-library
+npx skills add frankxai/claude-skills-library --skill mcp-architecture
+npx skills add frankxai/claude-skills-library --skill agent-hygiene
+npx skills add frankxai/claude-skills-library --skill nextjs-expert
 npx skills add frankxai/skills            # AI architects: MCP, orchestration, model routing
 npx skills add frankxai/creator-skills    # creators: video, music, images, brand voice
 ```
