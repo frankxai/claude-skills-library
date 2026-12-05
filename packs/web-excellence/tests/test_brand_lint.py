@@ -319,7 +319,11 @@ def test_fix4_and_5_config_types() -> None:
                          ({"maxFontFamilies": None}, "maxFontFamilies null"),
                          ({"fontScanIgnore": None}, "fontScanIgnore null"),
                          ({"fontScanIgnore": [""]}, "fontScanIgnore empty prefix"),
-                         ({"fontScanIgnore": ["  "]}, "fontScanIgnore blank prefix")):
+                         ({"fontScanIgnore": ["  "]}, "fontScanIgnore blank prefix"),
+                         ({"maxRadius": -1}, "maxRadius negative"),
+                         ({"maxRadius": "4px"}, "maxRadius string"),
+                         ({"rawBlur": True}, "rawBlur bool"),
+                         ({"glowShadow": "loud"}, "glowShadow unknown level")):
             config(d, bad)
             out, rc = lint(d, "components/A.tsx")
             check(f"#4/#5 {why} is a malformed config (exit 2)", rc == 2, out)
@@ -698,6 +702,96 @@ def test_real_comments_remain_excluded_around_markup() -> None:
         out, rc = lint(d, "components/Comments.tsx", "components/Comments.vue",
                        "components/Generic.tsx", "components/Front.astro")
         check("real JSX, JavaScript, HTML and CSS comments stay excluded", rc == 0, out)
+
+
+# --------------------------------------------------- material signatures
+def test_max_radius() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        config(d, {"maxRadius": 4})
+        write(d, "styles/card.css",
+              ".card { border-radius: 22px; }\n"
+              ".tab { border-radius: 16px 16px 0 0; }\n"
+              ".soft { border-radius: .75rem; }\n"
+              ".pill { border-radius: 999px; }\n"
+              ".dot { border-radius: 50%; }\n"
+              ".toggle { border-radius: 4px; }\n"
+              ".square { border-radius: 0; }\n")
+        write(d, "components/Card.tsx",
+              'export const A = () => <div className="rounded-2xl p-4" />;\n'
+              'export const B = () => <div className="rounded-full rounded-sm" />;\n'
+              'export const C = () => <div className="rounded-t-[20px]" />;\n')
+        out, rc = lint(d, "styles/card.css", "components/Card.tsx")
+        check("22px corner over maxRadius is an error", "card.css:1" in out and rc == 1, out)
+        check("multi-value radius is read per value", "card.css:2" in out, out)
+        check("rem radius is read at 16px", "card.css:3" in out, out)
+        check("pill, circle, token-size and square corners pass",
+              all(f"card.css:{n} " not in out for n in (4, 5, 6, 7)), out)
+        check("Tailwind rounded-2xl is over 4px", "Card.tsx:1" in out, out)
+        check("rounded-full and rounded-sm pass", "Card.tsx:2" not in out, out)
+        check("arbitrary rounded-t-[20px] is caught", "Card.tsx:3" in out, out)
+
+
+def test_max_radius_off_without_key() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        write(d, "styles/card.css", ".card { border-radius: 22px; }\n")
+        out, rc = lint(d, "styles/card.css")
+        check("no maxRadius key, no radius rule", rc == 0 and "max-radius" not in out, out)
+
+
+def test_raw_blur() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        config(d, {"rawBlur": "error"})
+        write(d, "styles/glass.css",
+              ".a { backdrop-filter: blur(18px) saturate(1.2); }\n"
+              ".b { -webkit-backdrop-filter: blur(12px); }\n"
+              ".c { backdrop-filter: blur(var(--glass-blur)); }\n"
+              ".d { backdrop-filter: none; }\n"
+              ".e { filter: blur(4px); }\n")
+        write(d, "components/Glass.tsx",
+              'export const A = () => <div className="backdrop-blur-xl" />;\n'
+              'export const B = () => <div className="backdrop-blur-(--glass-blur)" />;\n')
+        out, rc = lint(d, "styles/glass.css", "components/Glass.tsx")
+        check("literal backdrop blur is an error", "glass.css:1" in out and rc == 1, out)
+        check("prefixed literal backdrop blur is caught", "glass.css:2" in out, out)
+        check("tokenised blur, none and a plain filter pass",
+              all(f"glass.css:{n} " not in out for n in (3, 4, 5)), out)
+        check("Tailwind backdrop-blur-xl is caught", "Glass.tsx:1" in out, out)
+        check("Tailwind var-form backdrop blur passes", "Glass.tsx:2" not in out, out)
+
+
+def test_glow_shadow() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        config(d, {"glowShadow": "warn"})
+        write(d, "styles/glow.css",
+              ".a { box-shadow: 0 0 80px #8a6af31f, inset 0 0 28px #bbb1ff08; }\n"
+              ".b { box-shadow: 0 0 0 1px #d6b5724d; }\n"
+              ".c { box-shadow: 0 20px 80px #0003; }\n"
+              ".d { box-shadow: inset 0 0 40px #d09c3f0c; }\n"
+              ".e { box-shadow: 0 0 4px red; }\n")
+        write(d, "components/Glow.tsx",
+              'export const A = () => <div className="shadow-[0_0_30px_rgba(139,92,246,.5)]" />;\n')
+        out, rc = lint(d, "styles/glow.css", "components/Glow.tsx")
+        check("zero-offset halo warns", "glow.css:1" in out and "[warn]" in out, out)
+        check("glowShadow warn does not fail the build", rc == 0, out)
+        check("spread ring, offset drop shadow, inset glow and a 4px edge pass",
+              all(f"glow.css:{n} " not in out for n in (2, 3, 4, 5)), out)
+        check("Tailwind arbitrary halo is caught", "Glow.tsx:1" in out, out)
+
+
+def test_material_rules_are_ratchets() -> None:
+    with tempfile.TemporaryDirectory() as d:
+        config(d, {"maxRadius": 0, "rawBlur": "error", "glowShadow": "error"})
+        write(d, "styles/old.css", ".old { border-radius: 24px; backdrop-filter: blur(9px); }\n")
+        git_repo(d)
+        git(d, "checkout", "-qb", "feature")
+        write(d, "styles/old.css",
+              ".old { border-radius: 24px; backdrop-filter: blur(9px); }\n"
+              ".new { box-shadow: 0 0 40px gold; }\n")
+        git(d, "commit", "-qam", "add")
+        out, rc = lint(d, "--changed", "--base", "main")
+        check("pre-existing radius and blur on untouched lines are not reported",
+              "old.css:1" not in out, out)
+        check("an added halo line fails", "old.css:2" in out and rc == 1, out)
 
 
 if __name__ == "__main__":
