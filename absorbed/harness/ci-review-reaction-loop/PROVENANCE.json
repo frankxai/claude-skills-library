@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/ci-review-reaction-loop",
+  "source": {
+    "repository": "https://github.com/ComposioHQ/agent-orchestrator",
+    "commit": "94437220ea1ac27a4d9163da99ee8d00a4d8b624",
+    "path": "CLAUDE.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Replaced generic CI polling with three-way failure classification, 2-retry cap, exact job log checks, and same-branch PR discipline.",
+  "distinctness": {
+    "nearest": "absorbed/harness/fleet-worktree-supervision/SKILL.md",
+    "similarity": 0.009
+  }
+}
