@@ -1,17 +1,19 @@
 # 📚 Skills Catalog
-The complete index of all **118 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **121 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
 ## AI Agents & Orchestration
-_17 skills_
+_19 skills_
 
 | Skill | Description |
 |---|---|
 | [`agent-hygiene`](../free-skills/agent-hygiene/SKILL.md) | The quality bar for any agent working on agent definitions, skills, commands, hooks, AGENTS.md or CLAUDE.md, in any repo and any harness. Use at session start, before editing a... |
 | [`agentic-jujutsu`](../free-skills/agentic-jujutsu/SKILL.md) | Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/vers... |
 | [`agentic-orchestration`](../free-skills/agentic-orchestration/SKILL.md) | Patterns for multi-agent coordination, task decomposition, handoffs, and workflow orchestration. Best practices for building and managing agent systems. Use when designing how m... |
+| [`agentic-project-factory`](../free-skills/agentic-project-factory/SKILL.md) | Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building pr... |
 | [`ai-architect-review`](../free-skills/ai-architect-review/SKILL.md) | Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system t... |
+| [`frontier-model-routing`](../free-skills/frontier-model-routing/SKILL.md) | Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for mo... |
 | [`hive-mind-advanced`](../free-skills/hive-mind-advanced/SKILL.md) | Queen-led collective-intelligence coordination with consensus mechanisms and persistent shared memory. Use when orchestrating a large swarm of agents under a lead coordinator, b... |
 | [`memory-prune`](../free-skills/memory-prune/SKILL.md) | Manual reviewable prune of stale memory entries. Lists project_* entries older than 30 days with content preview; Frank decides per-entry [keep \| archive \| pin]. Keeps MEMORY.... |
 | [`model-routing`](../free-skills/model-routing/SKILL.md) | Picks the Claude model tier (Haiku, Sonnet, Opus, Fable) and effort level for a task class, with current model IDs and per-token prices. Use when the user asks which Claude mode... |
@@ -46,11 +48,12 @@ _13 skills_
 | [`partner-vercel`](../free-skills/partner-vercel/SKILL.md) | Vercel intelligence — Next.js + Turbopack, AI SDK, AI Gateway, Fluid Compute, Sandbox, Queues, Agent, Vercel Partner Program, May 2026 state, Frank's relationship state, integra... |
 
 ## Oracle & Cloud
-_8 skills_
+_9 skills_
 
 | Skill | Description |
 |---|---|
 | [`ai-architecture`](../free-skills/ai-architecture/SKILL.md) | Expert guidance on multi-cloud architecture, cost analysis, and technical decision-making for AI platforms across AWS, GCP, Azure, and OCI. Use when comparing clouds, estimating... |
+| [`multi-cloud-ai-architecture`](../free-skills/multi-cloud-ai-architecture/SKILL.md) | Choose the right cloud, database, mobile, desktop, and game-server tier across Vercel, Cloudflare, Supabase, GCP, Firebase, and native shells without infrastructure sprawl. Use... |
 | [`oci-drawio-icon-native`](../free-skills/oci-drawio-icon-native/SKILL.md) | Build and validate OCI draw.io diagrams in icon-native mode so they never depend on `mxgraph.oci.*` runtime libraries. Use when authoring or fixing Oracle Cloud architecture dia... |
 | [`oci-services-expert`](../free-skills/oci-services-expert/SKILL.md) | Expert guidance on Oracle Cloud Infrastructure services, architecture patterns, cost optimization, and deployment strategies. Use when designing on OCI, selecting OCI services,... |
 | [`oracle-ai-architect`](../free-skills/oracle-ai-architect/SKILL.md) | Deep reference for Oracle AI architecture with end-to-end technical implementations. Use when architecting Oracle AI/GenAI solutions, designing enterprise Oracle AI systems, or... |

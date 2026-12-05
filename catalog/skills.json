@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 1,
-    "skills": 118,
+    "skills": 121,
     "skillsWithEvals": 28,
     "skillsWithEvalVerdict": 23,
     "skillsWithVersion": 61,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 118,
+      "skillCount": 121,
       "skills": [
         {
           "name": "acos-meta",
@@ -117,6 +117,20 @@
             "path": "skills/orchestration/agentic-orchestration"
           },
           "uri": "github:frankxai/skills/skills/orchestration/agentic-orchestration@2.0.0"
+        },
+        {
+          "name": "agentic-project-factory",
+          "description": "Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building project agents.",
+          "path": "free-skills/agentic-project-factory",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/agentic-project-factory"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/agentic-project-factory"
         },
         {
           "name": "ai-architect-newsletter",
@@ -662,6 +676,20 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/frankx-daily-execution@1.0.0"
         },
         {
+          "name": "frontier-model-routing",
+          "description": "Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for model routing.",
+          "path": "free-skills/frontier-model-routing",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/frontier-model-routing"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/frontier-model-routing"
+        },
+        {
           "name": "github-code-review",
           "description": "Comprehensive GitHub pull-request code review with multi-agent coordination. Use when reviewing a PR or diff, auditing changes for correctness/security/style before merge, or generating actionable inline review comments.",
           "path": "free-skills/github-code-review",
@@ -1084,6 +1112,20 @@
             "path": "free-skills/movement-architect"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/movement-architect"
+        },
+        {
+          "name": "multi-cloud-ai-architecture",
+          "description": "Choose the right cloud, database, mobile, desktop, and game-server tier across Vercel, Cloudflare, Supabase, GCP, Firebase, and native shells without infrastructure sprawl. Use when architecting full-stack AI apps, mobile games, or desktop studios.",
+          "path": "free-skills/multi-cloud-ai-architecture",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/multi-cloud-ai-architecture"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/multi-cloud-ai-architecture"
         },
         {
           "name": "nextjs-agent-team",
