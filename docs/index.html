@@ -348,7 +348,7 @@ footer a{color:var(--text-2)} footer a:hover{color:var(--text)}
              'Auto-updating. Skills are discovered from their descriptions; nothing loads until one fires.'],
     npx: ['npx skills add frankxai/claude-skills-library',
           'Installs the top-level skills. The nested anthropic/, creative/ and technical/ skills come with the plugin or a clone.'],
-    clone: ['git clone https://github.com/frankxai/claude-skills-library.git\ncp -r claude-skills-library/free-skills/mcp-architecture ~/.claude/skills/',
+    clone: ['git clone https://github.com/frankxai/claude-skills-library.git\nmkdir -p ~/.claude/skills\ncp -r claude-skills-library/free-skills/mcp-architecture ~/.claude/skills/',
             'Copy the folder that directly contains SKILL.md, then restart your agent.']
   };
   const setCmd = k => {
@@ -427,7 +427,7 @@ footer a{color:var(--text-2)} footer a:hover{color:var(--text)}
   function open(name) {
     const s = SKILLS.find(x => x.name === name); if (!s) return;
     const dir = s.path.split('/').pop();
-    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/' + dir;
+    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\nmkdir -p ~/.claude/skills\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/' + dir;
     body.innerHTML =
       '<header><div><div class="cat">' + esc(s.cat) + '</div><h3 id="s-name">' + esc(s.name) + '</h3></div>' +
       '<button class="icon-btn" id="s-close" aria-label="Close">' +

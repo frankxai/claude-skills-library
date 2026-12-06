@@ -59,6 +59,27 @@ def _count_files(path: str) -> int:
     return n
 
 
+RUN_RECORD = "aggregate-result.json"
+
+
+def has_recorded_run(results_dir: str) -> bool:
+    """A results/ folder counts only if it holds a parseable run record.
+
+    An empty folder or a stray file would otherwise raise a skill to Proven,
+    and check_counts.py would certify the count because it reuses this rule.
+    """
+    for root, _dirs, files in os.walk(results_dir):
+        if RUN_RECORD not in files:
+            continue
+        try:
+            with open(os.path.join(root, RUN_RECORD), encoding="utf-8") as fh:
+                if isinstance(json.load(fh), dict):
+                    return True
+        except (OSError, ValueError):
+            continue
+    return False
+
+
 def proof_of(skill_dir: str) -> dict:
     abs_dir = os.path.join(REPO, skill_dir)
     evals_dir = os.path.join(abs_dir, "evals")
@@ -68,7 +89,7 @@ def proof_of(skill_dir: str) -> dict:
             cases += sum(1 for f in files if f == "case.yaml")
     refs = os.path.isdir(os.path.join(abs_dir, "references"))
     scripts = os.path.isdir(os.path.join(abs_dir, "scripts"))
-    results = os.path.isdir(os.path.join(abs_dir, "results"))
+    results = has_recorded_run(os.path.join(abs_dir, "results"))
     level = 1
     if refs or scripts:
         level = 2
@@ -463,7 +484,7 @@ footer a{color:var(--text-2)} footer a:hover{color:var(--text)}
              'Auto-updating. Skills are discovered from their descriptions; nothing loads until one fires.'],
     npx: ['npx skills add frankxai/claude-skills-library',
           'Installs the top-level skills. The nested anthropic/, creative/ and technical/ skills come with the plugin or a clone.'],
-    clone: ['git clone https://github.com/frankxai/claude-skills-library.git\ncp -r claude-skills-library/free-skills/mcp-architecture ~/.claude/skills/',
+    clone: ['git clone https://github.com/frankxai/claude-skills-library.git\nmkdir -p ~/.claude/skills\ncp -r claude-skills-library/free-skills/mcp-architecture ~/.claude/skills/',
             'Copy the folder that directly contains SKILL.md, then restart your agent.']
   };
   const setCmd = k => {
@@ -542,7 +563,7 @@ footer a{color:var(--text-2)} footer a:hover{color:var(--text)}
   function open(name) {
     const s = SKILLS.find(x => x.name === name); if (!s) return;
     const dir = s.path.split('/').pop();
-    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/' + dir;
+    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\nmkdir -p ~/.claude/skills\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/' + dir;
     body.innerHTML =
       '<header><div><div class="cat">' + esc(s.cat) + '</div><h3 id="s-name">' + esc(s.name) + '</h3></div>' +
       '<button class="icon-btn" id="s-close" aria-label="Close">' +

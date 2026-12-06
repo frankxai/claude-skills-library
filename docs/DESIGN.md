@@ -30,7 +30,7 @@ The signature element. Four rungs, earned in order from what a skill folder cont
 | Validated | Passing `validate_skills.py` | every catalogued skill |
 | Structured | Progressive disclosure | `references/` or `scripts/` present |
 | Specified | An eval suite | at least one `evals/**/case.yaml` |
-| Proven | A recorded run with a verdict | `evals/` plus a committed `results/` |
+| Proven | A recorded run with a verdict | `evals/` plus a committed `results/**/aggregate-result.json` |
 
 Rendered as four ticks (`▬▬▬▬`, filled in the accent up to the rung reached) on every row, as a
 stepped list in the skill sheet, and as the four-column ledger on the home page. The README
