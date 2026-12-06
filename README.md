@@ -88,8 +88,10 @@ never from a label someone typed. The catalog site shows the rung on every skill
 | **Specified** | Structured, and ships an eval suite: cases that say what the skill must and must not do | 8 |
 | **Proven** | Specified, and ships a recorded eval run with a pass rate | 0 |
 
-Rungs are earned in order, so each count is the skills at that rung or above. Fifteen skills ship
-eval cases but no `references/` or `scripts/`; they stay at Validated until they have both.
+Rungs are earned in order, so each count is the skills at that rung or above. 23 skills ship eval
+cases in their own folder; 15 of those have no `references/` or `scripts/` and stay at Validated
+until they do. 5 more have a suite only inside a pack, which makes the 28 quoted further down; the
+ladder reads the skill's own folder, so it does not count those five.
 
 The last row is the honest one. Recorded runs are the next rung, and the
 [strategy](docs/STRATEGY.md) puts them ahead of adding more skills.
