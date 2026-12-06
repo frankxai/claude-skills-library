@@ -237,7 +237,7 @@ h1 em{font-style:italic;color:var(--accent)}
 .tab{appearance:none;border:0;background:transparent;color:var(--muted);font:500 13px var(--sans);padding:8px 12px;border-radius:10px;cursor:pointer;transition:color .2s,background .2s}
 .tab[aria-selected="true"]{color:var(--text);background:var(--raise);box-shadow:0 0 0 1px var(--line)}
 .code{position:relative;padding:18px 64px 18px 20px}
-.code pre{margin:0;font:13.5px/1.75 var(--mono);color:var(--text);white-space:pre-wrap;word-break:break-word}
+.code pre{margin:0;font:13.5px/1.75 var(--mono);color:var(--text);white-space:pre;overflow-x:auto;padding-bottom:4px}
 .code pre .c{color:var(--muted)}
 .copy{position:absolute;top:12px;right:12px}
 .note{color:var(--muted);font-size:13px;padding:0 20px 16px;margin:-6px 0 0}
