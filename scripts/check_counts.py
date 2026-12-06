@@ -15,6 +15,7 @@ because the build stays green while nobody is looking.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -89,6 +90,51 @@ def count_packs() -> int:
     )
 
 
+LADDER_ROW = re.compile(r"^\| \*\*(Validated|Structured|Specified|Proven)\*\* \|.*\| (\d+) \|$", re.M)
+
+
+def check_ladder(text: str, failures: list[str]) -> int:
+    """The proof-ladder table: each rung's count is the skills at or above it,
+    computed the same way the catalog site computes it."""
+    from generate_site import LEVELS, build_data
+    levels = [lv[0] for lv in LEVELS]
+    data = build_data()
+    truth = {name: sum(1 for r in data if r["level"] >= i + 1) for i, name in enumerate(levels)}
+    rows = LADDER_ROW.findall(text)
+    seen = {name for name, _ in rows}
+    if len(rows) != len(seen):
+        failures.append("README.md: proof ladder repeats a rung row.")
+
+    # The sentence under the table, and the 28 further down, are counts too.
+    own = sum(1 for r in data if r["cases"])
+    unstructured = sum(1 for r in data if r["cases"] and r["level"] < 3)
+    with open(os.path.join(REPO, "catalog", "skills.json"), encoding="utf-8") as fh:
+        catalog = json.load(fh)
+    with_suite = {
+        s["name"] for p in catalog["plugins"] if p["skills"] for s in p["skills"] if s["hasEvals"]
+    }
+    prose = [
+        ("skills with eval cases in their own folder", r"(\d+) skills ship eval\s+cases in their own folder", own),
+        ("of those below Structured", r"(\d+) of those have no `references/`", unstructured),
+        ("suites only inside a pack", r"(\d+) more have a suite only inside a pack", len(with_suite) - own),
+        ("suites in total, under the ladder", r"which makes the (\d+) quoted", len(with_suite)),
+        ("suites in total, evals paragraph", r"(\d+) now ship an eval\s+suite", len(with_suite)),
+    ]
+    for label, pattern, expected in prose:
+        found = re.search(pattern, text)
+        if not found:
+            failures.append(f"README.md: the '{label}' count no longer matches /{pattern}/; an unmatched pattern checks nothing.")
+        elif int(found.group(1)) != expected:
+            failures.append(f"README.md: '{label}' says {found.group(1)}; there are {expected}.")
+    for name, count in rows:
+        if int(count) != truth[name]:
+            failures.append(f"README.md: proof ladder '{name}' says {count}; there are {truth[name]}.")
+    for name in levels:
+        if name not in seen:
+            failures.append(f"README.md: proof ladder has no '{name}' row — an unmatched row checks nothing.")
+    return len(rows)
+
+
 def main() -> int:
     skills = collect()
     truth = len(skills)
@@ -98,6 +144,7 @@ def main() -> int:
     failures: list[str] = []
 
     category_rows = check_categories(text, skills, failures)
+    ladder_rows = check_ladder(text, failures)
 
     for label, rx in PACK_COUNT_CLAIMS:
         found = rx.findall(text)
@@ -145,7 +192,8 @@ def main() -> int:
     pack_claims = sum(len(rx.findall(text)) for _, rx in PACK_COUNT_CLAIMS)
     print(f"OK: {claims} README count claim(s) agree with {truth} skills "
           f"across {cats} categories; {category_rows} category row(s) agree; "
-          f"{pack_claims} claim(s) agree with {pack_truth} packs.")
+          f"{pack_claims} claim(s) agree with {pack_truth} packs; "
+          f"{ladder_rows} proof-ladder row(s) agree.")
     return 0
 
 
