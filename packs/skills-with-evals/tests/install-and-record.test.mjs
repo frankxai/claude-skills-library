@@ -37,11 +37,15 @@ describe('skills-with-evals: installable from the marketplace', () => {
     assert.equal(resolve(REPO, entry.source), PACK);
   });
 
-  it('does not describe the skills as proven while no skill has passed', () => {
+  it('does not describe the skills as proven unless every loaded skill has passed', () => {
     const table = rows(read(PACK, 'results', RUN, 'table.md'));
     const passed = table.filter((r) => r[1] === 'PASS').length;
-    if (passed === 0) {
+    const loaded = readdirSync(join(PACK, 'skills')).length;
+    // One passing skill must not license the word for the whole pack.
+    if (passed < loaded) {
       assert.doesNotMatch(entry.description, /\b(proven|verified|tested and passing)\b/i);
+    }
+    if (passed === 0) {
       assert.match(entry.description, /no skill passed/i);
     }
   });

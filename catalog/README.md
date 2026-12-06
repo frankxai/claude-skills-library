@@ -15,7 +15,8 @@ also lists each skill:
 | `version` | the canonical version, from the owning repo when one is known |
 | `hasEvals` | whether an eval suite exists for the skill, anywhere it ships |
 | `evalSuites` | the eval suite paths that exist on disk |
-| `eval` | the estate's verdict, with `verdict`, `evaluatedAt` and `receipt`, when one exists |
+| `eval` | the estate's verdict, with `kind`, `verdict`, `evaluatedAt` and `receipt`, when one exists. `kind` is `estate-structural`: a deterministic test suite with planted faults that checks the skill's structure. It does not measure whether the skill changes an agent's output |
+| `recordedRun` | the behavioural result, when a pack ships one: the skill run against a no-skill baseline, with `verdict`, `baseline`, `withSkill`, `delta`, `ranOn` and `source`. Read from the pack's `results/<date>/table.md`. It can disagree with `eval`, and on 2026-10-06 it did for every skill that ran |
 | `owner` | the canonical owning repo and path |
 | `uri` | a stable install URI, `github:<owner repo>/<owner path>[@version]` |
 | `versionConflict` | present only when the published copy and the canonical owner disagree on version |
