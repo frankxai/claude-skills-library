@@ -426,8 +426,7 @@ footer a{color:var(--text-2)} footer a:hover{color:var(--text)}
   const sheet = $('#sheet'), body = $('#sheet-body');
   function open(name) {
     const s = SKILLS.find(x => x.name === name); if (!s) return;
-    const dir = s.path.split('/').pop();
-    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\nmkdir -p ~/.claude/skills\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/' + dir;
+    const cmd = 'git clone --depth 1 ' + REPO + '.git /tmp/csl\nmkdir -p ~/.claude/skills\ncp -r /tmp/csl/' + s.path + ' ~/.claude/skills/';
     body.innerHTML =
       '<header><div><div class="cat">' + esc(s.cat) + '</div><h3 id="s-name">' + esc(s.name) + '</h3></div>' +
       '<button class="icon-btn" id="s-close" aria-label="Close">' +
