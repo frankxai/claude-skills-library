@@ -5,7 +5,7 @@
     "name": "claude-skills-library",
     "repo": "frankxai/claude-skills-library",
     "description": "FrankX multi-brand plugin marketplace: the Agent Skills library plus validated brand packs for GenCreator creators and Starlight Academy.",
-    "pluginCount": 4
+    "pluginCount": 5
   },
   "ownership": {
     "source": "starlight-command/graph/skills.graph.json",
@@ -16,12 +16,12 @@
     "publishedAt": "2026-11-12T13:46:04.600Z"
   },
   "totals": {
-    "pluginsWithListedSkills": 1,
-    "skills": 117,
-    "skillsWithEvals": 28,
-    "skillsWithEvalVerdict": 23,
-    "skillsWithVersion": 61,
-    "skillsOwnedElsewhere": 13,
+    "pluginsWithListedSkills": 2,
+    "skills": 131,
+    "skillsWithEvals": 38,
+    "skillsWithEvalVerdict": 33,
+    "skillsWithVersion": 70,
+    "skillsOwnedElsewhere": 17,
     "versionConflicts": 0,
     "pluginsFromOtherRepos": 3
   },
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 117,
+      "skillCount": 121,
       "skills": [
         {
           "name": "acos-meta",
@@ -117,6 +117,20 @@
             "path": "skills/orchestration/agentic-orchestration"
           },
           "uri": "github:frankxai/skills/skills/orchestration/agentic-orchestration@2.0.0"
+        },
+        {
+          "name": "agentic-project-factory",
+          "description": "Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building project agents.",
+          "path": "free-skills/agentic-project-factory",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/agentic-project-factory"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/agentic-project-factory"
         },
         {
           "name": "ai-architect-newsletter",
@@ -459,6 +473,20 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/cacos@1.0.0"
         },
         {
+          "name": "character-visual-lock",
+          "description": "Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sprites, brand characters. Triggers include \"keep this character consistent\", \"the face changed between renders\", \"same character different image\", \"character sheet\", \"lock the design\", \"why does she look different here\". Produces a five-part lock (silhouette, hex palette, face, wardrobe, one tie-breaker mark) plus a mandatory forbidden list, and validates it before any generation is spent.",
+          "path": "free-skills/character-visual-lock",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/character-visual-lock"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/character-visual-lock"
+        },
+        {
           "name": "claude-sdk",
           "description": "Build autonomous AI agents with the Claude Agent SDK — computer use, tool calling, MCP integration, and production best practices for Anthropic models. Use when writing agent code against the Claude/Anthropic SDK, wiring tools or MCP servers, or hardening an agent for production.",
           "path": "free-skills/claude-sdk",
@@ -600,7 +628,7 @@
         },
         {
           "name": "feynman-thinking",
-          "description": "Transform Claude into a Feynman mentor. Focuses on simple explanations, architectural models, Socratic questioning, and stripping away unnecessary complexity. Triggers on: feynman, feynman alignment, explain simply, explain architecture, explain logic, explain concept, build mental model.",
+          "description": "Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socratic questions that expose hidden assumptions, then flags needless abstraction. Use when the user asks to explain something simply, \"Feynman style\", to build a mental model of a system, to explain an architecture to a junior developer, or to challenge a design for over-engineering. Do not use for mechanical edits (renames, typo fixes, formatting, format conversions), boilerplate config, or when the user asks for code only without an explanation.",
           "path": "free-skills/feynman-thinking",
           "version": "2.0.0",
           "hasEvals": true,
@@ -646,6 +674,20 @@
             "path": "free-skills/frankx-daily-execution"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/frankx-daily-execution@1.0.0"
+        },
+        {
+          "name": "frontier-model-routing",
+          "description": "Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for model routing.",
+          "path": "free-skills/frontier-model-routing",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/frontier-model-routing"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/frontier-model-routing"
         },
         {
           "name": "github-code-review",
@@ -1036,7 +1078,7 @@
         },
         {
           "name": "model-routing",
-          "description": "Intelligent model selection — routes tasks to Haiku (fast/cheap), Sonnet (balanced), or Opus (complex/strategic) by analyzing task complexity. Use when deciding which model to run, optimizing cost vs quality, or building a tiered routing layer.",
+          "description": "Picks the Claude model tier (Haiku, Sonnet, Opus, Fable) and effort level for a task class, with current model IDs and per-token prices. Use when the user asks which Claude model to run, wants to cut API or agent spend by routing work to cheaper tiers, needs exact model IDs or prices for a routing table, or is setting the model on a subagent or Task call. Do not use for ordinary coding, ORM or database \"models\", ML model training, or general cost questions that do not involve choosing a Claude model.",
           "path": "free-skills/model-routing",
           "version": "1.0.0",
           "hasEvals": true,
@@ -1070,6 +1112,20 @@
             "path": "free-skills/movement-architect"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/movement-architect"
+        },
+        {
+          "name": "multi-cloud-ai-architecture",
+          "description": "Choose the right cloud, database, mobile, desktop, and game-server tier across Vercel, Cloudflare, Supabase, GCP, Firebase, and native shells without infrastructure sprawl. Use when architecting full-stack AI apps, mobile games, or desktop studios.",
+          "path": "free-skills/multi-cloud-ai-architecture",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/multi-cloud-ai-architecture"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/multi-cloud-ai-architecture"
         },
         {
           "name": "nextjs-agent-team",
@@ -1831,6 +1887,224 @@
       ],
       "install": {
         "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install claude-skills-library@claude-skills-library",
+        "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
+        "skillsCli": "npx skills add frankxai/claude-skills-library",
+        "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."
+      }
+    },
+    {
+      "name": "skills-with-evals",
+      "brand": null,
+      "description": "Ten agent-architecture skills, each with trigger and outcome eval cases, a no-plugin baseline and the recorded run. On the first run (2026-10-06) no skill passed the verdict rule; RESULTS.md says why, case by case. Install it to read the record and to reuse the cases on your own skills.",
+      "source": {
+        "type": "local",
+        "path": "./packs/skills-with-evals"
+      },
+      "skillCount": 10,
+      "skills": [
+        {
+          "name": "agentic-orchestration",
+          "description": "Patterns for multi-agent coordination, task decomposition, handoffs, and workflow orchestration. Best practices for building and managing agent systems. Use when designing how multiple agents coordinate — splitting up tasks, defining handoffs, or choosing an orchestration topology.",
+          "path": "packs/skills-with-evals/skills/agentic-orchestration",
+          "version": "2.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/agentic-orchestration"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#agentic-orchestration"
+          },
+          "owner": {
+            "repo": "frankxai/skills",
+            "path": "skills/orchestration/agentic-orchestration"
+          },
+          "uri": "github:frankxai/skills/skills/orchestration/agentic-orchestration@2.0.0"
+        },
+        {
+          "name": "ai-architect-review",
+          "description": "Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system that worked in a demo is being prepared for production; or when asked to audit, review, or plan AI/agent architecture. Checks the four decisions that are expensive to reverse, then the seven planes and their boundaries.",
+          "path": "packs/skills-with-evals/skills/ai-architect-review",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/ai-architect-review"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#ai-architect-review"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/ai-architect-review"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/ai-architect-review"
+        },
+        {
+          "name": "feynman-thinking",
+          "description": "Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socratic questions that expose hidden assumptions, then flags needless abstraction. Use when the user asks to explain something simply, \"Feynman style\", to build a mental model of a system, to explain an architecture to a junior developer, or to challenge a design for over-engineering. Do not use for mechanical edits (renames, typo fixes, formatting, format conversions), boilerplate config, or when the user asks for code only without an explanation.",
+          "path": "packs/skills-with-evals/skills/feynman-thinking",
+          "version": "2.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/feynman-thinking"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#feynman-thinking"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/feynman-thinking"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/feynman-thinking@2.0.0"
+        },
+        {
+          "name": "hooks-automation",
+          "description": "Configure and automate Claude Code hooks in .claude/settings.json (PreToolUse, PostToolUse, UserPromptSubmit, Stop, SubagentStop, SessionEnd). Use when setting up Claude Code hooks to auto-format files after edits, run pre-commit or safety checks before Bash commands, guard secrets or protected files, save session state on Stop or SessionEnd, or wire optional external CLI and MCP hook runners.",
+          "path": "packs/skills-with-evals/skills/hooks-automation",
+          "version": "2.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/hooks-automation"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#hooks-automation"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/hooks-automation"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/hooks-automation@2.0.0"
+        },
+        {
+          "name": "langgraph-patterns",
+          "description": "Production-grade agentic workflows with LangGraph — graph orchestration, state machines, human-in-the-loop, and advanced control flow. Use when building or debugging a LangGraph app, modeling agent state, or adding checkpoints and human approval steps.",
+          "path": "packs/skills-with-evals/skills/langgraph-patterns",
+          "version": "1.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/langgraph-patterns"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#langgraph-patterns"
+          },
+          "owner": {
+            "repo": "frankxai/skills",
+            "path": "skills/frameworks/langgraph-patterns"
+          },
+          "uri": "github:frankxai/skills/skills/frameworks/langgraph-patterns@1.0.0"
+        },
+        {
+          "name": "loop-designer",
+          "description": "Compile a goal into a durable, file-backed agent loop — a .loop/<name>/ charter any coding agent (Claude Code, Codex, Gemini, Grok) can execute unattended. Use when the user wants to \"build a loop\", \"design a loop\", \"run X continuously/24-7\", \"make an agent keep working on Y\", automate recurring work, or convert a big backlog into autonomous iteration. Produces LOOP.md + state.json + backlog.md, ready for loop-runner.",
+          "path": "packs/skills-with-evals/skills/loop-designer",
+          "version": "2.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/loop-designer"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#loop-designer"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/loop-designer"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/loop-designer@2.0.0"
+        },
+        {
+          "name": "mcp-architecture",
+          "description": "Design and implement Model Context Protocol servers with resources, tools, prompts, and security best practices. Use when architecting an MCP server, modeling its resources/tools/prompts, or integrating a service as an MCP endpoint.",
+          "path": "packs/skills-with-evals/skills/mcp-architecture",
+          "version": "1.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/mcp-architecture"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#mcp-architecture"
+          },
+          "owner": {
+            "repo": "frankxai/skills",
+            "path": "skills/mcp/mcp-architecture"
+          },
+          "uri": "github:frankxai/skills/skills/mcp/mcp-architecture@1.0.0"
+        },
+        {
+          "name": "model-routing",
+          "description": "Picks the Claude model tier (Haiku, Sonnet, Opus, Fable) and effort level for a task class, with current model IDs and per-token prices. Use when the user asks which Claude model to run, wants to cut API or agent spend by routing work to cheaper tiers, needs exact model IDs or prices for a routing table, or is setting the model on a subagent or Task call. Do not use for ordinary coding, ORM or database \"models\", ML model training, or general cost questions that do not involve choosing a Claude model.",
+          "path": "packs/skills-with-evals/skills/model-routing",
+          "version": "1.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/model-routing"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#model-routing"
+          },
+          "owner": {
+            "repo": "frankxai/skills",
+            "path": "skills/models/model-routing"
+          },
+          "uri": "github:frankxai/skills/skills/models/model-routing@1.0.0"
+        },
+        {
+          "name": "todo-discipline",
+          "description": "Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false completion.",
+          "path": "packs/skills-with-evals/skills/todo-discipline",
+          "version": "1.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/todo-discipline"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#todo-discipline"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/todo-discipline"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/todo-discipline@1.0.0"
+        },
+        {
+          "name": "verification-quality",
+          "description": "Truth scoring, code-quality verification, and automatic rollback with a high accuracy threshold. Use when validating agent output before it ships, gating changes on quality, or adding a verify-and-rollback safety loop.",
+          "path": "packs/skills-with-evals/skills/verification-quality",
+          "version": "2.0.0",
+          "hasEvals": true,
+          "evalSuites": [
+            "packs/skills-with-evals/evals/verification-quality"
+          ],
+          "eval": {
+            "verdict": "PASS",
+            "evaluatedAt": "2026-10-25",
+            "receipt": "queen/reports/skill-eval-receipts-2026-10-25.json#verification-quality"
+          },
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/verification-quality"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/verification-quality@2.0.0"
+        }
+      ],
+      "install": {
+        "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install skills-with-evals@claude-skills-library",
         "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
         "skillsCli": "npx skills add frankxai/claude-skills-library",
         "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."

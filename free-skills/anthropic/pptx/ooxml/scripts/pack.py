@@ -120,8 +120,8 @@ def validate_document(doc_path):
                 return False
             return True
         except FileNotFoundError:
-            print("Warning: soffice not found. Skipping validation.", file=sys.stderr)
-            return True
+            print("Error: soffice not found. Cannot validate document.", file=sys.stderr)
+            return False
         except subprocess.TimeoutExpired:
             print("Validation error: Timeout during conversion", file=sys.stderr)
             return False
