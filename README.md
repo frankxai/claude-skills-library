@@ -7,14 +7,13 @@
 
 # Claude Skills Library
 
-### 118 Agent Skills for every skills-aware runtime, and 8 enforcement packs for Claude Code
+### 121 Agent Skills for every skills-aware runtime, and 8 enforcement packs for Claude Code
 
-Skills teach an agent a domain. Packs make the agent go through the gate. This is the only public
-library that ships both, with provenance pinned to commits, counts that check themselves in CI, and
+Skills teach an agent a domain. Packs make the agent go through the gate. This library ships both, with provenance pinned to commits, counts that check themselves in CI, and
 hooks that block "done" until the evidence exists.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
-[![Skills](https://img.shields.io/badge/skills-118-blue.svg)](docs/CATALOG.md)
+[![Skills](https://img.shields.io/badge/skills-121-blue.svg)](docs/CATALOG.md)
 [![Packs](https://img.shields.io/badge/packs-8-06b6d4.svg)](#packs-skills-that-enforce)
 [![Runtimes](https://img.shields.io/badge/runtimes-6-blueviolet.svg)](#works-with-six-runtimes)
 [![Validate](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml)
@@ -45,9 +44,12 @@ for the command; use that one for what your runtime needs around it.
 ```
 
 ```bash
-# 2. skills.sh — the top-level skills, or a curated lane
+# 2. skills.sh — the top-level skills, individual skills, or a curated lane
 #    (the skills nested under anthropic/, creative/ and technical/ come via the plugin or a clone)
 npx skills add frankxai/claude-skills-library
+npx skills add frankxai/claude-skills-library --skill mcp-architecture
+npx skills add frankxai/claude-skills-library --skill agent-hygiene
+npx skills add frankxai/claude-skills-library --skill nextjs-expert
 npx skills add frankxai/skills            # AI architects: MCP, orchestration, model routing
 npx skills add frankxai/creator-skills    # creators: video, music, images, brand voice
 ```
@@ -81,7 +83,7 @@ never from a label someone typed. The catalog site shows the rung on every skill
 
 | Rung | What earns it | Skills |
 |---|---|---:|
-| **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 118 |
+| **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 121 |
 | **Structured** | Ships `references/` or `scripts/`, loaded only when the skill fires | 60 |
 | **Specified** | Ships an eval suite: cases that say what the skill must and must not do | 23 |
 | **Proven** | Ships a recorded eval run with a pass rate | 0 |
@@ -95,7 +97,8 @@ The last row is the honest one. Recorded runs are the next rung, and the
 
 Two doors are open right now:
 
-- [Operator lab waitlist](https://frankx.ai/community): join the waitlist at frankx.ai/community.
+- [Operator lab waitlist](https://www.frankx.ai/community?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library#operator-lab): join the operator lab waitlist on the community page.
+- [Starlight playbooks](https://starlightintelligence.ai/playbooks?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library): inspect multi-skill agent playbooks and adoption paths.
 - [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
 - [Build your own retrieval memory](https://github.com/AI-Architect-Academy/track-01-memory-that-holds): a free 90-minute track with no API key. You finish with working retrieval, citations, and a refusal path that `node check.mjs` verifies.
 
@@ -112,18 +115,18 @@ For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md
 > **Skills that ship with their evals.** The first skill from this library is being packaged with its
 > full promptfoo eval suite and the run output that shows exactly where it fails. If you would pay
 > for skills that arrive proven, say which one should be first and what that is worth to you:
-> **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)**. Two
+> **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**. Two
 > steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
 
 ---
 
 ## What is here
 
-Two layers. The first is what every skills repo has. The second is what none of the large ones ship.
+Two layers. The first is what every skills repo has. The second is where this library spends its effort.
 
 | Layer | What it is | Where |
 |---|---|---|
-| **Skills** | 118 self-contained `SKILL.md` folders. Spec-validated frontmatter, trigger-rich descriptions, deep guidance in `references/` loaded only on use. | [`free-skills/`](free-skills) · [catalog](docs/CATALOG.md) |
+| **Skills** | 121 self-contained `SKILL.md` folders. Spec-validated frontmatter, trigger-rich descriptions, deep guidance in `references/` loaded only on use. | [`free-skills/`](free-skills) · [catalog](docs/CATALOG.md) |
 | **Packs** | 8 installable contracts. Each bundles the skills for one kind of work with whatever enforcement it has: hooks, CI scripts, drift checks, or templates. The packs table below says which. | [`packs/`](packs) |
 
 A skill is loaded when the task matches its description. That makes it *available*, not *mandatory*.
@@ -167,10 +170,16 @@ Then one line in the repo's `CLAUDE.md`: *Website / web-design work goes through
 
 ## Why this library
 
-The largest skills repositories are excellent at *judgment*: how to think about a design, a diff, a
-test. They are weak at *proof*. None of them measures anything, produces evidence at real
-breakpoints, refuses to let work be called done, or tells you where a vendored skill came from and
-whether it has moved upstream since. This library is built around those gaps.
+Three large skills repositories set the bar, each on a different axis.
+[mattpocock/skills](https://github.com/mattpocock/skills) writes every skill as the fix for a named
+failure mode. [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) ends every skill
+with evidence requirements and a table of the excuses agents use to skip steps.
+[garrytan/gstack](https://github.com/garrytan/gstack) publishes its evals, wins and losses, and
+deletes the skills that lose.
+
+This library's bet is on what sits around the skill text, because an agent can read a rule and still
+skip it: a hook that blocks once when the audit is missing, a count the build checks against the
+tree, a pin that says where a vendored skill came from and whether it has moved upstream since.
 
 | | Most skills repos | This library |
 |---|---|---|
@@ -181,7 +190,7 @@ whether it has moved upstream since. This library is built around those gaps.
 | Inbound work | Paste it in | A four-gate absorption contract (license, provenance, distinctness, attestation) that refuses rather than warns |
 | Scheduled agents | "Report your findings" | A digest primitive that fails the run if nothing durable was written |
 
-The honest gap on our side: **evals**. All 118 in this library read well. 28 now ship an eval
+The honest gap on our side: **evals**. All 121 in this library read well. 28 now ship an eval
 suite; none ships recorded results from running one. A case file is a claim about behaviour, not
 evidence of it, and the catalog counts suites rather than verdicts. Running them on a model and
 publishing where they fail is the next moat and the first bet in
@@ -192,13 +201,13 @@ publishing where they fail is the next moat and the first bet in
 ## Skill categories
 
 Counts are the groupings in [`docs/CATALOG.md`](docs/CATALOG.md), regenerated from the tree by
-[`scripts/generate_catalog.py`](scripts/generate_catalog.py). **118 skills** across 11 categories.
+[`scripts/generate_catalog.py`](scripts/generate_catalog.py). **121 skills** across 11 categories.
 
 | Category | Count | Examples |
 |---|---:|---|
-| **AI agents and orchestration** | 17 | `agent-hygiene`, `agentic-orchestration`, `swarm-orchestration`, `model-routing`, `v-swarm` |
+| **AI agents and orchestration** | 19 | `agent-hygiene`, `agentic-orchestration`, `frontier-model-routing`, `agentic-project-factory`, `v-swarm` |
 | **AI frameworks, MCP and SDKs** | 13 | `mcp-architecture`, `mcp-builder`, `openai-agentkit`, `claude-sdk`, `langgraph-patterns` |
-| **Oracle and cloud** | 8 | `oracle-ai-architect`, `oracle-database-expert`, `oci-services-expert`, `ai-architecture` |
+| **Oracle and cloud** | 9 | `oracle-ai-architect`, `oracle-database-expert`, `oci-services-expert`, `multi-cloud-ai-architecture` |
 | **Web, frontend and animation** | 14 | `nextjs-expert`, `ui-ux-design-expert`, `tailwind`, `gsap`, `three`, `framer-expert` |
 | **Engineering workflow and GitHub** | 10 | `github-code-review`, `performance-analysis`, `verification-quality`, `hooks-automation` |
 | **Content, writing and brand** | 14 | `brand-voice`, `book-publishing`, `social-media-strategy`, `creator-productivity` |
@@ -233,7 +242,7 @@ Browse the **[full catalog](docs/CATALOG.md)**, or the generated site at [`docs/
 ```mermaid
 flowchart LR
     SIS["Starlight Intelligence System<br/>substrate: memory, agents, SIP"] --> ACOS["Agentic Creator OS<br/>canonical skill source"]
-    ACOS -->|"mirror the strongest"| LIB["claude-skills-library<br/>118 skills · 8 packs"]
+    ACOS -->|"mirror the strongest"| LIB["claude-skills-library<br/>121 skills · 8 packs"]
     UP["Upstreams<br/>Vercel · Emil Kowalski · Anthropic · ..."] -->|"pinned, licensed, drift-checked"| LIB
     LIB -->|"/plugin · npx skills add · cp"| CC["Claude Code"]
     LIB -->|"runtimes/"| RT["Cursor · Codex · Gemini CLI<br/>OpenCode · Antigravity"]
@@ -383,9 +392,9 @@ See [`SUPPORT.md`](SUPPORT.md) for routing and [`CODE_OF_CONDUCT.md`](CODE_OF_CO
 
 ## FAQ
 
-**Does loading 118 skills bloat my context?**
+**Does loading 121 skills bloat my context?**
 No. Only each skill's `name` and `description` is preloaded for routing. The body loads when a skill
-triggers, and `references/` load only when read. A library of 118 costs almost nothing until a skill fires.
+triggers, and `references/` load only when read. A library of 121 costs almost nothing until a skill fires.
 
 **How does the right skill get picked from a library this large?**
 By the `description`. Every skill states what it does and when to use it with explicit trigger
@@ -429,6 +438,6 @@ MIT. See [LICENSE](LICENSE). Imported skills retain their upstream licenses, rec
 
 <img src="assets/logo.svg" width="64" alt="Claude Skills Library mark"/>
 
-**[Join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
+**[Join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
 
 </div>
