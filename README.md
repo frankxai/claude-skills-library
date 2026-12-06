@@ -67,7 +67,7 @@ for the command; use that one for what your runtime needs around it.
 /plugin marketplace add frankxai/claude-skills-library
 /plugin install claude-skills-library@claude-skills-library
 
-# or only the ten skills that carry eval cases and a recorded run
+# or only the ten skills that carry eval cases (seven have a recorded verdict)
 /plugin install skills-with-evals@claude-skills-library
 ```
 
@@ -168,9 +168,10 @@ whether it has moved upstream since. This library is built around those gaps.
 | Scheduled agents | "Report your findings" | A digest primitive that fails the run if nothing durable was written |
 
 The honest gap on our side: **evals**. All 121 in this library read well. 28 now ship an eval
-suite, and ten of those have a recorded run against a no-plugin baseline in
-[`packs/skills-with-evals`](packs/skills-with-evals). Seven reached a verdict before the cost ceiling stopped it,
-and none passed: two showed lift but timed out, two added nothing over a baseline that already knew
+suite, and ten of those are packaged in [`packs/skills-with-evals`](packs/skills-with-evals) with the
+record of one run against a no-plugin baseline. Seven reached a verdict before the cost ceiling
+stopped it, one finished only its no-trigger case, and two never started. Of the seven,
+none passed: two showed lift but timed out, two added nothing over a baseline that already knew
 the material, one never fired, and two had cases that assumed files the sandbox did not have. A case
 file is a claim about behaviour, not evidence of it, and the catalog counts suites rather than
 verdicts. Rerunning the fixed cases with a judge from a second provider, and publishing where they
