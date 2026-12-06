@@ -109,6 +109,7 @@ function evalSuites(name, dir) {
 // written by the pack's summary script. That behavioural verdict is a different measurement from
 // the estate's structural one, and the two can disagree, so the catalog carries both by name.
 const RUN_DIR = /^\d{4}-\d{2}-\d{2}$/;
+const RUN_VERDICTS = new Set(["PASS", "FAIL", "NOT RUN"]);
 
 function recordedRun(name) {
   if (!fs.existsSync(PACKS)) return null;
@@ -124,6 +125,12 @@ function recordedRun(name) {
       for (const line of fs.readFileSync(table, "utf8").split(/\r?\n/)) {
         const cells = line.split("|").map((c) => c.trim());
         if (cells[1] !== name) continue;
+        // A malformed row would publish a wrong verdict, so the build stops instead.
+        if (cells.length < 7 || !RUN_VERDICTS.has(cells[2])) {
+          throw new Error(`unreadable run row for ${name} in ${rel(table)}: ${line}`);
+        }
+        // Packs are visited in name order; the newest run date wins across all of them.
+        if (latest && latest.ranOn >= run) continue;
         latest = {
           verdict: cells[2],
           baseline: cells[3],
