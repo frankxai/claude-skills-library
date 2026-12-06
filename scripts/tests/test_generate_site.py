@@ -36,8 +36,14 @@ class TestRecordedRun(unittest.TestCase):
             run = os.path.join(tmp, "2026-10-06")
             os.makedirs(run)
             with open(os.path.join(run, RUN_RECORD), "w") as fh:
-                json.dump({"schemaVersion": 1}, fh)
+                json.dump({"aggregates": {"overallPassRate": 0.0}}, fh)
             self.assertTrue(has_recorded_run(tmp))
+
+    def test_record_without_a_pass_rate_is_not_a_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, RUN_RECORD), "w") as fh:
+                json.dump({"schemaVersion": 1, "aggregates": {}}, fh)
+            self.assertFalse(has_recorded_run(tmp))
 
 
 if __name__ == "__main__":

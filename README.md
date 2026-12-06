@@ -84,9 +84,12 @@ never from a label someone typed. The catalog site shows the rung on every skill
 | Rung | What earns it | Skills |
 |---|---|---:|
 | **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 121 |
-| **Structured** | Ships `references/` or `scripts/`, loaded only when the skill fires | 60 |
-| **Specified** | Ships an eval suite: cases that say what the skill must and must not do | 23 |
-| **Proven** | Ships a recorded eval run with a pass rate | 0 |
+| **Structured** | Validated, and ships `references/` or `scripts/`, loaded only when the skill fires | 45 |
+| **Specified** | Structured, and ships an eval suite: cases that say what the skill must and must not do | 8 |
+| **Proven** | Specified, and ships a recorded eval run with a pass rate | 0 |
+
+Rungs are earned in order, so each count is the skills at that rung or above. Fifteen skills ship
+eval cases but no `references/` or `scripts/`; they stay at Validated until they have both.
 
 The last row is the honest one. Recorded runs are the next rung, and the
 [strategy](docs/STRATEGY.md) puts them ahead of adding more skills.

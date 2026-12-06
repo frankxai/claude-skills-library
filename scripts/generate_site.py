@@ -63,7 +63,7 @@ RUN_RECORD = "aggregate-result.json"
 
 
 def has_recorded_run(results_dir: str) -> bool:
-    """A results/ folder counts only if it holds a parseable run record.
+    """A results/ folder counts only if it holds a run record with a pass rate.
 
     An empty folder or a stray file would otherwise raise a skill to Proven,
     and check_counts.py would certify the count because it reuses this rule.
@@ -73,10 +73,13 @@ def has_recorded_run(results_dir: str) -> bool:
             continue
         try:
             with open(os.path.join(root, RUN_RECORD), encoding="utf-8") as fh:
-                if isinstance(json.load(fh), dict):
-                    return True
+                record = json.load(fh)
         except (OSError, ValueError):
             continue
+        aggregates = record.get("aggregates") if isinstance(record, dict) else None
+        rate = aggregates.get("overallPassRate") if isinstance(aggregates, dict) else None
+        if isinstance(rate, (int, float)) and not isinstance(rate, bool):
+            return True
     return False
 
 
@@ -90,12 +93,14 @@ def proof_of(skill_dir: str) -> dict:
     refs = os.path.isdir(os.path.join(abs_dir, "references"))
     scripts = os.path.isdir(os.path.join(abs_dir, "scripts"))
     results = has_recorded_run(os.path.join(abs_dir, "results"))
+    # Each rung needs the one below it. The page and check_counts.py count a
+    # rung as "skills at or above it", so skipping a rung would inflate it.
     level = 1
     if refs or scripts:
         level = 2
-    if cases:
+    if level == 2 and cases:
         level = 3
-    if cases and results:
+    if level == 3 and results:
         level = 4
     body = read_text(os.path.join(abs_dir, "SKILL.md"))
     return {
