@@ -45,7 +45,7 @@ for that skill, whatever the copy says.
 
 ## Goals
 
-Ranked, each with a command that measures it. Full table: [GOALS.md](GOALS.md).
+Ranked, each with a command that measures it. Full table: [GOALS.md](../GOALS.md).
 
 1. Every public skill listing carries a verdict and a run receipt; nothing ships unverified.
 2. The waitlist writes a real `DemandSignal` with `productId` and a price band.
