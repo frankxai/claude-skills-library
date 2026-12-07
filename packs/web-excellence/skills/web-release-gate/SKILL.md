@@ -103,6 +103,11 @@ default is to flag; approval is earned.
 Then `core-web-vitals` if the change touches images, fonts, above-the-fold
 markup, client components, or any list that can grow.
 
+If the repo has `.claude/ci/brand-lint.json`, run
+`node .claude/ci/web-guidelines-lint.mjs --changed` too. It enforces the brand's
+material contract (corner budget, one glass token, no halo, no gradient text,
+banned colours, type budget) from the pack's `DESIGN-FOUNDATION.md`.
+
 Minimum bar, regardless of what the audits say:
 
 - keyboard reaches every interactive element, and focus is visible
