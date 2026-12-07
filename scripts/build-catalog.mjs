@@ -105,6 +105,46 @@ function evalSuites(name, dir) {
   return found.sort();
 }
 
+// A pack that ships a suite may also ship the record of running it: results/<date>/table.md,
+// written by the pack's summary script. That behavioural verdict is a different measurement from
+// the estate's structural one, and the two can disagree, so the catalog carries both by name.
+const RUN_DIR = /^\d{4}-\d{2}-\d{2}$/;
+const RUN_VERDICTS = new Set(["PASS", "FAIL", "NOT RUN"]);
+
+function recordedRun(name) {
+  if (!fs.existsSync(PACKS)) return null;
+  let latest = null;
+  for (const pack of fs.readdirSync(PACKS, { withFileTypes: true })) {
+    if (!pack.isDirectory()) continue;
+    if (!fs.existsSync(path.join(PACKS, pack.name, "evals", name))) continue;
+    const results = path.join(PACKS, pack.name, "results");
+    if (!fs.existsSync(results)) continue;
+    for (const run of fs.readdirSync(results).filter((d) => RUN_DIR.test(d)).sort()) {
+      const table = path.join(results, run, "table.md");
+      if (!fs.existsSync(table)) continue;
+      for (const line of fs.readFileSync(table, "utf8").split(/\r?\n/)) {
+        const cells = line.split("|").map((c) => c.trim());
+        if (cells[1] !== name) continue;
+        // A malformed row would publish a wrong verdict, so the build stops instead.
+        if (cells.length < 7 || !RUN_VERDICTS.has(cells[2])) {
+          throw new Error(`unreadable run row for ${name} in ${rel(table)}: ${line}`);
+        }
+        // Packs are visited in name order; the newest run date wins across all of them.
+        if (latest && latest.ranOn >= run) continue;
+        latest = {
+          verdict: cells[2],
+          baseline: cells[3],
+          withSkill: cells[4],
+          delta: cells[5],
+          ranOn: run,
+          source: rel(table)
+        };
+      }
+    }
+  }
+  return latest;
+}
+
 function localSkills(plugin, own) {
   return skillDirs(plugin).map((dir) => {
     const fm = frontmatter(fs.readFileSync(path.join(dir, "SKILL.md"), "utf8"));
@@ -134,8 +174,10 @@ function localSkills(plugin, own) {
       version,
       hasEvals: suites.length > 0,
       evalSuites: suites,
+      recordedRun: recordedRun(fm.name),
       eval: record?.eval
         ? {
+            kind: "estate-structural",
             verdict: record.eval.verdict,
             evaluatedAt: record.eval.evaluatedAt,
             receipt: record.eval.receipt ?? null
