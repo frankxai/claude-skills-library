@@ -13,6 +13,7 @@ Skills teach an agent a domain. Packs make the agent go through the gate. This l
 hooks that block "done" until the evidence exists.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
+[![skills.sh](https://skills.sh/b/frankxai/claude-skills-library)](https://skills.sh/frankxai/claude-skills-library)
 [![Skills](https://img.shields.io/badge/skills-121-blue.svg)](docs/CATALOG.md)
 [![Packs](https://img.shields.io/badge/packs-8-06b6d4.svg)](#packs-skills-that-enforce)
 [![Runtimes](https://img.shields.io/badge/runtimes-6-blueviolet.svg)](#works-with-six-runtimes)
@@ -20,9 +21,9 @@ hooks that block "done" until the evidence exists.
 [![Pack tests](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml)
 [![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-[**Install**](#install) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
+[**Install**](#install) · [**skills.sh**](https://skills.sh/frankxai/claude-skills-library) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Free Builder Atlas**](https://whop.com/starlight-intelligence/) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
 
-**[Subscribe to the Waitlist](https://www.frankx.ai/waitlist?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**
+**[Get the Free AI Builder Atlas & Eval Starter on Whop (€0)](https://whop.com/starlight-intelligence/)** · **[Subscribe to the Waitlist](https://www.frankx.ai/waitlist?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**
 
 </div>
 
@@ -49,13 +50,20 @@ for the command; use that one for what your runtime needs around it.
 ```bash
 # 2. skills.sh — the top-level skills, individual skills, or a curated lane
 #    (the skills nested under anthropic/, creative/ and technical/ come via the plugin or a clone)
+npx skills add frankxai/claude-skills-library --list
 npx skills add frankxai/claude-skills-library
 npx skills add frankxai/claude-skills-library --skill mcp-architecture
 npx skills add frankxai/claude-skills-library --skill agent-hygiene
 npx skills add frankxai/claude-skills-library --skill nextjs-expert
+npx skills add frankxai/claude-skills-library -a claude-code -y
+npx skills add frankxai/claude-skills-library -a codex -y
 npx skills add frankxai/skills            # AI architects: MCP, orchestration, model routing
 npx skills add frankxai/creator-skills    # creators: video, music, images, brand voice
 ```
+
+Every top-level skill also has its own row on the **[skills.sh listing](https://skills.sh/frankxai/claude-skills-library)**.
+
+> **Free companion front door (Whop):** After running `npx skills add`, grab the free **AI Builder Atlas & Eval Starter** (€0, operated by Starlight Intelligence) on **[whop.com/starlight-intelligence](https://whop.com/starlight-intelligence/)** for the multi-harness starter atlas, eval rubric templates, and release notes.
 
 ```bash
 # 3. Clone and copy only what you want
@@ -103,8 +111,9 @@ The last row is the honest one. Recorded runs in skill folders are the next rung
 
 ## Where to start
 
-Two doors are open right now:
+Open front doors right now:
 
+- [AI Builder Atlas & Eval Starter (free on Whop)](https://whop.com/starlight-intelligence/): €0 Starlight Intelligence front door with the starter builder atlas, eval rubric templates, and release notes.
 - [Operator lab waitlist](https://www.frankx.ai/community?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library#operator-lab): join the operator lab waitlist on the community page.
 - [Starlight playbooks](https://starlightintelligence.ai/playbooks?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library): inspect multi-skill agent playbooks and adoption paths.
 - [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
@@ -454,6 +463,6 @@ MIT. See [LICENSE](LICENSE). Imported skills retain their upstream licenses, rec
 
 <img src="assets/logo.svg" width="64" alt="Claude Skills Library mark"/>
 
-**[Join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
+**[Free AI Builder Atlas (Whop)](https://whop.com/starlight-intelligence/)** · **[skills.sh Listing](https://skills.sh/frankxai/claude-skills-library)** · **[Join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
 
 </div>
