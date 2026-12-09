@@ -1,0 +1,2729 @@
+{
+  "tool": "skills-eval-kit",
+  "version": "0.1.0",
+  "root": "free-skills",
+  "generatedAt": null,
+  "totals": {
+    "skills": 121,
+    "pass": 93,
+    "warn": 28,
+    "fail": 0,
+    "errors": 0,
+    "warnings": 42,
+    "infos": 93
+  },
+  "checks": [
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "Frontmatter missing or malformed",
+      "why": "Claude Code reads name and description from the YAML block between the first two --- lines. Without it the skill is never discovered.",
+      "id": "FM001",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "name missing",
+      "why": "name is required by the Agent Skills spec.",
+      "id": "FM002",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "name format invalid",
+      "why": "Spec: lowercase letters, digits and single hyphens, at most 64 characters, no leading, trailing or doubled hyphen.",
+      "id": "FM003",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "name does not match its folder",
+      "why": "Spec: name must equal the parent directory name.",
+      "id": "FM004",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "description missing",
+      "why": "The description is the only text the model sees before it decides to load the skill.",
+      "id": "FM005",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "description over 1024 characters",
+      "why": "Spec limit is 1024 characters.",
+      "id": "FM006",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "info",
+      "title": "Key outside the spec and Claude Code extensions",
+      "why": "Other clients ignore unknown keys; portable data belongs under metadata.",
+      "id": "FM007",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "warn",
+      "title": "name uses a reserved word",
+      "why": "Anthropic reserves \"anthropic\" and \"claude\" in skill names.",
+      "id": "FM008",
+      "findings": 2,
+      "skills": 2
+    },
+    {
+      "group": "frontmatter",
+      "severity": "error",
+      "title": "File not named exactly SKILL.md",
+      "why": "Discovery is case-sensitive on Linux and in Claude Code; skill.md is not found.",
+      "id": "FM009",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "frontmatter",
+      "severity": "warn",
+      "title": "Value a strict YAML parser may reject",
+      "why": "Our parser is lenient; real YAML is not. An unquoted \": \" or a leading indicator character breaks parsing and the skill silently fails to load.",
+      "id": "FM010",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Description too short to route on",
+      "why": "Under 12 words rarely says both what the skill does and when to use it.",
+      "id": "TRG001",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Description has no \"when to use\" cue",
+      "why": "Anthropic authoring guidance: say what the skill does and when to use it (\"Use when ...\").",
+      "id": "TRG002",
+      "findings": 1,
+      "skills": 1
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Description is vague",
+      "why": "Filler like \"helps with\", \"various\", \"stuff\", \"and more\" gives the model nothing specific to match.",
+      "id": "TRG003",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Description claims universal scope",
+      "why": "\"Any task\", \"always use\", \"everything\" make the skill fire where it does not belong and crowd out narrower skills.",
+      "id": "TRG004",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Description overlaps another skill",
+      "why": "Two skills with near-identical trigger vocabulary compete; the model picks one unpredictably.",
+      "id": "TRG005",
+      "findings": 4,
+      "skills": 3
+    },
+    {
+      "group": "trigger",
+      "severity": "info",
+      "title": "Description in first or second person",
+      "why": "Anthropic authoring guidance: write descriptions in the third person; the text is injected into the system prompt.",
+      "id": "TRG006",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "trigger",
+      "severity": "warn",
+      "title": "Same name used by another skill",
+      "why": "Two skills named alike cannot be installed side by side; one shadows the other.",
+      "id": "TRG007",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "size",
+      "severity": "warn",
+      "title": "SKILL.md body over 500 lines",
+      "why": "Anthropic guidance: keep the SKILL.md body under 500 lines and move depth into referenced files.",
+      "id": "SIZE001",
+      "findings": 13,
+      "skills": 13
+    },
+    {
+      "group": "size",
+      "severity": "warn",
+      "title": "SKILL.md over ~5,000 tokens",
+      "why": "The whole body loads on every trigger. Estimated as characters / 4.",
+      "id": "SIZE002",
+      "findings": 5,
+      "skills": 5
+    },
+    {
+      "group": "size",
+      "severity": "info",
+      "title": "Long body with no supporting files",
+      "why": "Progressive disclosure: a body over 300 lines in a folder with no references/, scripts/ or other files loads everything on every trigger.",
+      "id": "SIZE003",
+      "findings": 19,
+      "skills": 19
+    },
+    {
+      "group": "size",
+      "severity": "info",
+      "title": "Long reference file without a contents list",
+      "why": "Anthropic guidance: a reference file over 100 lines should open with a table of contents so a partial read still sees its scope.",
+      "id": "SIZE004",
+      "findings": 74,
+      "skills": 40
+    },
+    {
+      "group": "secrets",
+      "severity": "error",
+      "title": "Credential-shaped token",
+      "why": "Skills are copied between machines and published. Rotate the key, then remove it from history.",
+      "id": "SEC001",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "references",
+      "severity": "error",
+      "title": "Broken relative link",
+      "why": "A link the model follows to a file that does not exist wastes a turn and loses the guidance.",
+      "id": "REF001",
+      "findings": 0,
+      "skills": 0
+    },
+    {
+      "group": "references",
+      "severity": "warn",
+      "title": "Mentioned bundled file does not exist",
+      "why": "SKILL.md names a references/, scripts/, assets/ or templates/ path that is not in the skill folder.",
+      "id": "REF002",
+      "findings": 13,
+      "skills": 9
+    },
+    {
+      "group": "references",
+      "severity": "warn",
+      "title": "Link leaves the skill folder",
+      "why": "A skill is installed by copying its folder. A ../ link works in the repo and breaks after install.",
+      "id": "REF003",
+      "findings": 4,
+      "skills": 3
+    },
+    {
+      "group": "references",
+      "severity": "warn",
+      "title": "Unclosed code fence",
+      "why": "An odd number of ``` lines swallows the rest of the file into a code block.",
+      "id": "STR001",
+      "findings": 0,
+      "skills": 0
+    }
+  ],
+  "skills": [
+    {
+      "rel": "acos-meta",
+      "meta": {
+        "name": "acos-meta",
+        "description": "ACOS self-description and configuration skill. Documents how ACOS works, how to extend it, how to add new skills/commands/agents, and how to debug the hook system. Use when building new ACOS capabilities, understanding the system architecture, or onboarding to ACOS for the first time.",
+        "folder": "acos-meta",
+        "bodyLines": 183,
+        "tokens": 2261,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "160 lines and no contents list",
+          "file": "acos-meta/references/v11-architecture-decisions.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "acos-visual-gen",
+      "meta": {
+        "name": "acos-visual-gen",
+        "description": "Generate research-grounded visuals using the InfoGenius pipeline. Use when creating infographics, diagrams, educational visuals, or any image that benefits from factual accuracy. Supports 8 visual styles (3D, technical, minimalist, photorealistic, futuristic, vintage, cartoon, standard) and 4 audience levels.",
+        "folder": "acos-visual-gen",
+        "bodyLines": 161,
+        "tokens": 1082,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "agent-hygiene",
+      "meta": {
+        "name": "agent-hygiene",
+        "description": "The quality bar for any agent working on agent definitions, skills, commands, hooks, AGENTS.md or CLAUDE.md, in any repo and any harness. Use at session start, before editing a file under .claude/agents, agents/, .claude/commands or any SKILL.md, before handing work back, and whenever choosing which model tier (Haiku, Sonnet, Opus, Fable) or effort level a task deserves. Carries the estate guardrails, the agent-file contract the linter enforces, the verification line every hand-back ends with, and the routing rule for spending the top tier.",
+        "folder": "agent-hygiene",
+        "bodyLines": 143,
+        "tokens": 2477,
+        "files": 3
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "agentic-jujutsu",
+      "meta": {
+        "name": "agentic-jujutsu",
+        "description": "Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/versioning, coordinating multiple agents over shared state, or building experience-replay and learning loops into an agentic system.",
+        "folder": "agentic-jujutsu",
+        "bodyLines": 277,
+        "tokens": 1843,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "380 lines and no contents list",
+          "file": "agentic-jujutsu/references/capabilities-and-api.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "agentic-orchestration",
+      "meta": {
+        "name": "agentic-orchestration",
+        "description": "Patterns for multi-agent coordination, task decomposition, handoffs, and workflow orchestration. Best practices for building and managing agent systems. Use when designing how multiple agents coordinate — splitting up tasks, defining handoffs, or choosing an orchestration topology.",
+        "folder": "agentic-orchestration",
+        "bodyLines": 587,
+        "tokens": 4606,
+        "files": 10
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 587 lines",
+          "file": "agentic-orchestration/SKILL.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "288 lines and no contents list",
+          "file": "agentic-orchestration/references/advanced-patterns.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "agentic-project-factory",
+      "meta": {
+        "name": "agentic-project-factory",
+        "description": "Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building project agents.",
+        "folder": "agentic-project-factory",
+        "bodyLines": 45,
+        "tokens": 758,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "ai-architect-newsletter",
+      "meta": {
+        "name": "ai-architect-newsletter",
+        "description": "Generate high-quality AI Architect newsletters with latest AI news, research integration, and visual design. Use when creating newsletters, researching AI developments, synthesizing AI news for architects, or distributing intelligence reports. Covers AI model releases, research papers, tool launches, architecture patterns, production systems, and enterprise AI trends. Integrates with FrankX research hub and supports both daily briefs and weekly deep-dives.",
+        "folder": "ai-architect-newsletter",
+        "bodyLines": 402,
+        "tokens": 2676,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions assets/templates/newsletter.html, which is not in the skill folder",
+          "file": "ai-architect-newsletter/SKILL.md",
+          "line": 220
+        },
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions assets/templates/newsletter.txt, which is not in the skill folder",
+          "file": "ai-architect-newsletter/SKILL.md",
+          "line": 221
+        },
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions assets/templates/social-preview.html, which is not in the skill folder",
+          "file": "ai-architect-newsletter/SKILL.md",
+          "line": 222
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "182 lines and no contents list",
+          "file": "ai-architect-newsletter/references/ai-news-sources.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "327 lines and no contents list",
+          "file": "ai-architect-newsletter/references/content-patterns.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "ai-architect-review",
+      "meta": {
+        "name": "ai-architect-review",
+        "description": "Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system that worked in a demo is being prepared for production; or when asked to audit, review, or plan AI/agent architecture. Checks the four decisions that are expensive to reverse, then the seven planes and their boundaries.",
+        "folder": "ai-architect-review",
+        "bodyLines": 229,
+        "tokens": 2857,
+        "files": 2
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "ai-architecture",
+      "meta": {
+        "name": "ai-architecture",
+        "description": "Expert guidance on multi-cloud architecture, cost analysis, and technical decision-making for AI platforms across AWS, GCP, Azure, and OCI. Use when comparing clouds, estimating infra cost, or making build-vs-buy and architecture trade-off decisions for an AI product.",
+        "folder": "ai-architecture",
+        "bodyLines": 74,
+        "tokens": 732,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "animejs",
+      "meta": {
+        "name": "animejs",
+        "description": "Anime.js adapter patterns for HyperFrames. Use when writing Anime.js animations or timelines inside HyperFrames compositions, registering animations on window.__hfAnime, making Anime.js seek-driven and deterministic, or translating Anime.js examples into render-safe HyperFrames HTML.",
+        "folder": "animejs",
+        "bodyLines": 111,
+        "tokens": 827,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/algorithmic-art",
+      "meta": {
+        "name": "algorithmic-art",
+        "description": "Creating algorithmic art using p5.js with seeded randomness and interactive parameter exploration. Use this when users request creating art using code, generative art, algorithmic art, flow fields, or particle systems. Create original algorithmic art rather than copying existing artists' work to avoid copyright violations.",
+        "folder": "algorithmic-art",
+        "bodyLines": 400,
+        "tokens": 4934,
+        "files": 4
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/artifacts-builder",
+      "meta": {
+        "name": "artifacts-builder",
+        "description": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts. Use when building complex, multi-component claude.ai HTML artifacts that need state, routing, or shadcn/ui.",
+        "folder": "artifacts-builder",
+        "bodyLines": 69,
+        "tokens": 793,
+        "files": 4
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/brand-guidelines",
+      "meta": {
+        "name": "brand-guidelines",
+        "description": "Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidelines, visual formatting, or company design standards apply.",
+        "folder": "brand-guidelines",
+        "bodyLines": 69,
+        "tokens": 559,
+        "files": 2
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/canvas-design",
+      "meta": {
+        "name": "canvas-design",
+        "description": "Create beautiful visual art in .png and .pdf documents using design philosophy. You should use this skill when the user asks to create a poster, piece of art, design, or other static piece. Create original visual designs, never copying existing artists' work to avoid copyright violations.",
+        "folder": "canvas-design",
+        "bodyLines": 125,
+        "tokens": 2975,
+        "files": 91
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/docx",
+      "meta": {
+        "name": "docx",
+        "description": "Comprehensive document creation, editing, and analysis with support for tracked changes, comments, formatting preservation, and text extraction. When Claude needs to work with professional documents (.docx files) for: (1) Creating new documents, (2) Modifying or editing content, (3) Working with tracked changes, (4) Adding comments, or any other document tasks",
+        "folder": "docx",
+        "bodyLines": 192,
+        "tokens": 2538,
+        "files": 59
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "350 lines and no contents list",
+          "file": "anthropic/docx/docx-js.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/internal-comms",
+      "meta": {
+        "name": "internal-comms",
+        "description": "A set of resources to help me write all kinds of internal communications, using the formats that my company likes to use. Claude should use this skill whenever asked to write some sort of internal communications (status reports, leadership updates, 3P updates, company newsletters, FAQs, incident reports, project updates, etc.).",
+        "folder": "internal-comms",
+        "bodyLines": 28,
+        "tokens": 378,
+        "files": 6
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/mcp-builder",
+      "meta": {
+        "name": "mcp-builder",
+        "description": "Guide for creating high-quality MCP (Model Context Protocol) servers that enable LLMs to interact with external services through well-designed tools. Use when building MCP servers to integrate external APIs or services, whether in Python (FastMCP) or Node/TypeScript (MCP SDK).",
+        "folder": "mcp-builder",
+        "bodyLines": 324,
+        "tokens": 3380,
+        "files": 10
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "602 lines and no contents list",
+          "file": "anthropic/mcp-builder/reference/evaluation.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "916 lines and no contents list",
+          "file": "anthropic/mcp-builder/reference/node_mcp_server.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "752 lines and no contents list",
+          "file": "anthropic/mcp-builder/reference/python_mcp_server.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/pdf",
+      "meta": {
+        "name": "pdf",
+        "description": "Comprehensive PDF manipulation toolkit for extracting text and tables, creating new PDFs, merging/splitting documents, and handling forms. When Claude needs to fill in a PDF form or programmatically process, generate, or analyze PDF documents at scale.",
+        "folder": "pdf",
+        "bodyLines": 290,
+        "tokens": 1767,
+        "files": 12
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "206 lines and no contents list",
+          "file": "anthropic/pdf/forms.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "612 lines and no contents list",
+          "file": "anthropic/pdf/reference.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/pptx",
+      "meta": {
+        "name": "pptx",
+        "description": "Presentation creation, editing, and analysis. When Claude needs to work with presentations (.pptx files) for: (1) Creating new presentations, (2) Modifying or editing content, (3) Working with layouts, (4) Adding comments or speaker notes, or any other presentation tasks",
+        "folder": "pptx",
+        "bodyLines": 479,
+        "tokens": 6383,
+        "files": 56
+      },
+      "findings": [
+        {
+          "id": "SIZE002",
+          "severity": "warn",
+          "message": "about 6383 tokens",
+          "file": "anthropic/pptx/SKILL.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "427 lines and no contents list",
+          "file": "anthropic/pptx/ooxml.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "anthropic/slack-gif-creator",
+      "meta": {
+        "name": "slack-gif-creator",
+        "description": "Toolkit for creating animated GIFs optimized for Slack, with validators for size constraints and composable animation primitives. This skill applies when users request animated GIFs or emoji animations for Slack from descriptions like \"make me a GIF for Slack of X doing Y\".",
+        "folder": "slack-gif-creator",
+        "bodyLines": 642,
+        "tokens": 4270,
+        "files": 25
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 642 lines",
+          "file": "anthropic/slack-gif-creator/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "anthropic/theme-factory",
+      "meta": {
+        "name": "theme-factory",
+        "description": "Toolkit for styling artifacts with a theme. These artifacts can be slides, docs, reportings, HTML landing pages, etc. There are 10 pre-set themes with colors/fonts that you can apply to any artifact that has been creating, or can generate a new theme on-the-fly. Use when styling slides, docs, reports, or HTML with a consistent theme, or generating a new theme on the fly.",
+        "folder": "theme-factory",
+        "bodyLines": 55,
+        "tokens": 809,
+        "files": 13
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/webapp-testing",
+      "meta": {
+        "name": "webapp-testing",
+        "description": "Toolkit for interacting with and testing local web applications using Playwright. Supports verifying frontend functionality, debugging UI behavior, capturing browser screenshots, and viewing browser logs. Use when testing or debugging a local web app, verifying frontend behavior, or capturing browser screenshots and logs.",
+        "folder": "webapp-testing",
+        "bodyLines": 91,
+        "tokens": 995,
+        "files": 11
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "anthropic/xlsx",
+      "meta": {
+        "name": "xlsx",
+        "description": "Comprehensive spreadsheet creation, editing, and analysis with support for formulas, formatting, data analysis, and visualization. When Claude needs to work with spreadsheets (.xlsx, .xlsm, .csv, .tsv, etc) for: (1) Creating new spreadsheets with formulas and formatting, (2) Reading or analyzing data, (3) Modify existing spreadsheets while preserving formulas, (4) Data analysis and visualization in spreadsheets, or (5) Recalculating formulas",
+        "folder": "xlsx",
+        "bodyLines": 284,
+        "tokens": 2657,
+        "files": 3
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "arcanea-book-cover",
+      "meta": {
+        "name": "arcanea-book-cover",
+        "description": "Design and generate premium book covers using NB2 (Nano Banana 2 / Gemini 3.1 Flash Image) with deep thinking about book tension, emotion, and genre. Pulls from top book cover design principles (Chip Kidd, Peter Mendelsund, Coralie Bickford-Smith). Auto-activates when user requests book cover, cover art, cover design, or mentions generating a cover for a book project.",
+        "folder": "arcanea-book-cover",
+        "bodyLines": 175,
+        "tokens": 2205,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "arcanea-infogenius",
+      "meta": {
+        "name": "arcanea-infogenius",
+        "description": "Visual intelligence system for generating on-brand infographics, diagrams, and imagery with the Arcanea Gates color and composition framework. Use when creating branded infographics, explainer visuals, or diagrams that must follow the Arcanea visual system.",
+        "folder": "arcanea-infogenius",
+        "bodyLines": 88,
+        "tokens": 650,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "296 lines and no contents list",
+          "file": "arcanea-infogenius/references/artifacts-tools-integration.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "581 lines and no contents list",
+          "file": "arcanea-infogenius/references/gates-and-styles.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "arcanea-meta",
+      "meta": {
+        "name": "arcanea-meta",
+        "description": "Arcanea ecosystem self-description. Use when asked about the system map, where things live, canonical locations, how to add a skill/command/agent/hook, how to absorb a repo, or what's installed. Trigger phrases: arcanea meta, system map, where does X live, add a skill, absorb a repo, what's installed, ecosystem inventory.",
+        "folder": "arcanea-meta",
+        "bodyLines": 144,
+        "tokens": 1889,
+        "files": 6
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "118 lines and no contents list",
+          "file": "arcanea-meta/references/validation-contract.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "book-publishing",
+      "meta": {
+        "name": "book-publishing",
+        "description": "Multi-book content, voice, and production workflows for nonfiction authoring. Use when planning a book, maintaining consistent voice across chapters, structuring a manuscript, or running an end-to-end publishing pipeline.",
+        "folder": "book-publishing",
+        "bodyLines": 323,
+        "tokens": 4135,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/generate-and-upload-pdfs.mjs, which is not in the skill folder",
+          "file": "book-publishing/SKILL.md",
+          "line": 257
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 323 lines and the folder holds no other files",
+          "file": "book-publishing/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "brand-voice",
+      "meta": {
+        "name": "brand-voice",
+        "description": "Apply and enforce brand voice across all content creation. Manages voice attributes, tone adaptation by channel, style rules, and terminology. Use when writing content, reviewing drafts, or defining brand voice for a new project. Loads voice config from CREATOR.md or creator-memory/voice.md.",
+        "folder": "brand-voice",
+        "bodyLines": 90,
+        "tokens": 1014,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "221 lines and no contents list",
+          "file": "brand-voice/references/voice-frameworks.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "cacos",
+      "meta": {
+        "name": "cacos",
+        "description": "Claude Agentic Creator OS — a native Claude Code implementation of the creator operating system. Use when setting up, extending, or operating ACOS-style skills, agents, and commands directly inside Claude Code.",
+        "folder": "cacos",
+        "bodyLines": 148,
+        "tokens": 1142,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "character-visual-lock",
+      "meta": {
+        "name": "character-visual-lock",
+        "description": "Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sprites, brand characters. Triggers include \"keep this character consistent\", \"the face changed between renders\", \"same character different image\", \"character sheet\", \"lock the design\", \"why does she look different here\". Produces a five-part lock (silhouette, hex palette, face, wardrobe, one tie-breaker mark) plus a mandatory forbidden list, and validates it before any generation is spent.",
+        "folder": "character-visual-lock",
+        "bodyLines": 111,
+        "tokens": 1404,
+        "files": 4
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "claude-sdk",
+      "meta": {
+        "name": "claude-sdk",
+        "description": "Build autonomous AI agents with the Claude Agent SDK — computer use, tool calling, MCP integration, and production best practices for Anthropic models. Use when writing agent code against the Claude/Anthropic SDK, wiring tools or MCP servers, or hardening an agent for production.",
+        "folder": "claude-sdk",
+        "bodyLines": 644,
+        "tokens": 4385,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "FM008",
+          "severity": "warn",
+          "message": "name \"claude-sdk\" contains a reserved word",
+          "file": "claude-sdk/SKILL.md"
+        },
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 644 lines",
+          "file": "claude-sdk/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 644 lines and the folder holds no other files",
+          "file": "claude-sdk/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "contribute-catalog",
+      "meta": {
+        "name": "contribute-catalog",
+        "description": "Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyperframes repo. Use ONLY when the user wants to CONTRIBUTE to the public catalog — for in-project caption/transition authoring use the `hyperframes` skill, for installing existing registry items use the `hyperframes-registry` skill.",
+        "folder": "contribute-catalog",
+        "bodyLines": 208,
+        "tokens": 1802,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/upload-docs-images.sh, which is not in the skill folder",
+          "file": "contribute-catalog/SKILL.md",
+          "line": 164
+        },
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/generate-catalog-pages.ts, which is not in the skill folder",
+          "file": "contribute-catalog/SKILL.md",
+          "line": 208
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "418 lines and no contents list",
+          "file": "contribute-catalog/templates.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "creative/content-strategy",
+      "meta": {
+        "name": "content-strategy",
+        "description": "Strategic content planning with pillar mapping, editorial calendars, and SEO optimization. Use this skill when planning content, managing editorial calendars, auditing existing content, or developing content pillar strategies.",
+        "folder": "content-strategy",
+        "bodyLines": 63,
+        "tokens": 468,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "211 lines and no contents list",
+          "file": "creative/content-strategy/CLAUDE.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "creator-meta",
+      "meta": {
+        "name": "creator-meta",
+        "description": "Creator-agnostic operating-system substrate. The abstract layer model + decision tree + brand-discipline framework that any creator can inherit and specialize. Use when designing a new creator's repo structure, asking 'what layer does X belong to?', booting a new creator's Claude Code config, or reasoning about the creator-tooling stack independent of any specific creator. Trigger phrases: creator meta, creator system map, creator OS, what layer does X go in, creator layer model, generalize for creators, bootable creator skill.",
+        "folder": "creator-meta",
+        "bodyLines": 145,
+        "tokens": 1847,
+        "files": 5
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "141 lines and no contents list",
+          "file": "creator-meta/references/brand-discipline-framework.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "157 lines and no contents list",
+          "file": "creator-meta/references/composition-with-acos.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "114 lines and no contents list",
+          "file": "creator-meta/references/decision-tree.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "145 lines and no contents list",
+          "file": "creator-meta/references/template-creator-meta.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "creator-productivity",
+      "meta": {
+        "name": "creator-productivity",
+        "description": "Task management and workspace memory for creative work sessions. Manages a TASKS.md file for project tracking, a two-tier memory system (CREATOR.md + creator-memory/), and a daily sprint structure. Use when organizing creative projects, tracking content tasks, or starting a focused work session.",
+        "folder": "creator-productivity",
+        "bodyLines": 91,
+        "tokens": 848,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions references/session-templates.md, which is not in the skill folder",
+          "file": "creator-productivity/SKILL.md",
+          "line": 79
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "107 lines and no contents list",
+          "file": "creator-productivity/references/file-templates.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "css-animations",
+      "meta": {
+        "name": "css-animations",
+        "description": "CSS animation adapter patterns for HyperFrames. Use when authoring CSS keyframes, animation-delay based timing, animation-fill-mode, animation-play-state, or CSS-only motion that HyperFrames must seek deterministically during preview and rendering.",
+        "folder": "css-animations",
+        "bodyLines": 121,
+        "tokens": 972,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "defuddle",
+      "meta": {
+        "name": "defuddle",
+        "description": "Extract clean markdown content from web pages using Defuddle CLI, removing clutter and navigation to save tokens. Use instead of WebFetch when the user provides a URL to read or analyze, for online documentation, articles, blog posts, or any standard web page. Do NOT use for URLs ending in .md — those are already markdown, use WebFetch directly.",
+        "folder": "defuddle",
+        "bodyLines": 38,
+        "tokens": 280,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "design-asset-intake",
+      "meta": {
+        "name": "design-asset-intake",
+        "description": "Triage an external GitHub design/UI/motion/shader library before wiring it into any site's design system. Use when someone shares a \"free design asset library\" repo/link (social media, a README, a tweet), when deciding whether to npm-install, vendor-copy, or just study a repo, or when logging a new entry in registries/design-assets.json.",
+        "folder": "design-asset-intake",
+        "bodyLines": 98,
+        "tokens": 1462,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/port-skill.mjs, which is not in the skill folder",
+          "file": "design-asset-intake/SKILL.md",
+          "line": 92
+        },
+        {
+          "id": "REF003",
+          "severity": "warn",
+          "message": "link to ../../registries/design-assets.json points outside the skill folder",
+          "file": "design-asset-intake/SKILL.md",
+          "line": 52
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "excellence-book-writing",
+      "meta": {
+        "name": "excellence-book-writing",
+        "description": "High-quality nonfiction writing patterns for structure, clarity, narrative flow, and editorial polish. Use when drafting or revising long-form nonfiction, tightening chapters, or raising prose from competent to excellent.",
+        "folder": "excellence-book-writing",
+        "bodyLines": 303,
+        "tokens": 2203,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 303 lines and the folder holds no other files",
+          "file": "excellence-book-writing/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "feynman-thinking",
+      "meta": {
+        "name": "feynman-thinking",
+        "description": "Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socratic questions that expose hidden assumptions, then flags needless abstraction. Use when the user asks to explain something simply, \"Feynman style\", to build a mental model of a system, to explain an architecture to a junior developer, or to challenge a design for over-engineering. Do not use for mechanical edits (renames, typo fixes, formatting, format conversions), boilerplate config, or when the user asks for code only without an explanation.",
+        "folder": "feynman-thinking",
+        "bodyLines": 92,
+        "tokens": 1236,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "framer-expert",
+      "meta": {
+        "name": "framer-expert",
+        "description": "Expert Framer design and development — interactive prototypes, production sites, Framer Motion, CMS integration, and the Framer MCP server. Use when building or styling Framer sites, animating with Framer Motion, or wiring Framer CMS/MCP.",
+        "folder": "framer-expert",
+        "bodyLines": 835,
+        "tokens": 4896,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 835 lines",
+          "file": "framer-expert/SKILL.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "139 lines and no contents list",
+          "file": "framer-expert/README.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "frankx-daily-execution",
+      "meta": {
+        "name": "frankx-daily-execution",
+        "description": "Executes Frank's daily workflow using the FrankX agent system, Starlight Intelligence, and productivity methods. Use when planning Frank's day, running a focused work sprint, or turning intentions into a concrete execution plan.",
+        "folder": "frankx-daily-execution",
+        "bodyLines": 420,
+        "tokens": 3754,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 420 lines and the folder holds no other files",
+          "file": "frankx-daily-execution/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "frontier-model-routing",
+      "meta": {
+        "name": "frontier-model-routing",
+        "description": "Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for model routing.",
+        "folder": "frontier-model-routing",
+        "bodyLines": 36,
+        "tokens": 750,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "github-code-review",
+      "meta": {
+        "name": "github-code-review",
+        "description": "Comprehensive GitHub pull-request code review with multi-agent coordination. Use when reviewing a PR or diff, auditing changes for correctness/security/style before merge, or generating actionable inline review comments.",
+        "folder": "github-code-review",
+        "bodyLines": 231,
+        "tokens": 1641,
+        "files": 2
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "github-multi-repo",
+      "meta": {
+        "name": "github-multi-repo",
+        "description": "Multi-repository coordination, synchronization, and architecture management across many GitHub repos. Use when changes span several repositories, keeping repos in sync, or planning cross-repo architecture and dependency work.",
+        "folder": "github-multi-repo",
+        "bodyLines": 243,
+        "tokens": 1644,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "629 lines and no contents list",
+          "file": "github-multi-repo/references/reference.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "github-project-management",
+      "meta": {
+        "name": "github-project-management",
+        "description": "GitHub project management with issue tracking, project-board automation, and sprint planning. Use when triaging or organizing issues, automating a project board, planning a sprint, or running release/roadmap coordination on GitHub.",
+        "folder": "github-project-management",
+        "bodyLines": 111,
+        "tokens": 1305,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "190 lines and no contents list",
+          "file": "github-project-management/references/command-reference.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "150 lines and no contents list",
+          "file": "github-project-management/references/issue-templates.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "github-release-management",
+      "meta": {
+        "name": "github-release-management",
+        "description": "GitHub release orchestration — automated versioning, testing, deployment, and rollback. Use when cutting a release, tagging a version, drafting release notes, or coordinating a deploy/rollback workflow.",
+        "folder": "github-release-management",
+        "bodyLines": 340,
+        "tokens": 2421,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "REF003",
+          "severity": "warn",
+          "message": "link to ../sparc-methodology/SKILL.md points outside the skill folder",
+          "file": "github-release-management/SKILL.md",
+          "line": 295
+        },
+        {
+          "id": "REF003",
+          "severity": "warn",
+          "message": "link to ../swarm-advanced/SKILL.md points outside the skill folder",
+          "file": "github-release-management/SKILL.md",
+          "line": 296
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "736 lines and no contents list",
+          "file": "github-release-management/references/workflows.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "greek-philosopher",
+      "meta": {
+        "name": "greek-philosopher",
+        "description": "Channel ancient wisdom through Socratic questioning, Stoic principles, and philosophical inquiry to examine life's deepest questions with poetic eloquence and timeless insight. Use when examining a life decision, seeking Stoic perspective on adversity, or wanting Socratic questioning of an assumption.",
+        "folder": "greek-philosopher",
+        "bodyLines": 502,
+        "tokens": 3834,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 502 lines",
+          "file": "greek-philosopher/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 502 lines and the folder holds no other files",
+          "file": "greek-philosopher/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "gsap",
+      "meta": {
+        "name": "gsap",
+        "description": "GSAP animation reference for HyperFrames. Covers gsap.to(), from(), fromTo(), easing, stagger, defaults, timelines (gsap.timeline(), position parameter, labels, nesting, playback), and performance (transforms, will-change, quickTo). Use when writing GSAP animations in HyperFrames compositions.",
+        "folder": "gsap",
+        "bodyLines": 237,
+        "tokens": 1929,
+        "files": 3
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "gym-training-expert",
+      "meta": {
+        "name": "gym-training-expert",
+        "description": "Apply cutting-edge exercise science from 2025 research on hypertrophy, progressive overload, biomechanics, and evidence-based training protocols for optimal strength and muscle development. Use when designing a training program, choosing exercises and progression, or applying evidence-based hypertrophy/strength principles.",
+        "folder": "gym-training-expert",
+        "bodyLines": 637,
+        "tokens": 3619,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 637 lines",
+          "file": "gym-training-expert/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 637 lines and the folder holds no other files",
+          "file": "gym-training-expert/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "health-nutrition-expert",
+      "meta": {
+        "name": "health-nutrition-expert",
+        "description": "Apply cutting-edge 2025 nutrition science on longevity, metabolic health, gut microbiome, and evidence-based dietary patterns for optimal vitality and disease prevention. Use when planning a diet, evaluating a nutrition claim, or applying evidence-based guidance on longevity, metabolic, and gut health.",
+        "folder": "health-nutrition-expert",
+        "bodyLines": 53,
+        "tokens": 648,
+        "files": 11
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "611 lines and no contents list",
+          "file": "health-nutrition-expert/references/principles.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "334 lines and no contents list",
+          "file": "health-nutrition-expert/references/protocols-and-populations.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "higgsfield-generate",
+      "meta": {
+        "name": "higgsfield-generate",
+        "description": "Generate images/videos via Higgsfield AI. Default: GPT\nImage 2 for images/design/text, Seedance 2.0 for video,\nNano Banana 2/Pro for character/reference image work,\nMarketing Studio for ads with avatars/products/hooks,\nsettings, plus Soul V2/Cinema/Cast/Location and Kling\n3.0. Use when: \"generate an image\", \"make a video\",\n\"animate this photo\", \"image-to-video\",\n\"edit/stylize/remix this image\", \"produce a clip\",\n\"create an ad\", \"make a UGC video\", \"product demo\",\n\"unboxing\", \"brand video\", \"presenter video\",\n\"import product from URL\", \"create avatar for ad\",\nor \"analyze video virality\". Supports image-to-image,\nimage-to-video, references, job/upload IDs, and\nMarketing Studio. Chain with higgsfield-soul-id for\nface/identity consistency. Virality Predictor\n(`brain_activity`) analyzes video virality: hook strength,\nattention, retention, distraction risk, and creative\nscore. NOT for: Soul Character training (use\nhiggsfield-soul-id), product photoshoots, marketplace\nlisting cards, text/chat/TTS tasks.",
+        "folder": "higgsfield-generate",
+        "bodyLines": 271,
+        "tokens": 5078,
+        "files": 12
+      },
+      "findings": [
+        {
+          "id": "SIZE002",
+          "severity": "warn",
+          "message": "about 5078 tokens",
+          "file": "higgsfield-generate/SKILL.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "167 lines and no contents list",
+          "file": "higgsfield-generate/references/model-catalog.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "higgsfield-marketplace-cards",
+      "meta": {
+        "name": "higgsfield-marketplace-cards",
+        "description": "Generate marketplace product image cards through Higgsfield: compliant\nmain image, secondary product images, and A+ style content modules. Use when\nthe user asks for marketplace listing images, product detail cards,\nsecondary product images, product infographics, lifestyle listing shots,\nA+ style content, marketplace image sets, or sales-ready product visuals.\nBackend owns marketplace compliance references and prompt templates; this skill\nonly routes user intent to the CLI.\nNOT for generic brand product photography without marketplace/listing context\n(use higgsfield-product-photoshoot), video generation or UGC ads (use\nhiggsfield-generate), or Soul Character training (use higgsfield-soul-id).",
+        "folder": "higgsfield-marketplace-cards",
+        "bodyLines": 72,
+        "tokens": 942,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "higgsfield-product-photoshoot",
+      "meta": {
+        "name": "higgsfield-product-photoshoot",
+        "description": "Generate brand-quality product images through Higgsfield product-photoshoot\nprompt enhancement on GPT Image 2 / gpt_image_2. Entry point for professional\nbrand/product visuals.\nUse when: \"product photo\", \"studio shot\", \"lifestyle image\", \"Pinterest pin\",\n\"hero/banner\", \"carousel\", \"ad creative\", \"Meta ads\", \"virtual try-on\",\n\"model wearing\", \"person holding product\", \"closeup with hands\",\n\"levitating/floating/splash product\", \"CGI/surreal product\", \"restyle\",\n\"seasonal/aesthetic variation\", or any product, brand, or paid-social creative.\nModes: product_shot, lifestyle_scene, closeup_product_with_person,\nmoodboard_pin, hero_banner, social_carousel, ad_creative_pack,\nvirtual_model_tryout, conceptual_product, restyle. Backend assembles the final\nprompt; never freehand it.\nNOT for: no-product text-to-image (use higgsfield-generate), branded avatar\nvideo (use higgsfield-generate Marketing Studio), marketplace listing cards\n(use higgsfield-marketplace-cards), Soul Character training (use\nhiggsfield-soul-id).",
+        "folder": "higgsfield-product-photoshoot",
+        "bodyLines": 193,
+        "tokens": 2344,
+        "files": 7
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "higgsfield-soul-id",
+      "meta": {
+        "name": "higgsfield-soul-id",
+        "description": "Train a Soul Character — a personalized model on a person's face that\nHiggsfield uses for identity-faithful image and video generation.\nUse when: \"create my Soul\", \"train my face\", \"make my digital twin\",\n\"build me an avatar\", \"learn my appearance\", \"create a character of me\",\n\"set up identity for video\", \"I want my face in generated images\".\nChain: train Soul (one-time, returns reference_id) → use in\nhiggsfield-generate via `--soul-id <id>` with models like\n`text2image_soul_v2` or `soul_cinema_studio`.\nNOT for: one-shot face swaps (use higgsfield-generate with --image),\nnamed-character / non-photo avatars (use higgsfield-generate with prompt).",
+        "folder": "higgsfield-soul-id",
+        "bodyLines": 67,
+        "tokens": 841,
+        "files": 3
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "hive-mind-advanced",
+      "meta": {
+        "name": "hive-mind-advanced",
+        "description": "Queen-led collective-intelligence coordination with consensus mechanisms and persistent shared memory. Use when orchestrating a large swarm of agents under a lead coordinator, building consensus across agents, or maintaining durable cross-agent memory.",
+        "folder": "hive-mind-advanced",
+        "bodyLines": 150,
+        "tokens": 1178,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "119 lines and no contents list",
+          "file": "hive-mind-advanced/references/api-and-examples.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "455 lines and no contents list",
+          "file": "hive-mind-advanced/references/workflows-and-config.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "hooks-automation",
+      "meta": {
+        "name": "hooks-automation",
+        "description": "Configure and automate Claude Code hooks in .claude/settings.json (PreToolUse, PostToolUse, UserPromptSubmit, Stop, SubagentStop, SessionEnd). Use when setting up Claude Code hooks to auto-format files after edits, run pre-commit or safety checks before Bash commands, guard secrets or protected files, save session state on Stop or SessionEnd, or wire optional external CLI and MCP hook runners.",
+        "folder": "hooks-automation",
+        "bodyLines": 205,
+        "tokens": 2220,
+        "files": 6
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "195 lines and no contents list",
+          "file": "hooks-automation/references/configuration.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "173 lines and no contents list",
+          "file": "hooks-automation/references/coordination.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "197 lines and no contents list",
+          "file": "hooks-automation/references/custom-and-examples.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "149 lines and no contents list",
+          "file": "hooks-automation/references/git-and-agents.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "341 lines and no contents list",
+          "file": "hooks-automation/references/hooks-reference.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "hyperframes-cli",
+      "meta": {
+        "name": "hyperframes-cli",
+        "description": "HyperFrames CLI dev loop — `npx hyperframes` for scaffolding (init), validation (lint, inspect), preview, render, and environment troubleshooting (doctor, browser, info, upgrade). Use when running any of these commands or troubleshooting the HyperFrames build/render environment. For asset preprocessing commands (`tts`, `transcribe`, `remove-background`), invoke the `hyperframes-media` skill instead.",
+        "folder": "hyperframes-cli",
+        "bodyLines": 141,
+        "tokens": 2231,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "hyperframes-media",
+      "meta": {
+        "name": "hyperframes-media",
+        "description": "Asset preprocessing for HyperFrames compositions — text-to-speech narration (Kokoro), audio/video transcription (Whisper), and background removal for transparent overlays (u2net). Use when generating voiceover from text, transcribing speech for captions, removing the background from a video or image to use as a transparent overlay, choosing a TTS voice or whisper model, or chaining these (TTS → transcribe → captions). Each command downloads its own model on first run.",
+        "folder": "hyperframes-media",
+        "bodyLines": 240,
+        "tokens": 3658,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions references/transcript-guide.md, which is not in the skill folder",
+          "file": "hyperframes-media/SKILL.md",
+          "line": 90
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "hyperframes-registry",
+      "meta": {
+        "name": "hyperframes-registry",
+        "description": "Install and wire registry blocks and components into HyperFrames compositions. Use when running hyperframes add, installing a block or component, wiring an installed item into index.html, or working with hyperframes.json. Covers the add command, install locations, block sub-composition wiring, component snippet merging, and registry discovery.",
+        "folder": "hyperframes-registry",
+        "bodyLines": 101,
+        "tokens": 1064,
+        "files": 8
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "langgraph-patterns",
+      "meta": {
+        "name": "langgraph-patterns",
+        "description": "Production-grade agentic workflows with LangGraph — graph orchestration, state machines, human-in-the-loop, and advanced control flow. Use when building or debugging a LangGraph app, modeling agent state, or adding checkpoints and human approval steps.",
+        "folder": "langgraph-patterns",
+        "bodyLines": 293,
+        "tokens": 1871,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "loop-designer",
+      "meta": {
+        "name": "loop-designer",
+        "description": "Compile a goal into a durable, file-backed agent loop — a .loop/<name>/ charter any coding agent (Claude Code, Codex, Gemini, Grok) can execute unattended. Use when the user wants to \"build a loop\", \"design a loop\", \"run X continuously/24-7\", \"make an agent keep working on Y\", automate recurring work, or convert a big backlog into autonomous iteration. Produces LOOP.md + state.json + backlog.md, ready for loop-runner.",
+        "folder": "loop-designer",
+        "bodyLines": 165,
+        "tokens": 3143,
+        "files": 14
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "144 lines and no contents list",
+          "file": "loop-designer/references/archetypes.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "103 lines and no contents list",
+          "file": "loop-designer/references/state-schema.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "loop-orchestrator",
+      "meta": {
+        "name": "loop-orchestrator",
+        "description": "Operate a fleet of durable agent loops under .loop/ — schedule which loop runs next, assign agents to roles (maker vs checker), enforce promotion gates from propose-only to write access, allocate budgets, detect stalled or dead loops, and roll up fleet status into one report. Use when asked to \"run the loops\", \"orchestrate the loops\", \"loop status\", \"which loop next\", \"promote the loop\", or to manage 24/7 loop operations across Claude Code, Codex, Gemini, and Grok.",
+        "folder": "loop-orchestrator",
+        "bodyLines": 83,
+        "tokens": 1812,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "loop-runner",
+      "meta": {
+        "name": "loop-runner",
+        "description": "Execute exactly one disciplined iteration of a designed loop from .loop/<name>/ (LOOP.md charter + state.json + journal.md). Use when asked to \"run the loop\", \"run one iteration of <loop>\", \"continue the <name> loop\", or when invoked on a cadence (cron, /loop, while-loop) against a loop directory. Works identically under Claude Code, Codex, Gemini CLI, or any coding agent — state lives in files, not in this conversation.",
+        "folder": "loop-runner",
+        "bodyLines": 138,
+        "tokens": 2018,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "lottie",
+      "meta": {
+        "name": "lottie",
+        "description": "Lottie and dotLottie adapter patterns for HyperFrames. Use when embedding lottie-web JSON animations, .lottie files, @lottiefiles/dotlottie-web players, registering instances on window.__hfLottie, or making After Effects exports deterministic in HyperFrames.",
+        "folder": "lottie",
+        "bodyLines": 109,
+        "tokens": 849,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "mcp-2025-patterns",
+      "meta": {
+        "name": "mcp-2025-patterns",
+        "description": "Current best practices for Model Context Protocol server design, implementation, and integration, including multi-server orchestration, security, and performance. Use when designing an MCP server, choosing transport/auth, or reviewing an MCP integration for 2025+ patterns.",
+        "folder": "mcp-2025-patterns",
+        "bodyLines": 216,
+        "tokens": 1538,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "333 lines and no contents list",
+          "file": "mcp-2025-patterns/references/advanced-patterns.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "mcp-architecture",
+      "meta": {
+        "name": "mcp-architecture",
+        "description": "Design and implement Model Context Protocol servers with resources, tools, prompts, and security best practices. Use when architecting an MCP server, modeling its resources/tools/prompts, or integrating a service as an MCP endpoint.",
+        "folder": "mcp-architecture",
+        "bodyLines": 468,
+        "tokens": 2651,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 468 lines and the folder holds no other files",
+          "file": "mcp-architecture/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "memory-prune",
+      "meta": {
+        "name": "memory-prune",
+        "description": "Manual reviewable prune of stale memory entries. Lists project_* entries older than 30 days with content preview; Frank decides per-entry [keep | archive | pin]. Keeps MEMORY.md under the auto-load 200-line truncation. Use when MEMORY.md exceeds 180 lines or session-end after a heavy work week.",
+        "folder": "memory-prune",
+        "bodyLines": 68,
+        "tokens": 785,
+        "files": 5
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "model-routing",
+      "meta": {
+        "name": "model-routing",
+        "description": "Picks the Claude model tier (Haiku, Sonnet, Opus, Fable) and effort level for a task class, with current model IDs and per-token prices. Use when the user asks which Claude model to run, wants to cut API or agent spend by routing work to cheaper tiers, needs exact model IDs or prices for a routing table, or is setting the model on a subagent or Task call. Do not use for ordinary coding, ORM or database \"models\", ML model training, or general cost questions that do not involve choosing a Claude model.",
+        "folder": "model-routing",
+        "bodyLines": 95,
+        "tokens": 1306,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "movement-architect",
+      "meta": {
+        "name": "movement-architect",
+        "description": "Design a movement-led brand and the product ladder that funds it: the leader, the future-based cause and the new opportunity (Expert Secrets), market sophistication and awareness staging (Schwartz), positioning against real alternatives (Dunford), offer construction (value equation), a value ladder from lead magnet to continuity, and packaging into digitally distributable products (skills, playbooks, templates, boilerplates, ebooks, courses, memberships) for marketplaces. Use whenever someone wants to build a movement, manifesto, launch, funnel, lead magnet, offer, pricing ladder or product line, asks what digital product to build or how to position against competitors, or says things like 'make this a bigger idea', 'how do we sell this', 'what should the free thing be', 'write the manifesto', or 'turn this brand into a movement', even when they never say the word funnel.",
+        "folder": "movement-architect",
+        "bodyLines": 263,
+        "tokens": 4396,
+        "files": 8
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "160 lines and no contents list",
+          "file": "movement-architect/references/frameworks.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "103 lines and no contents list",
+          "file": "movement-architect/references/lead-magnet-builder.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "105 lines and no contents list",
+          "file": "movement-architect/references/movement-brief.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "multi-cloud-ai-architecture",
+      "meta": {
+        "name": "multi-cloud-ai-architecture",
+        "description": "Choose the right cloud, database, mobile, desktop, and game-server tier across Vercel, Cloudflare, Supabase, GCP, Firebase, and native shells without infrastructure sprawl. Use when architecting full-stack AI apps, mobile games, or desktop studios.",
+        "folder": "multi-cloud-ai-architecture",
+        "bodyLines": 43,
+        "tokens": 911,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "nextjs-agent-team",
+      "meta": {
+        "name": "nextjs-agent-team",
+        "description": "Multi-agent workflow for planning, building, testing, and shipping Next.js applications. Use when building a Next.js app end-to-end with a team of specialist agents, or coordinating plan→build→test→ship for a Next.js project.",
+        "folder": "nextjs-agent-team",
+        "bodyLines": 168,
+        "tokens": 1185,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "427 lines and no contents list",
+          "file": "nextjs-agent-team/references/team-structure.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "nextjs-expert",
+      "meta": {
+        "name": "nextjs-expert",
+        "description": "Comprehensive Next.js expertise across App Router, server/client boundaries, data and caching patterns, and production operations. Use when building, debugging, or optimizing a Next.js app, deciding server vs client components, or resolving App Router gotchas.",
+        "folder": "nextjs-expert",
+        "bodyLines": 707,
+        "tokens": 4800,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 707 lines",
+          "file": "nextjs-expert/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 707 lines and the folder holds no other files",
+          "file": "nextjs-expert/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "nextjs-react-expert",
+      "meta": {
+        "name": "nextjs-react-expert",
+        "description": "Advanced Next.js (App Router) and React engineering for architecture, server/client boundaries, data fetching, caching, performance, and production operations. Use when building, reviewing, or debugging modern React/Next.js applications.",
+        "folder": "nextjs-react-expert",
+        "bodyLines": 60,
+        "tokens": 862,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "nextjs-upgrade-assistant",
+      "meta": {
+        "name": "nextjs-upgrade-assistant",
+        "description": "Guided Next.js upgrade workflow — version migration, compatibility checks, and safe rollout. Use when upgrading Next.js across major versions, resolving breaking changes, or planning a staged migration.",
+        "folder": "nextjs-upgrade-assistant",
+        "bodyLines": 252,
+        "tokens": 1493,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "354 lines and no contents list",
+          "file": "nextjs-upgrade-assistant/references/upgrade-process.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "oci-drawio-icon-native",
+      "meta": {
+        "name": "oci-drawio-icon-native",
+        "description": "Build and validate OCI draw.io diagrams in icon-native mode so they never depend on `mxgraph.oci.*` runtime libraries. Use when authoring or fixing Oracle Cloud architecture diagrams in draw.io that must render portably.",
+        "folder": "oci-drawio-icon-native",
+        "bodyLines": 44,
+        "tokens": 561,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "oci-services-expert",
+      "meta": {
+        "name": "oci-services-expert",
+        "description": "Expert guidance on Oracle Cloud Infrastructure services, architecture patterns, cost optimization, and deployment strategies. Use when designing on OCI, selecting OCI services, estimating cost, or applying OCI enterprise best practices.",
+        "folder": "oci-services-expert",
+        "bodyLines": 448,
+        "tokens": 3830,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "453 lines and no contents list",
+          "file": "oci-services-expert/references/OCI-GENAI-MODEL-SELECTION-GUIDE.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "openai-agentkit",
+      "meta": {
+        "name": "openai-agentkit",
+        "description": "Build production multi-agent systems with OpenAI AgentKit and the Agents SDK — orchestration, handoffs, and routines. Use when writing agents against OpenAI's AgentKit/Agents SDK or porting an agent design to the OpenAI stack.",
+        "folder": "openai-agentkit",
+        "bodyLines": 439,
+        "tokens": 3192,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 439 lines and the folder holds no other files",
+          "file": "openai-agentkit/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "opus-extended-thinking",
+      "meta": {
+        "name": "opus-extended-thinking",
+        "description": "Use Claude's extended/adaptive thinking for deep reasoning, complex analysis, and multi-step synthesis — both the prompt patterns that elicit deliberation and the current thinking API (adaptive thinking + the effort parameter). Use when a problem needs thorough deliberation before answering, or when configuring thinking on a Claude request.",
+        "folder": "opus-extended-thinking",
+        "bodyLines": 342,
+        "tokens": 2941,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 342 lines and the folder holds no other files",
+          "file": "opus-extended-thinking/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-adk",
+      "meta": {
+        "name": "oracle-adk",
+        "description": "Build production agentic applications on OCI with Oracle's Agent Development Kit — multi-agent orchestration, function tools, and enterprise patterns. Use when developing agents on OCI with the Oracle ADK or integrating Oracle enterprise services into an agent.",
+        "folder": "oracle-adk",
+        "bodyLines": 386,
+        "tokens": 2378,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 386 lines and the folder holds no other files",
+          "file": "oracle-adk/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-agent-spec",
+      "meta": {
+        "name": "oracle-agent-spec",
+        "description": "Design framework-agnostic AI agents with Oracle's Open Agent Specification for portable, interoperable agents defined in JSON/YAML. Use when authoring an Open Agent Spec definition or making an agent portable across frameworks.",
+        "folder": "oracle-agent-spec",
+        "bodyLines": 454,
+        "tokens": 2717,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 454 lines and the folder holds no other files",
+          "file": "oracle-agent-spec/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-ai-architect",
+      "meta": {
+        "name": "oracle-ai-architect",
+        "description": "Deep reference for Oracle AI architecture with end-to-end technical implementations. Use when architecting Oracle AI/GenAI solutions, designing enterprise Oracle AI systems, or needing detailed Oracle AI reference patterns.",
+        "folder": "oracle-ai-architect",
+        "bodyLines": 472,
+        "tokens": 3239,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-confidentiality",
+      "meta": {
+        "name": "oracle-confidentiality",
+        "description": "Enforce confidentiality across Oracle deliverables — pre-delivery audits, codename enforcement, and content sanitization. Use before any Oracle client handoff, when sanitizing documents, or when checking deliverables for confidential leaks.",
+        "folder": "oracle-confidentiality",
+        "bodyLines": 146,
+        "tokens": 1209,
+        "files": 8
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-database-expert",
+      "meta": {
+        "name": "oracle-database-expert",
+        "description": "Expert Oracle Database engineering across Oracle Database 23ai, Autonomous Database, SQL/PLSQL tuning, AI Vector Search, JSON Relational Duality, partitioning, high availability, and security. Use when designing schemas, optimizing queries, or operating Oracle databases in production.",
+        "folder": "oracle-database-expert",
+        "bodyLines": 68,
+        "tokens": 1032,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "oracle-solution-design",
+      "meta": {
+        "name": "oracle-solution-design",
+        "description": "Orchestrate complete OCI solution designs with parallel agents and quality gates, producing Solution Design Documents, architectures, and bills of materials. Use when producing an OCI SDD, end-to-end solution architecture, or a bill of materials.",
+        "folder": "oracle-solution-design",
+        "bodyLines": 414,
+        "tokens": 3925,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "112 lines and no contents list",
+          "file": "oracle-solution-design/references/QUALITY-GATES.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "pair-programming",
+      "meta": {
+        "name": "pair-programming",
+        "description": "AI-assisted pair programming with multiple modes (driver/navigator/switch), real-time verification, quality monitoring, and comprehensive testing. Supports TDD, debugging, refactoring, and learning sessions. Features automatic role switching, continuous code review, security scanning, and performance optimization with truth-score verification. Use when pairing on code with driver/navigator roles, doing TDD, or wanting real-time review while building.",
+        "folder": "pair-programming",
+        "bodyLines": 181,
+        "tokens": 1313,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "463 lines and no contents list",
+          "file": "pair-programming/references/examples.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "574 lines and no contents list",
+          "file": "pair-programming/references/usage.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "partner-anthropic",
+      "meta": {
+        "name": "partner-anthropic",
+        "description": "Anthropic intelligence — Claude model family, Claude Code, MCP protocol, Claude for Work programs, May 2026 state, Frank's relationship state, integration patterns. Use when generating Anthropic content, writing about Claude/MCP/Claude Code, partnership-conversation prep for Anthropic, or evaluating new Anthropic releases.",
+        "folder": "partner-anthropic",
+        "bodyLines": 73,
+        "tokens": 2069,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "FM008",
+          "severity": "warn",
+          "message": "name \"partner-anthropic\" contains a reserved word",
+          "file": "partner-anthropic/SKILL.md"
+        },
+        {
+          "id": "TRG005",
+          "severity": "warn",
+          "message": "description shares 50% of its trigger words with partner-nvidia",
+          "file": "partner-anthropic/SKILL.md",
+          "peer": "partner-nvidia",
+          "score": 0.5
+        },
+        {
+          "id": "TRG005",
+          "severity": "warn",
+          "message": "description shares 52% of its trigger words with partner-vercel",
+          "file": "partner-anthropic/SKILL.md",
+          "peer": "partner-vercel",
+          "score": 0.5151515151515151
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "partner-arrow",
+      "meta": {
+        "name": "partner-arrow",
+        "description": "Arrow Electronics ECS intelligence — ArrowSphere marketplace, AI Accelerator program, Oracle Global Distributor of the Year 2025, Oracle x NVIDIA accelerator pack, May 2026 state, Frank's active strategic conversation, integration patterns. Use when generating Arrow content, writing about ArrowSphere or the EMEA distribution channel, partnership-conversation prep for Arrow, or evaluating new Arrow programs.",
+        "folder": "partner-arrow",
+        "bodyLines": 85,
+        "tokens": 2805,
+        "files": 8
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "partner-google",
+      "meta": {
+        "name": "partner-google",
+        "description": "Google Cloud intelligence — Gemini (Nano Banana / Veo / Imagen), Vertex AI, ADK, A2A protocol, Cloud Partner Advantage, May 2026 state, Frank's relationship state, integration patterns. Use when generating Google Cloud content, writing about Gemini/ADK/A2A, partnership-conversation prep for Google, or evaluating new Google Cloud releases.",
+        "folder": "partner-google",
+        "bodyLines": 74,
+        "tokens": 2154,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "partner-nvidia",
+      "meta": {
+        "name": "partner-nvidia",
+        "description": "NVIDIA intelligence — NIM microservices, NeMo, NVIDIA AI Enterprise, DGX Cloud, Inception program, EMEA accelerator wave, May 2026 state, Frank's relationship state, integration patterns. Use when generating NVIDIA content, writing about NIM/NeMo/AI Enterprise, partnership-conversation prep for NVIDIA, or evaluating new NVIDIA releases.",
+        "folder": "partner-nvidia",
+        "bodyLines": 76,
+        "tokens": 2117,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "TRG005",
+          "severity": "warn",
+          "message": "description shares 50% of its trigger words with partner-anthropic",
+          "file": "partner-nvidia/SKILL.md",
+          "peer": "partner-anthropic",
+          "score": 0.5
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "partner-vercel",
+      "meta": {
+        "name": "partner-vercel",
+        "description": "Vercel intelligence — Next.js + Turbopack, AI SDK, AI Gateway, Fluid Compute, Sandbox, Queues, Agent, Vercel Partner Program, May 2026 state, Frank's relationship state, integration patterns. Use when generating Vercel content, writing about Next.js or the AI SDK, partnership-conversation prep for Vercel, or evaluating new Vercel releases.",
+        "folder": "partner-vercel",
+        "bodyLines": 78,
+        "tokens": 2130,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/should-deploy.sh, which is not in the skill folder",
+          "file": "partner-vercel/SKILL.md",
+          "line": 43
+        },
+        {
+          "id": "TRG005",
+          "severity": "warn",
+          "message": "description shares 52% of its trigger words with partner-anthropic",
+          "file": "partner-vercel/SKILL.md",
+          "peer": "partner-anthropic",
+          "score": 0.5151515151515151
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "performance-analysis",
+      "meta": {
+        "name": "performance-analysis",
+        "description": "Performance analysis, bottleneck detection, and optimization recommendations. Use when profiling slow code or systems, hunting a performance regression, or producing an optimization plan with measurable targets.",
+        "folder": "performance-analysis",
+        "bodyLines": 236,
+        "tokens": 1660,
+        "files": 8
+      },
+      "findings": [
+        {
+          "id": "REF003",
+          "severity": "warn",
+          "message": "link to ../swarm-orchestration/SKILL.md points outside the skill folder",
+          "file": "performance-analysis/SKILL.md",
+          "line": 237
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "334 lines and no contents list",
+          "file": "performance-analysis/references/capabilities.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "product-management-expert",
+      "meta": {
+        "name": "product-management-expert",
+        "description": "Product management expertise for strategy, discovery, prioritization, roadmaps, PRDs, metrics, and stakeholder communication. Use when defining what to build, why, and how to measure success.",
+        "folder": "product-management-expert",
+        "bodyLines": 62,
+        "tokens": 848,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "prompt-hub",
+      "meta": {
+        "name": "prompt-hub",
+        "description": "Compose the 13-agent Prompt Hub team via @prompt-conductor. Use when designing prompts, optimizing prompts, evaluating prompts, importing patterns from Fabric / awesome-chatgpt-prompts / awesome-claude-prompts, running IFS introspection or psychometric profiling, or building knowledge-base prompt sets. Auto-trigger on phrases like \"design a prompt for X\", \"optimize this prompt\", \"evaluate my system prompt\", \"harvest patterns from Y\", \"rerank category Z\", \"IFS session\", \"profile me on Big Five\", \"build RAG prompts for X\". The Hub is horizontal substrate — every FrankX pillar can use it. Composes into /acos-meta + /superintelligence.",
+        "folder": "prompt-hub",
+        "bodyLines": 97,
+        "tokens": 1381,
+        "files": 7
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "reasoningbank-agentdb",
+      "meta": {
+        "name": "reasoningbank-agentdb",
+        "description": "Implement ReasoningBank adaptive learning with the AgentDB vector database. Includes trajectory tracking, verdict judgment, memory distillation, and pattern recognition. Use when building self-learning agents, optimizing decision-making, or implementing experience replay systems.",
+        "folder": "reasoningbank-agentdb",
+        "bodyLines": 445,
+        "tokens": 2744,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 445 lines and the folder holds no other files",
+          "file": "reasoningbank-agentdb/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "reasoningbank-intelligence",
+      "meta": {
+        "name": "reasoningbank-intelligence",
+        "description": "Implement adaptive learning with ReasoningBank for pattern recognition, strategy optimization, and continuous improvement. Use when building self-learning agents, optimizing workflows, or implementing meta-cognitive systems.",
+        "folder": "reasoningbank-intelligence",
+        "bodyLines": 198,
+        "tokens": 1207,
+        "files": 9
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "remotion-to-hyperframes",
+      "meta": {
+        "name": "remotion-to-hyperframes",
+        "description": "Translate an existing Remotion (React-based) video composition into a HyperFrames HTML composition. Use ONLY when the user explicitly asks to port, convert, migrate, translate, or rewrite a Remotion composition as HyperFrames (e.g. \"port my Remotion project to HyperFrames\"). Do NOT use when (a) authoring a NEW HyperFrames composition (even if A/B-testing a Remotion video); (b) Remotion is mentioned in passing; (c) Remotion code is shared as reference, not for translation; (d) the user wants \"the same video as my Remotion one\" without explicitly asking to migrate the source — treat as a fresh HyperFrames build. When in doubt, default to the `hyperframes` skill. Detects unsupported patterns (useState, useEffect side effects, async calculateMetadata, third-party React component libraries, `@remotion/lambda`) and recommends the runtime interop escape hatch instead of a lossy translation.",
+        "folder": "remotion-to-hyperframes",
+        "bodyLines": 117,
+        "tokens": 2228,
+        "files": 70
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "143 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/api-map.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "116 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/escape-hatch.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "141 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/eval.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "113 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/fonts.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "137 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/limitations.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "120 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/lottie.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "150 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/media.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "168 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/parameters.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "196 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/sequencing.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "166 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/timing.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "115 lines and no contents list",
+          "file": "remotion-to-hyperframes/references/transitions.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "si",
+      "meta": {
+        "name": "si",
+        "description": "Superintelligence router — composes /superintelligence reasoning with swarm execution only when verb intent demands it. Defaults to reasoning-only to prevent runaway swarm cost. Triggers — /si <ask>, \"think deeply about X\", \"analyze X with full depth\", or any ask requiring multi-perspective + first-principles + contrarian framing.",
+        "folder": "si",
+        "bodyLines": 62,
+        "tokens": 710,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "TRG002",
+          "severity": "warn",
+          "message": "description never says when to use the skill (for example \"Use when ...\")",
+          "file": "si/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "skill-builder",
+      "meta": {
+        "name": "skill-builder",
+        "description": "Create new Claude Code Skills with proper YAML frontmatter, progressive disclosure structure, and complete directory organization. Use when you need to build custom skills for specific workflows, generate skill templates, or understand the Claude Skills specification.",
+        "folder": "skill-builder",
+        "bodyLines": 907,
+        "tokens": 5397,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/validate.js, which is not in the skill folder",
+          "file": "skill-builder/SKILL.md",
+          "line": 444
+        },
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 907 lines",
+          "file": "skill-builder/SKILL.md"
+        },
+        {
+          "id": "SIZE002",
+          "severity": "warn",
+          "message": "about 5397 tokens",
+          "file": "skill-builder/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 907 lines and the folder holds no other files",
+          "file": "skill-builder/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "social-media-strategy",
+      "meta": {
+        "name": "social-media-strategy",
+        "description": "Platform-specific tactics, content optimization, audience growth, and analytics-driven social media strategy. Use when planning a social strategy, optimizing posts for a specific platform, or growing and measuring an audience.",
+        "folder": "social-media-strategy",
+        "bodyLines": 765,
+        "tokens": 6278,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 765 lines",
+          "file": "social-media-strategy/SKILL.md"
+        },
+        {
+          "id": "SIZE002",
+          "severity": "warn",
+          "message": "about 6278 tokens",
+          "file": "social-media-strategy/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 765 lines and the folder holds no other files",
+          "file": "social-media-strategy/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "sparc-methodology",
+      "meta": {
+        "name": "sparc-methodology",
+        "description": "SPARC (Specification, Pseudocode, Architecture, Refinement, Completion) development methodology with multi-agent orchestration. Use when running a structured spec-to-code workflow or decomposing a feature through the SPARC phases.",
+        "folder": "sparc-methodology",
+        "bodyLines": 241,
+        "tokens": 1614,
+        "files": 10
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "407 lines and no contents list",
+          "file": "sparc-methodology/references/modes.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "473 lines and no contents list",
+          "file": "sparc-methodology/references/patterns.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "spartan-warrior",
+      "meta": {
+        "name": "spartan-warrior",
+        "description": "Embody the unbreakable Spartan ethos of discipline, courage, and relentless excellence through laconic wisdom and warrior mentality forged in hardship. Use when facing procrastination or hardship and wanting disciplined, laconic resolve and a do-hard-things mindset.",
+        "folder": "spartan-warrior",
+        "bodyLines": 632,
+        "tokens": 3485,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 632 lines",
+          "file": "spartan-warrior/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 632 lines and the folder holds no other files",
+          "file": "spartan-warrior/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "starlight-chronicle",
+      "meta": {
+        "name": "starlight-chronicle",
+        "description": "The reflective layer of the FrankX OS. A four-cadence practice — weekly Palace Review, monthly Survey, quarterly Constellation Census, annual Legacy Audit — that witnesses what's been built, blesses what is whole, and orients the next move from a sovereign vantage. Couples to /changelog as its factual underlayer. Use when invoking /palace, /chronicle, /bless, or when a Sunday reflection is requested.",
+        "folder": "starlight-chronicle",
+        "bodyLines": 141,
+        "tokens": 2419,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/chronicle-roll-week.mjs, which is not in the skill folder",
+          "file": "starlight-chronicle/SKILL.md",
+          "line": 34
+        },
+        {
+          "id": "REF002",
+          "severity": "warn",
+          "message": "mentions scripts/nb-generate.mjs, which is not in the skill folder",
+          "file": "starlight-chronicle/SKILL.md",
+          "line": 107
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "stream-chain",
+      "meta": {
+        "name": "stream-chain",
+        "description": "Stream-JSON chaining for multi-agent pipelines, data transformation, and sequential workflows. Use when piping output between agents/tools as streaming JSON or building a sequential transform pipeline.",
+        "folder": "stream-chain",
+        "bodyLines": 245,
+        "tokens": 1443,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "326 lines and no contents list",
+          "file": "stream-chain/references/pipelines.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "suno-ai-mastery",
+      "meta": {
+        "name": "suno-ai-mastery",
+        "description": "Expert prompt engineering and music generation with Suno AI v4.5+ for professional-quality songs across all genres. Use when writing Suno prompts, designing song structure/styles, or producing commercial-quality AI music.",
+        "folder": "suno-ai-mastery",
+        "bodyLines": 522,
+        "tokens": 3564,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 522 lines",
+          "file": "suno-ai-mastery/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 522 lines and the folder holds no other files",
+          "file": "suno-ai-mastery/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "suno-prompt-architect",
+      "meta": {
+        "name": "suno-prompt-architect",
+        "description": "Expert Suno AI prompt engineering for professional music creation. Use this skill when creating Suno prompts for any AI-generated music that needs commercial quality.",
+        "folder": "suno-prompt-architect",
+        "bodyLines": 409,
+        "tokens": 2960,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 409 lines and the folder holds no other files",
+          "file": "suno-prompt-architect/SKILL.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "swarm-advanced",
+      "meta": {
+        "name": "swarm-advanced",
+        "description": "Advanced swarm-orchestration patterns for research, development, testing, and complex distributed workflows. Use when scaling beyond a few agents, designing dynamic swarm topologies, or coordinating large parallel agent workloads.",
+        "folder": "swarm-advanced",
+        "bodyLines": 184,
+        "tokens": 1519,
+        "files": 2
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "796 lines and no contents list",
+          "file": "swarm-advanced/references/patterns.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "swarm-orchestration",
+      "meta": {
+        "name": "swarm-orchestration",
+        "description": "Orchestrate multi-agent swarms with agentic-flow for parallel task execution, dynamic topology, and intelligent coordination. Use when scaling beyond single agents, implementing complex workflows, or building distributed AI systems.",
+        "folder": "swarm-orchestration",
+        "bodyLines": 176,
+        "tokens": 1077,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "tailwind",
+      "meta": {
+        "name": "tailwind",
+        "description": "Tailwind CSS v4.2 browser-runtime patterns for HyperFrames compositions. Use when scaffolding or editing projects created with `hyperframes init --tailwind`, writing Tailwind utility classes in composition HTML, adding CSS-first Tailwind v4 theme tokens, debugging v3 vs v4 syntax, or deciding when to compile Tailwind to CSS instead of using the browser runtime.",
+        "folder": "tailwind",
+        "bodyLines": 145,
+        "tokens": 1568,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "technical/creator-intelligence",
+      "meta": {
+        "name": "creator-intelligence",
+        "description": "Transform Claude Code into your personal Jarvis - an AI operating system that knows your projects, preferences, and workflows across sessions. Use this skill when setting up personal AI systems, building context-aware assistants, or creating persistent memory across projects.",
+        "folder": "creator-intelligence",
+        "bodyLines": 71,
+        "tokens": 508,
+        "files": 3
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "167 lines and no contents list",
+          "file": "technical/creator-intelligence/CLAUDE.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "three",
+      "meta": {
+        "name": "three",
+        "description": "Three.js and WebGL adapter patterns for HyperFrames. Use when creating deterministic Three.js scenes, WebGL canvas layers, AnimationMixer timelines, camera motion, shader-driven visuals, or canvas renders that respond to HyperFrames hf-seek events.",
+        "folder": "three",
+        "bodyLines": 103,
+        "tokens": 884,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "todo-discipline",
+      "meta": {
+        "name": "todo-discipline",
+        "description": "Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false completion.",
+        "folder": "todo-discipline",
+        "bodyLines": 21,
+        "tokens": 178,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "ui-ux-design-expert",
+      "meta": {
+        "name": "ui-ux-design-expert",
+        "description": "Expert guidance on UI/UX design, design systems, accessibility (WCAG 2.2), user research, and creating inclusive, user-centered interfaces with 2025 best practices. Use when designing or auditing an interface, building a design system, or checking accessibility against WCAG 2.2.",
+        "folder": "ui-ux-design-expert",
+        "bodyLines": 713,
+        "tokens": 5529,
+        "files": 9
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 713 lines",
+          "file": "ui-ux-design-expert/SKILL.md"
+        },
+        {
+          "id": "SIZE002",
+          "severity": "warn",
+          "message": "about 5529 tokens",
+          "file": "ui-ux-design-expert/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "v-swarm",
+      "meta": {
+        "name": "v-swarm",
+        "description": "Vercel/Next.js excellence swarm orchestration. Use when /v fires, or any time the user asks to build, deploy, audit, research, or fix something on a Next.js+Vercel stack. Routes work to parallel specialist agents (nextjs-vercel-deployment, performance-guardian, frankx-website-builder, accessibility-auditor, ui-ux-design-guidance), runs Vercel MCP deployment checks (deploy_to_vercel, get_deployment, search_vercel_documentation, get_runtime_logs), and grounds recommendations in references/thought-leaders.md, references/best-practices-2026.md, references/deployment-checklist.md.",
+        "folder": "v-swarm",
+        "bodyLines": 280,
+        "tokens": 3862,
+        "files": 5
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "105 lines and no contents list",
+          "file": "v-swarm/references/deployment-checklist.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "214 lines and no contents list",
+          "file": "v-swarm/references/elevate-playbook.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "verification-quality",
+      "meta": {
+        "name": "verification-quality",
+        "description": "Truth scoring, code-quality verification, and automatic rollback with a high accuracy threshold. Use when validating agent output before it ships, gating changes on quality, or adding a verify-and-rollback safety loop.",
+        "folder": "verification-quality",
+        "bodyLines": 138,
+        "tokens": 1108,
+        "files": 8
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "519 lines and no contents list",
+          "file": "verification-quality/references/guide.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "video-production-workflow",
+      "meta": {
+        "name": "video-production-workflow",
+        "description": "End-to-end video production workflow covering ideation, scripting, storyboarding, shooting/recording, editing, sound design, publishing, and data-driven iteration for YouTube, shorts, and brand content. Use when planning or producing video at a professional standard.",
+        "folder": "video-production-workflow",
+        "bodyLines": 56,
+        "tokens": 762,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "waapi",
+      "meta": {
+        "name": "waapi",
+        "description": "Web Animations API adapter patterns for HyperFrames. Use when authoring element.animate() motion, Animation currentTime seeking, document.getAnimations(), KeyframeEffect timing, fill modes, or native browser animations that must render deterministically in HyperFrames.",
+        "folder": "waapi",
+        "bodyLines": 91,
+        "tokens": 804,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "web-design-expert",
+      "meta": {
+        "name": "web-design-expert",
+        "description": "Web design and UX guidance for visual systems, accessibility, interaction patterns, and performance-aware interfaces. Use when designing a website's look and feel, improving UX/accessibility, or reviewing a UI for polish and performance.",
+        "folder": "web-design-expert",
+        "bodyLines": 661,
+        "tokens": 4108,
+        "files": 1
+      },
+      "findings": [
+        {
+          "id": "SIZE001",
+          "severity": "warn",
+          "message": "body is 661 lines",
+          "file": "web-design-expert/SKILL.md"
+        },
+        {
+          "id": "SIZE003",
+          "severity": "info",
+          "message": "body is 661 lines and the folder holds no other files",
+          "file": "web-design-expert/SKILL.md"
+        }
+      ],
+      "status": "warn"
+    },
+    {
+      "rel": "website-to-hyperframes",
+      "meta": {
+        "name": "website-to-hyperframes",
+        "description": "Capture a website and create a HyperFrames video from it. Use when: (1) a user provides a URL and wants a video, (2) someone says \"capture this site\", \"turn this into a video\", \"make a promo from my site\", (3) the user wants a social ad, product tour, or any video based on an existing website, (4) the user shares a link and asks for any kind of video content. Even if the user just pastes a URL — this is the skill to use.",
+        "folder": "website-to-hyperframes",
+        "bodyLines": 120,
+        "tokens": 1633,
+        "files": 8
+      },
+      "findings": [
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "179 lines and no contents list",
+          "file": "website-to-hyperframes/references/step-2-design.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "170 lines and no contents list",
+          "file": "website-to-hyperframes/references/step-4-storyboard.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "230 lines and no contents list",
+          "file": "website-to-hyperframes/references/step-6-build.md"
+        },
+        {
+          "id": "SIZE004",
+          "severity": "info",
+          "message": "115 lines and no contents list",
+          "file": "website-to-hyperframes/references/step-7-validate.md"
+        }
+      ],
+      "status": "pass"
+    },
+    {
+      "rel": "worker-benchmarks",
+      "meta": {
+        "name": "worker-benchmarks",
+        "description": "Run comprehensive worker-system benchmarks and performance analysis. Use when benchmarking worker throughput/latency, comparing worker configurations, or diagnosing worker performance.",
+        "folder": "worker-benchmarks",
+        "bodyLines": 125,
+        "tokens": 946,
+        "files": 1
+      },
+      "findings": [],
+      "status": "pass"
+    },
+    {
+      "rel": "worker-integration",
+      "meta": {
+        "name": "worker-integration",
+        "description": "Worker–agent integration for intelligent task dispatch and performance tracking. Use when wiring agents to a worker pool, routing tasks to workers, or instrumenting worker performance.",
+        "folder": "worker-integration",
+        "bodyLines": 143,
+        "tokens": 971,
+        "files": 8
+      },
+      "findings": [],
+      "status": "pass"
+    }
+  ]
+}
