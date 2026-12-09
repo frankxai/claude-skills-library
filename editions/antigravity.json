@@ -1,0 +1,34 @@
+{
+  "owner": "frankxai",
+  "repo": "antigravity-skill-library",
+  "title": "Antigravity Skill Library",
+  "runtime": "antigravity",
+  "installPath": "~/.gemini/skills",
+  "description": "Antigravity skills with MCP tools, large-context rules and Gemini routing. Design and visual work first, with a checked install.",
+  "differentiator": "Antigravity sees the most context and produces the most visuals, so this edition leads with design craft and routes generation deliberately: reference research, static composition, motion second, then a visual QA gate. The MCP config and model routing ship with the skills instead of living in a blog post.",
+  "adds": [
+    "`runtime/mcp.json`: context7 plus the local tool plane, with the servers this edition assumes.",
+    "`runtime/MODEL-ROUTING.md`: which Gemini tier for scouting, which for visual iteration, and when to stop.",
+    "`runtime/AGENTS.md`: the design build order and the phone-first predicate list.",
+    "`scripts/verify.mjs` plus `drift.yml` for the pinned skill set."
+  ],
+  "runtimeDir": "editions/runtime/antigravity",
+  "skills": [
+    "web-design-expert",
+    "ui-ux-design-expert",
+    "gsap",
+    "three",
+    "framer-expert",
+    "higgsfield-generate",
+    "hyperframes-media",
+    "nextjs-expert",
+    "performance-analysis",
+    "prompt-hub",
+    "skill-builder",
+    "brand-guidelines",
+    "content-strategy",
+    "animejs",
+    "lottie",
+    "agentic-orchestration"
+  ]
+}

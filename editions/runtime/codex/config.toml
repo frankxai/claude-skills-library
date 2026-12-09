@@ -1,0 +1,18 @@
+# Merge into ~/.codex/config.toml. Do not replace an existing file wholesale.
+# Model IDs change; read the current list from your provider rather than pasting
+# an old one.
+
+approval_policy = "on-request"      # ask before commands that escape the sandbox
+sandbox_mode = "workspace-write"    # writes stay inside the working directory
+file_opener = "vscode"
+
+[profiles.review]
+approval_policy = "never"
+sandbox_mode = "read-only"
+
+[profiles.exec]
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+
+[skills]
+path = "~/.codex/skills"            # this edition installs here

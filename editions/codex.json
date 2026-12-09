@@ -1,0 +1,34 @@
+{
+  "owner": "frankxai",
+  "repo": "codex-skill-library",
+  "title": "Codex Skill Library",
+  "runtime": "codex",
+  "installPath": "~/.codex/skills",
+  "description": "Codex skills plus AGENTS.md rules, approval profiles and drift-checked installs. One catalog, one edition per runtime.",
+  "differentiator": "Most Codex skill packs are a folder of prompts. This one ships the working contract too: a scoped AGENTS.md ladder, a read-only review profile, exec lanes for mechanical work, and a manifest that fails CI when a skill is edited in place.",
+  "adds": [
+    "`runtime/AGENTS.md`: the five-step ladder Codex follows in any repo (read the guide, claim the lane, smallest change, verify, report evidence).",
+    "`runtime/PROFILES.md`: a `review` profile for read-only second-opinion work and an `exec` profile for bounded mechanical edits.",
+    "`runtime/config.toml`: approval policy, sandbox mode and model defaults that match the profiles.",
+    "`scripts/verify.mjs` plus `drift.yml`, so a locally edited skill fails the build instead of silently diverging."
+  ],
+  "runtimeDir": "editions/runtime/codex",
+  "skills": [
+    "verification-quality",
+    "github-code-review",
+    "mcp-architecture",
+    "model-routing",
+    "skill-builder",
+    "prompt-hub",
+    "memory-prune",
+    "nextjs-expert",
+    "loop-designer",
+    "pair-programming",
+    "github-multi-repo",
+    "github-release-management",
+    "hooks-automation",
+    "todo-discipline",
+    "performance-analysis",
+    "agentic-orchestration"
+  ]
+}
