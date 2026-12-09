@@ -1,0 +1,32 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/brag-slim",
+  "source": {
+    "repository": "https://github.com/latent-spaces/brag",
+    "commit": "06379432a9243c951dfcc051153be18d2d261044",
+    "path": "skills/brag-slim/SKILL.md",
+    "url": "https://github.com/latent-spaces/brag"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-09",
+    "by": "claude"
+  },
+  "changed": "Kept upstream wording; added license frontmatter, a scope note to use it on local projects or pages we own, a provenance section and the SIP footer; dropped the bundled music and the /brag hand-off.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  },
+  "label": "Adapted",
+  "license_holder": "Copyright (c) 2026 Shunit Haviv Hakimi",
+  "files": [
+    "LICENSE",
+    "SKILL.md"
+  ],
+  "notes": [
+    "Snyk flags brag-slim for indirect prompt injection when pointed at an arbitrary URL (W011, score 0.10). Use it on local projects or pages we own; the adapted SKILL.md carries a scope note saying so.",
+    "Upstream /brag ships CC BY 4.0 music by Sascha Ende (ende.app). None of it is included; any use of it needs the credit line.",
+    "Not copied: bundled mp3 music, ogg sound effects, demo images and videos, scripts (scripts/check-brag-slim.mjs was not read or copied), and the full /brag skill."
+  ],
+  "content_hash": "sha256:89691cb0717cc7140d1b9371b135d9a265af7c455b4016d72d0b1f534860f563"
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/brag-more",
+  "source": {
+    "repository": "https://github.com/omer-chandna/brag-more",
+    "commit": "e8d538ef7776e1e4b7dae804ad4f152aae32dabb",
+    "path": "skills/brag-more/SKILL.md",
+    "url": "https://github.com/omer-chandna/brag-more"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-09",
+    "by": "claude"
+  },
+  "changed": "Kept upstream wording; added license frontmatter, a scope note to use it on local projects or pages we own, a provenance section and the SIP footer; dropped the bundled music and the /brag hand-off.",
+  "distinctness": {
+    "nearest": "absorbed/design/brag-slim/SKILL.md",
+    "similarity": 0.009
+  },
+  "label": "Adapted",
+  "license_holder": "Copyright (c) 2026 Omer Chandna",
+  "files": [
+    "LICENSE",
+    "SKILL.md",
+    "video.md"
+  ],
+  "notes": [
+    "Builds on brag (latent-spaces/brag, MIT, Copyright 2026 Shunit Haviv Hakimi); its video.md is a copy of brag-slim, and the upstream LICENSE carries both notices, kept verbatim.",
+    "Same scope note as brag-slim: use on local projects we own; fetched third-party pages are untrusted input.",
+    "Not copied: README images, demo.gif, brag-output/ sample (mp4, jpg, music.py, render.mjs, fonts), and any executable script."
+  ],
+  "content_hash": "sha256:d9f180c666618ac9cccf422548f72b6a22debcee877ba20d44292aa6c091178b"
+}
