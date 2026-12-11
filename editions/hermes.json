@@ -1,0 +1,30 @@
+{
+  "owner": "frankxai",
+  "repo": "hermes-skill-library",
+  "title": "Hermes Skill Library",
+  "runtime": "hermes",
+  "installPath": "~/.hermes/skills",
+  "description": "Hermes skills for cron, Telegram and memory, gated before install. The long-running agent's operating set.",
+  "differentiator": "Hermes is the only runtime here that is expected to run unattended. So this edition ships the unattended rules: a research-first bootstrap, a loop that writes a receipt, a memory write policy, and a safety gate that refuses a skill which wants secrets or unbounded shell access.",
+  "adds": [
+    "`runtime/config.yaml`: skills path, memory directory and cron defaults to merge into the Hermes config.",
+    "`runtime/SKILLS.md`: the safety gate, applied before any third-party skill is installed.",
+    "`runtime/LOOPS.md`: how a scheduled job proves it ran, and what makes it lose its slot.",
+    "`scripts/verify.mjs` plus `drift.yml` for the pinned skill set."
+  ],
+  "runtimeDir": "editions/runtime/hermes",
+  "skills": [
+    "memory-prune",
+    "loop-runner",
+    "loop-orchestrator",
+    "loop-designer",
+    "hooks-automation",
+    "contribute-catalog",
+    "skill-builder",
+    "verification-quality",
+    "mcp-architecture",
+    "prompt-hub",
+    "agentic-orchestration",
+    "todo-discipline"
+  ]
+}

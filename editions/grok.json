@@ -1,0 +1,32 @@
+{
+  "owner": "frankxai",
+  "repo": "grok-skill-library",
+  "title": "Grok Skill Library",
+  "runtime": "grok",
+  "installPath": "~/.grok/skills",
+  "description": "Grok skills for adversarial review, search-first work and memory discipline. Built for the seat that checks other agents.",
+  "differentiator": "Grok is the estate's adversarial reviewer and live-search surface. This edition ships the review contract: extract the claim, try to falsify it, cite the source, refuse to sign off on your own work. The other libraries teach building. This one teaches checking.",
+  "adds": [
+    "`runtime/GROK.md`: the review contract and the search-first rule.",
+    "`runtime/STEERING.md`: how the queen seat routes work and when to hold instead of dispatch.",
+    "`runtime/MEMORY.md`: what may be written to shared memory and what never leaves the session.",
+    "`scripts/verify.mjs` plus `drift.yml` for the pinned skill set."
+  ],
+  "runtimeDir": "editions/runtime/grok",
+  "skills": [
+    "verification-quality",
+    "ai-architect-review",
+    "model-routing",
+    "prompt-hub",
+    "memory-prune",
+    "mcp-architecture",
+    "social-media-strategy",
+    "skill-builder",
+    "agentic-orchestration",
+    "performance-analysis",
+    "pair-programming",
+    "github-code-review",
+    "loop-designer",
+    "mcp-2025-patterns"
+  ]
+}
