@@ -1,0 +1,60 @@
+skills-eval-kit 0.1.0: 188 skill(s) in claude-skills-library
+
+CHECK    SEVERITY SKILLS HITS  TITLE
+FM004    error    1      1     name does not match its folder
+FM008    warn     2      2     name uses a reserved word
+TRG002   warn     18     18    Description has no "when to use" cue
+TRG004   warn     1      1     Description claims universal scope
+TRG005   warn     3      4     Description overlaps another skill
+TRG007   warn     20     20    Same name used by another skill
+SIZE001  warn     18     18    SKILL.md body over 500 lines
+SIZE002  warn     8      8     SKILL.md over ~5,000 tokens
+SIZE003  info     20     20    Long body with no supporting files
+SIZE004  info     50     98    Long reference file without a contents list
+REF002   warn     12     17    Mentioned bundled file does not exist
+REF003   warn     3      4     Link leaves the skill folder
+
+STATUS ERR  WARN SKILL                                        FIRST ISSUE
+FAIL   1    2    template                                     FM004 name "your-skill-name" but folder is "template"
+WARN   0    1    .grok/skills/harness-integration             TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    .grok/skills/multi-harness-orchestrator      TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    .grok/skills/repo-mastery                    TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/design/mode-scaled-design-craft     TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/design/ui-slop-audit                TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/branch-landing-protocol     TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/ci-review-reaction-loop     TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/meta-harness-policy         TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/proportional-verification   TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/search-first                REF002 mentions scripts/absorb.mjs, which is not in the skill folder
+WARN   0    1    absorbed/harness/subagent-two-stage-review   TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/systematic-root-cause-debu… TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    1    absorbed/harness/technical-review-reception  TRG002 description never says when to use the skill (for example "Use when ...")
+WARN   0    2    free-skills/agentic-orchestration            SIZE001 body is 587 lines
+WARN   0    3    free-skills/ai-architect-newsletter          REF002 mentions assets/templates/newsletter.html, which is not in the skill folder
+WARN   0    1    free-skills/ai-architect-review              TRG007 name "ai-architect-review" also used by packs/skills-with-evals/skills/ai-architect-review
+WARN   0    1    free-skills/anthropic/pptx                   SIZE002 about 6383 tokens
+WARN   0    1    free-skills/anthropic/slack-gif-creator      SIZE001 body is 642 lines
+WARN   0    1    free-skills/book-publishing                  REF002 mentions scripts/generate-and-upload-pdfs.mjs, which is not in the skill folder
+WARN   0    2    free-skills/claude-sdk                       FM008 name "claude-sdk" contains a reserved word
+WARN   0    2    free-skills/contribute-catalog               REF002 mentions scripts/upload-docs-images.sh, which is not in the skill folder
+WARN   0    1    free-skills/creator-productivity             REF002 mentions references/session-templates.md, which is not in the skill folder
+WARN   0    2    free-skills/design-asset-intake              REF002 mentions scripts/port-skill.mjs, which is not in the skill folder
+WARN   0    1    free-skills/feynman-thinking                 TRG007 name "feynman-thinking" also used by packs/skills-with-evals/skills/feynman-thinking
+WARN   0    1    free-skills/framer-expert                    SIZE001 body is 835 lines
+WARN   0    2    free-skills/github-release-management        REF003 link to ../sparc-methodology/SKILL.md points outside the skill folder
+WARN   0    1    free-skills/greek-philosopher                SIZE001 body is 502 lines
+WARN   0    1    free-skills/gym-training-expert              SIZE001 body is 637 lines
+WARN   0    1    free-skills/higgsfield-generate              SIZE002 about 5078 tokens
+WARN   0    1    free-skills/hooks-automation                 TRG007 name "hooks-automation" also used by packs/skills-with-evals/skills/hooks-automation
+WARN   0    1    free-skills/hyperframes-media                REF002 mentions references/transcript-guide.md, which is not in the skill folder
+WARN   0    1    free-skills/langgraph-patterns               TRG007 name "langgraph-patterns" also used by packs/skills-with-evals/skills/langgraph-patterns
+WARN   0    1    free-skills/loop-designer                    TRG007 name "loop-designer" also used by packs/skills-with-evals/skills/loop-designer
+WARN   0    1    free-skills/mcp-architecture                 TRG007 name "mcp-architecture" also used by packs/skills-with-evals/skills/mcp-architecture
+WARN   0    1    free-skills/model-routing                    TRG007 name "model-routing" also used by packs/skills-with-evals/skills/model-routing
+WARN   0    1    free-skills/nextjs-expert                    SIZE001 body is 707 lines
+WARN   0    3    free-skills/partner-anthropic                FM008 name "partner-anthropic" contains a reserved word
+WARN   0    1    free-skills/partner-nvidia                   TRG005 description shares 50% of its trigger words with free-skills/partner-anthropic
+WARN   0    2    free-skills/partner-vercel                   REF002 mentions scripts/should-deploy.sh, which is not in the skill folder
+… 30 more in the JSON and HTML reports
+
+pass 118 · warn 69 · fail 1 · 1 error(s), 92 warning(s), 118 note(s)
