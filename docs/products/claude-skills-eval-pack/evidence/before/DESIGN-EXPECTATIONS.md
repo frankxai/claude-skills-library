@@ -95,5 +95,5 @@ A PR that touches a product or public surface carries four named blocks: Researc
 with URL and read date), Bar (`mustBeat[]` with per-item verdict), Refinement (the second pass's
 diff stat), Critique (a different provider, prompted as a buyer who declined to pay, with findings
 and fixes). Validator: `node tools/craft-receipt.mjs --product <id> --receipt <path>`.
-Same-provider critique is recorded as missing, not as done. [CRAFT-RECEIPT.md](../CRAFT-RECEIPT.md)
+Same-provider critique is recorded as missing, not as done. [CRAFT-RECEIPT.md](../../CRAFT-RECEIPT.md)
 is this suite's receipt; its critique block is filled only after an independent review runs.
