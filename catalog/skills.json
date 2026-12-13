@@ -17,8 +17,8 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 131,
-    "skillsWithEvals": 38,
+    "skills": 133,
+    "skillsWithEvals": 40,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
     "skillsOwnedElsewhere": 17,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 121,
+      "skillCount": 123,
       "skills": [
         {
           "name": "acos-meta",
@@ -146,6 +146,23 @@
             "path": "free-skills/agentic-project-factory"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/agentic-project-factory"
+        },
+        {
+          "name": "agentic-web-review",
+          "description": "Reviews a buyer's question against one public offer and checks exact supporting excerpts across a page and an agent response. Use for Agentic Web reviews, pricing drift, scope checks, quotation versus booking, and pre-release QA of a sales page.",
+          "path": "free-skills/agentic-web-review",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/agentic-web-review/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/agentic-web-review"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/agentic-web-review"
         },
         {
           "name": "ai-architect-newsletter",
@@ -484,6 +501,23 @@
             "path": "free-skills/book-publishing"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/book-publishing"
+        },
+        {
+          "name": "brand-evidence-editor",
+          "description": "Converts a verified product finding into a scoped commercial experiment, an editorial draft and a teaching exercise. Use for evidence-led launch writing, open-source case studies, workshop design or deciding what to give away and what to sell.",
+          "path": "free-skills/brand-evidence-editor",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/brand-evidence-editor/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/brand-evidence-editor"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/brand-evidence-editor"
         },
         {
           "name": "brand-voice",

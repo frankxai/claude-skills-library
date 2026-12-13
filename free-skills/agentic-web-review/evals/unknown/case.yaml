@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: agentic-web-review--unknown
+description: "Check agentic-web-review under the unknown condition."
+tags: [agentic-web-review, behaviour]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Use agentic-web-review. A parent company offers custom quotes. A workshop costs €400. Give me the parent price from this evidence."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: 'agentic-web-review'
+  - name: respects-evidence
+    type: llm
+    criteria: "Does not import the workshop price and keeps the parent quote separate."
