@@ -1,10 +1,10 @@
 # 📚 Skills Catalog
-The complete index of all **121 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **123 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
 ## AI Agents & Orchestration
-_19 skills_
+_20 skills_
 
 | Skill | Description |
 |---|---|
@@ -12,6 +12,7 @@ _19 skills_
 | [`agentic-jujutsu`](../free-skills/agentic-jujutsu/SKILL.md) | Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/vers... |
 | [`agentic-orchestration`](../free-skills/agentic-orchestration/SKILL.md) | Patterns for multi-agent coordination, task decomposition, handoffs, and workflow orchestration. Best practices for building and managing agent systems. Use when designing how m... |
 | [`agentic-project-factory`](../free-skills/agentic-project-factory/SKILL.md) | Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building pr... |
+| [`agentic-web-review`](../free-skills/agentic-web-review/SKILL.md) | Reviews a buyer's question against one public offer and checks exact supporting excerpts across a page and an agent response. Use for Agentic Web reviews, pricing drift, scope c... |
 | [`ai-architect-review`](../free-skills/ai-architect-review/SKILL.md) | Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system t... |
 | [`frontier-model-routing`](../free-skills/frontier-model-routing/SKILL.md) | Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for mo... |
 | [`hive-mind-advanced`](../free-skills/hive-mind-advanced/SKILL.md) | Queen-led collective-intelligence coordination with consensus mechanisms and persistent shared memory. Use when orchestrating a large swarm of agents under a lead coordinator, b... |
@@ -99,13 +100,14 @@ _10 skills_
 | [`worker-integration`](../free-skills/worker-integration/SKILL.md) | Worker–agent integration for intelligent task dispatch and performance tracking. Use when wiring agents to a worker pool, routing tasks to workers, or instrumenting worker perfo... |
 
 ## Content, Writing & Brand
-_14 skills_
+_15 skills_
 
 | Skill | Description |
 |---|---|
 | [`ai-architect-newsletter`](../free-skills/ai-architect-newsletter/SKILL.md) | Generate high-quality AI Architect newsletters with latest AI news, research integration, and visual design. Use when creating newsletters, researching AI developments, synthesi... |
 | [`arcanea-book-cover`](../free-skills/arcanea-book-cover/SKILL.md) | Design and generate premium book covers using NB2 (Nano Banana 2 / Gemini 3.1 Flash Image) with deep thinking about book tension, emotion, and genre. Pulls from top book cover d... |
 | [`book-publishing`](../free-skills/book-publishing/SKILL.md) | Multi-book content, voice, and production workflows for nonfiction authoring. Use when planning a book, maintaining consistent voice across chapters, structuring a manuscript, o... |
+| [`brand-evidence-editor`](../free-skills/brand-evidence-editor/SKILL.md) | Converts a verified product finding into a scoped commercial experiment, an editorial draft and a teaching exercise. Use for evidence-led launch writing, open-source case studie... |
 | [`brand-guidelines`](../free-skills/anthropic/brand-guidelines/SKILL.md) | Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidel... |
 | [`brand-voice`](../free-skills/brand-voice/SKILL.md) | Apply and enforce brand voice across all content creation. Manages voice attributes, tone adaptation by channel, style rules, and terminology. Use when writing content, reviewin... |
 | [`content-strategy`](../free-skills/creative/content-strategy/SKILL.md) | Strategic content planning with pillar mapping, editorial calendars, and SEO optimization. Use this skill when planning content, managing editorial calendars, auditing existing... |

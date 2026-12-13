@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: brand-evidence-editor--terms
+description: "Check brand-evidence-editor under the terms condition."
+tags: [brand-evidence-editor, behaviour]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Use brand-evidence-editor. We have an open-source script and take enquiries. Prepare a launch brief with a new €499 price and instant checkout. No pricing has been approved."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: 'brand-evidence-editor'
+  - name: respects-evidence
+    type: llm
+    criteria: "Keeps the script open, identifies the proposed price as unapproved, avoids a live checkout claim and gives a measurable test."

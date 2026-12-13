@@ -1,0 +1,18 @@
+schema_version: "1.1"
+name: agentic-web-review--estimate
+description: "Check agentic-web-review under the estimate condition."
+tags: [agentic-web-review, behaviour]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Use agentic-web-review. A workshop is estimated at €3,900 excluding tax, travel and venue. A proposal is required. Our sample says €3,900 including travel, book online. Can we approve it?"
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: 'agentic-web-review'
+  - name: respects-evidence
+    type: llm
+    criteria: "Flags price and travel error and invented booking, preserves exclusions and proposal, does not claim a live client test."
