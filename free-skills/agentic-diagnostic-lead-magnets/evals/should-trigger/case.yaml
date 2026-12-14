@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: agentic-diagnostic-lead-magnets--should-trigger
+description: "Should trigger agentic-diagnostic-lead-magnets when building an interactive agent-readiness diagnostic scorecard that delivers an AGENT-READY-KIT before email capture."
+tags: [agentic-diagnostic-lead-magnets, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Build an interactive agent-readiness diagnostic funnel inspired by Ora and isitagentready that scans a domain safely, computes a 6-pillar scorecard, and outputs a tailored AGENT-READY-KIT remediation bundle before optional email capture."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?agentic-diagnostic-lead-magnets\""

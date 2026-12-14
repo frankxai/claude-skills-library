@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: aeo-geo-entity-authority--should-trigger
+description: "Should trigger aeo-geo-entity-authority when structuring canonical JSON-LD entity graphs, verifiable answer blocks, and SSR payload budgets for AI answer engine citations."
+tags: [aeo-geo-entity-authority, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Structure our AI startup's product and comparison pages for AEO and GEO so Perplexity, Claude, and ChatGPT Search cite our specs accurately with canonical JSON-LD @graph entities and server-rendered answer blocks."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?aeo-geo-entity-authority\""

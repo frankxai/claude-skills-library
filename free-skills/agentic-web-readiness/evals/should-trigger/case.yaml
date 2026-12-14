@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: agentic-web-readiness--should-trigger
+description: "Should trigger agentic-web-readiness when implementing llms.txt, markdown content negotiation, and RFC 9727 /.well-known/api-catalog discovery on Next.js."
+tags: [agentic-web-readiness, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Make our Next.js 16 documentation site agent-ready with llms.txt, Accept: text/markdown negotiation, RFC 9727 /.well-known/api-catalog, A2A agent.json, and MCP server discovery."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?agentic-web-readiness\""

@@ -1,0 +1,21 @@
+suite: cinematic-refero-webdesign
+version: "1.0.0"
+cases:
+  - id: flagship-landing-redesign
+    type: should-trigger
+    prompt: "Redesign our developer platform landing page so it feels editorial and authoritative rather than generic AI SaaS purple-gradient cards, with clean motion and reduced-motion support."
+    assertions:
+      - Establishes a reference lock ledger separating layout, typography, and motion axes
+      - Enforces semantic CSS token roles with WCAG AA >= 4.5:1 contrast
+      - Renders static-first RSC hierarchy with sentence-case headings and tabular-nums metrics
+      - Restricts micro-transitions to 120-240ms transform/opacity with prefers-reduced-motion parity
+  - id: fix-opacity-zero-reduced-motion-bug
+    type: should-trigger
+    prompt: "Users with Reduce Motion enabled on macOS see blank white sections on our marketing page because scroll reveal animations never run."
+    assertions:
+      - Defaults elements to opacity 1 in base CSS and gates entrance animations behind prefers-reduced-motion no-preference
+  - id: graphql-dataloader-batching
+    type: should-not-trigger
+    prompt: "Fix N+1 SQL queries in our GraphQL resolvers using DataLoader batching."
+    assertions:
+      - Does not trigger cinematic-refero-webdesign for backend GraphQL resolver optimization

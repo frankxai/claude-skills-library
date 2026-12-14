@@ -1,0 +1,20 @@
+suite: agentic-diagnostic-lead-magnets
+version: "1.0.0"
+cases:
+  - id: build-agent-readiness-scanner-funnel
+    type: should-trigger
+    prompt: "Build an interactive 'Is Our Site Agent-Ready?' URL scanner lead magnet on Next.js that scores the 6 readiness pillars and gives visitors a copy-pasteable AGENT-READY-KIT fix bundle before asking for their email."
+    assertions:
+      - Enforces SSRF protection blocking private IPs, localhost, IMDS 169.254.169.254, and automatic redirects
+      - Detects soft-200 HTML SPA responses on .well-known JSON routes
+      - Delivers full 0-100 scorecard and tailored AGENT-READY-KIT files prior to optional email capture
+  - id: offline-zero-backend-scorecard
+    type: should-trigger
+    prompt: "Design a zero-backend interactive architecture diagnostic scorecard that runs purely in the browser and generates a tailored remediation manifest."
+    assertions:
+      - Evaluates pasted headers/manifests deterministically client-side and outputs a machine-verifiable remediation kit
+  - id: cron-database-backup
+    type: should-not-trigger
+    prompt: "Write a pg_dump nightly backup script uploading encrypted snapshots to Cloudflare R2."
+    assertions:
+      - Does not trigger agentic-diagnostic-lead-magnets for database backup scripts

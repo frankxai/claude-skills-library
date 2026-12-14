@@ -1,0 +1,21 @@
+suite: vercel-ui-sdk-agent-bridge
+version: "1.0.0"
+cases:
+  - id: headless-agent-bridge-refactor
+    type: should-trigger
+    prompt: "Refactor our interactive Next.js pricing and filter workspace so an in-app AI agent can inspect state and trigger UI transitions via createAgent({ state, snapshot, act, query, allow }) instead of clicking DOM selectors."
+    assertions:
+      - Decouples headless state reducer from React JSX rendering
+      - Exposes typed snapshot, query, allow, and act methods
+      - Enforces fail-closed allow policy blocking autonomous payment execution
+      - Bounds snapshot size and strips sensitive tokens
+  - id: virtualized-table-agent-query
+    type: should-trigger
+    prompt: "Our copilot blows out its context window trying to read our 5,000-row virtualized React table from the DOM. Expose a bounded UI SDK bridge."
+    assertions:
+      - Caps snapshot output to summary metadata and top rows while exposing query() filtering
+  - id: static-blog-rss-feed
+    type: should-not-trigger
+    prompt: "Generate an Atom/RSS XML feed for our static MDX blog posts."
+    assertions:
+      - Does not trigger vercel-ui-sdk-agent-bridge for static RSS generation

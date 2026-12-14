@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: demand-signal-waitlist-funnels--should-trigger
+description: "Should trigger demand-signal-waitlist-funnels when building an honest two-step pre-launch waitlist capturing buyer role, use case, and stated price band."
+tags: [demand-signal-waitlist-funnels, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Build an honest pre-launch DemandSignal waitlist funnel on Next.js 16 that captures email and intent first, then asks skippable buyer role, primary use case, and EUR price band questions with zero fake scarcity."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?demand-signal-waitlist-funnels\""
