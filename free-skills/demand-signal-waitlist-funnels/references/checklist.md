@@ -10,10 +10,10 @@
 
 - [ ] Step 1 persists `email` + `intentSlug` immediately on submit (`HTTP 201`) before rendering Step 2.
 - [ ] Every question in Step 2 (`buyerRole`, `primaryUseCase`, `statedPriceBand`) is optional with a visible, keyboard-accessible skip button.
-- [ ] Price band options write explicit currency codes (`EUR 0`, `EUR 49 to EUR 99`, `EUR 149 to EUR 299`).
+- [ ] Price band options write explicit currency codes (`EUR 0`, `EUR 29 to EUR 49`, `EUR 99 to EUR 199`, `EUR 299 plus`).
 
 ## 3. Security, privacy, and decision hygiene
 
 - [ ] Hidden honeypot field (or Cloudflare Turnstile verification) silently neutralizes automated bot submissions without leaking error hints.
 - [ ] `/api/demand-signal` exposes zero public `GET` listing routes and redacts raw email addresses from client logs and analytics events.
-- [ ] Repo documents a 30-day numeric build-or-kill threshold tied to `statedPriceBand` responses.
+- [ ] Repo documents a 30-day numeric build-or-kill threshold using explicit `PAID_PRICE_BANDS`, reporting `answeredPriceCount` separately from `skippedPriceCount`.

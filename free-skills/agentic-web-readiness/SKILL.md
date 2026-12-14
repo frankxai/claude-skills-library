@@ -1,6 +1,6 @@
 ---
 name: agentic-web-readiness
-description: "Implement and audit the six-pillar agent-ready web discovery stack on Next.js and edge sites: llms.txt index, Accept text/markdown content negotiation with Vary headers, RFC 9727 /.well-known/api-catalog and HTTP Link relations, A2A /.well-known/agent.json, MCP Server Card /.well-known/mcp.json, JSON-LD @graph, and explicit AI crawler robots.txt policies. Use when making a website discoverable by AI agents, auditing agent readiness, or building Ora and Vercel agent-ready endpoints."
+description: "Implement and audit the six-pillar agent-ready web discovery stack on Next.js and edge sites: llms.txt index, Accept text/markdown content negotiation with Vary headers, RFC 9727 /.well-known/api-catalog and HTTP Link relations, A2A /.well-known/agent-card.json, MCP Server Card /.well-known/mcp.json, JSON-LD @graph, and explicit AI crawler robots.txt policies. Use when making a website discoverable by AI agents, auditing agent readiness, or building Ora and Vercel agent-ready endpoints."
 license: MIT
 metadata:
   version: "1.0.0"
@@ -12,7 +12,7 @@ Make a public web property legible, negotiable, and verifiable for autonomous ag
 
 ## Trigger boundaries
 
-- **Activate when**: implementing or auditing `llms.txt`, `Accept: text/markdown` content negotiation, RFC 9727 `/.well-known/api-catalog`, HTTP `Link` discovery headers, A2A `/.well-known/agent.json`, MCP Server Card `/.well-known/mcp.json`, JSON-LD `@graph` entity schemas, or AI crawler `robots.txt` directives.
+- **Activate when**: implementing or auditing `llms.txt`, `Accept: text/markdown` content negotiation, RFC 9727 `/.well-known/api-catalog`, HTTP `Link` discovery headers, A2A `/.well-known/agent-card.json`, MCP Server Card `/.well-known/mcp.json`, JSON-LD `@graph` entity schemas, or AI crawler `robots.txt` directives.
 - **Do not activate when**: building in-page browser tool execution (`webmcp-browser-tools`), headless client state bridges (`vercel-ui-sdk-agent-bridge`), or paid checkout webhooks (`polar-whop-human-gated-commerce`).
 
 ## Six-pillar discovery architecture
@@ -24,7 +24,7 @@ An agent-ready site serves deterministic machine contracts alongside human HTML:
 | 1. Markdown index | `/llms.txt` and `/llms-full.txt` | Plain UTF-8 Markdown (`text/markdown; charset=utf-8`) | Coding agents, RAG fetchers |
 | 2. Content negotiation | `Accept: text/markdown` + `Vary: Accept` | Clean Markdown twin of public HTML pages | CLI fetchers, LLM browsers |
 | 3. API catalog | `/.well-known/api-catalog` + `Link` header | RFC 9727 (`application/linkset+json`, `rel="api-catalog"`) | API-aware agents |
-| 4. Agent card | `/.well-known/agent.json` | Agent-to-Agent (A2A) capability and auth manifest | Multi-agent routers |
+| 4. Agent card | `/.well-known/agent-card.json` | Agent-to-Agent (A2A) capability and auth manifest (`supportedInterfaces`) | Multi-agent routers |
 | 5. MCP server card | `/.well-known/mcp.json` | Remote/local MCP transport, tools, and scopes | MCP hosts and registries |
 | 6. Entity + crawl policy | `<script type="application/ld+json">` + `/robots.txt` | Schema.org `@graph` + explicit bot user-agent rules | Search and answer engines |
 
@@ -55,7 +55,7 @@ export async function GET(request: Request) {
     '',
     '## Machine discovery',
     `- [API catalog](${origin}/.well-known/api-catalog): RFC 9727 linkset manifest.`,
-    `- [Agent card](${origin}/.well-known/agent.json): A2A capability card.`,
+    `- [Agent card](${origin}/.well-known/agent-card.json): A2A capability card.`,
     `- [MCP server card](${origin}/.well-known/mcp.json): MCP transport metadata.`,
   ];
 
@@ -136,9 +136,9 @@ export async function GET(request: Request) {
 }
 ```
 
-### 4. Publish A2A `/.well-known/agent.json` and MCP `/.well-known/mcp.json`
+### 4. Publish A2A `/.well-known/agent-card.json` and MCP `/.well-known/mcp.json`
 
-Declare only live, authenticated endpoints. Never advertise aspirational tools, private admin routes, or internal repository URLs.
+Declare only live, authenticated endpoints. Publish the canonical A2A discovery path `/.well-known/agent-card.json` using `supportedInterfaces` (legacy `/.well-known/agent.json` may mirror it if older clients require it, never as a replacement). Never advertise aspirational tools, private admin routes, or internal repository URLs.
 
 ```typescript
 // app/.well-known/mcp.json/route.ts
@@ -175,6 +175,6 @@ Embed a single server-rendered `<script type="application/ld+json">` linking `Or
 
 ## Verification
 
-Run the full readiness audit in [`references/checklist.md`](references/checklist.md) against local or preview deployments before merging. Every advertised URL inside `llms.txt`, `api-catalog`, `agent.json`, and `mcp.json` must resolve with HTTP `200` and its declared `Content-Type`.
+Run the full readiness audit in [`references/checklist.md`](references/checklist.md) against local or preview deployments before merging. Every advertised URL inside `llms.txt`, `api-catalog`, `agent-card.json`, and `mcp.json` must resolve with HTTP `200` and its declared `Content-Type`.
 
 Built on SIP.

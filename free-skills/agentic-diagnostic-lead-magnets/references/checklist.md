@@ -10,7 +10,7 @@
 ## 2. Diagnostic accuracy (zero soft-200 false positives)
 
 - [ ] `/.well-known/api-catalog` only passes when `Content-Type` includes `linkset+json` or valid JSON containing `linkset`.
-- [ ] `/.well-known/mcp.json` and `/.well-known/agent.json` fail if an SPA catch-all returns `text/html`.
+- [ ] `/.well-known/mcp.json` and `/.well-known/agent-card.json` fail if an SPA catch-all returns `text/html`.
 - [ ] `Accept: text/markdown` check fails unless `Vary` includes `Accept`.
 
 ## 3. Value-before-capture UX

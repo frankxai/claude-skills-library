@@ -13,7 +13,7 @@ Use this checklist to verify all six pillars on a running preview or production 
 
 - [ ] `GET /llms.txt` returns `200`, `Content-Type: text/markdown`, starts with `# <Site Name>`, and contains zero private repo links or localhost origins.
 - [ ] `GET /.well-known/api-catalog` returns `200`, `Content-Type: application/linkset+json`, and valid RFC 9727 `linkset` array.
-- [ ] `GET /.well-known/agent.json` returns `200`, `Content-Type: application/json`, with `name`, `url`, `version`, and `capabilities`.
+- [ ] `GET /.well-known/agent-card.json` returns `200`, `Content-Type: application/json`, with `name`, `supportedInterfaces`, `version`, and `capabilities`.
 - [ ] `GET /.well-known/mcp.json` returns `200`, `Content-Type: application/json`, declaring live transport URLs and authentication mode.
 - [ ] Every `href` and `url` inside all four discovery documents returns HTTP `200` (no dead OpenAPI or doc paths).
 

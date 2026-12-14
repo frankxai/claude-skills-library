@@ -48,7 +48,7 @@ _14 skills_
 | [`partner-google`](../free-skills/partner-google/SKILL.md) | Google Cloud intelligence — Gemini (Nano Banana / Veo / Imagen), Vertex AI, ADK, A2A protocol, Cloud Partner Advantage, May 2026 state, Frank's relationship state, integration p... |
 | [`partner-nvidia`](../free-skills/partner-nvidia/SKILL.md) | NVIDIA intelligence — NIM microservices, NeMo, NVIDIA AI Enterprise, DGX Cloud, Inception program, EMEA accelerator wave, May 2026 state, Frank's relationship state, integration... |
 | [`partner-vercel`](../free-skills/partner-vercel/SKILL.md) | Vercel intelligence — Next.js + Turbopack, AI SDK, AI Gateway, Fluid Compute, Sandbox, Queues, Agent, Vercel Partner Program, May 2026 state, Frank's relationship state, integra... |
-| [`webmcp-browser-tools`](../free-skills/webmcp-browser-tools/SKILL.md) | Register schema-validated navigator.modelContext WebMCP browser tools with fail-closed Doctrine-0 allow guardrails that block cookie and storage exfiltration, unauthorized check... |
+| [`webmcp-browser-tools`](../free-skills/webmcp-browser-tools/SKILL.md) | Register schema-validated document.modelContext (and navigator.modelContext fallback) WebMCP browser tools with fail-closed Doctrine-0 allow guardrails that block cookie and sto... |
 
 ## Oracle & Cloud
 _9 skills_

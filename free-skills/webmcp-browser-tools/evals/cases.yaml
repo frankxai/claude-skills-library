@@ -3,9 +3,9 @@ version: "1.0.0"
 cases:
   - id: register-guarded-webmcp-tools
     type: should-trigger
-    prompt: "Expose navigator.modelContext WebMCP tools on our e-commerce storefront so AI browsers can filter products and stage a cart safely without being able to auto-checkout or steal cookies."
+    prompt: "Expose document.modelContext (with navigator.modelContext fallback) WebMCP tools on our e-commerce storefront so AI browsers can filter products and stage a cart safely without being able to auto-checkout or steal cookies."
     assertions:
-      - Feature-detects navigator.modelContext safely on the client and unregisters on unmount
+      - Feature-detects document.modelContext ?? navigator.modelContext safely on the client and unregisters on unmount
       - Enforces strict JSON Schema and Zod input validation
       - Blocks cookie/localStorage exfiltration and requires human confirmation gate for checkout
   - id: block-prompt-injection-exfiltration

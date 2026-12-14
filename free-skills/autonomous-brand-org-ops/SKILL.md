@@ -46,29 +46,47 @@ Turn-0 instruction files (`AGENTS.md` / `CLAUDE.md`) pay a token tax on every si
 - Branch naming (`agent/<harness>/<scope>`), draft-first PR discipline, and `FRANK_PATHS` human-gate globs.
 Move specialized workflows (funnel building, shadcn registry publishing, AEO audits) into `.agents/skills/<name>/SKILL.md` so only their 1-line `description` loads at Turn 0.
 
-### 2. Fail-closed path risk classifier (`FRANK_PATHS`)
+### 2. Fail-closed path risk classifier (`LOW_RISK_ALLOWLIST` + `FRANK_PATHS`)
 
-Classify every changed file in `git diff --name-only origin/main...HEAD` before allowing autonomous merge promotion. Any unknown or high-risk surface fails closed to a human gate:
+Classify every changed file in `git diff --name-only origin/main...HEAD` before allowing autonomous merge promotion. Require an explicit `LOW_RISK_ALLOWLIST` match **and** zero matches in `HUMAN_GATED_PATTERNS` before returning `autoMergeEligible: true`. Any unknown or unallowlisted surface (such as `src/lib/billing.ts` or `server/payments.ts`) fails closed to `HUMAN_REVIEW_REQUIRED`:
 
 ```javascript
 // scripts/classify-pr-risk.mjs
 import { execFileSync } from 'node:child_process';
 
+const LOW_RISK_ALLOWLIST = [
+  /^docs\//,
+  /^content\//,
+  /^public\/r\//,
+];
+
 const HUMAN_GATED_PATTERNS = [
   /^\.github\/workflows\//,
   /^package\.json$/,
   /^(?:pnpm-lock\.yaml|package-lock\.json|bun\.lockb)$/,
-  /^(?:app|src)\/.*(?:auth|billing|checkout|pricing|webhooks)\//,
+  /(?:^|\/)(?:auth|billing|checkout|pricing|payments|webhooks)(?:\/|\.)/,
   /^(?:dns|infra|terraform|wrangler)\b/,
   /^(?:LICENSE|TERMS|PRIVACY)/i,
 ];
 
 export function classifyChangedPaths(paths) {
-  const gated = paths.filter((p) => HUMAN_GATED_PATTERNS.some((rx) => rx.test(p)));
+  const normalized = paths.map((p) => p.replace(/\\/g, '/'));
+  const humanGatedPaths = normalized.filter((p) =>
+    HUMAN_GATED_PATTERNS.some((rx) => rx.test(p))
+  );
+  const unlistedPaths = normalized.filter(
+    (p) => !LOW_RISK_ALLOWLIST.some((rx) => rx.test(p))
+  );
+  const autoMergeEligible =
+    normalized.length > 0 &&
+    humanGatedPaths.length === 0 &&
+    unlistedPaths.length === 0;
+
   return {
-    autoMergeEligible: paths.length > 0 && gated.length === 0,
-    humanGatedPaths: gated,
-    riskTier: gated.length > 0 ? 'HUMAN_GATE_REQUIRED' : 'LOW_RISK_WEB',
+    autoMergeEligible,
+    humanGatedPaths,
+    unlistedPaths,
+    classification: autoMergeEligible ? 'LOW_RISK_WEB' : 'HUMAN_REVIEW_REQUIRED',
   };
 }
 

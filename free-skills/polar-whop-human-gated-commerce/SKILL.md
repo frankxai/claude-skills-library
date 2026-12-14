@@ -59,16 +59,19 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
 export function buildReleaseManifest(packDir: string, version: string) {
+  const MANIFEST_FILENAME = 'RELEASE_MANIFEST.json';
   const entries: Array<{ path: string; bytes: number; sha256: string }> = [];
 
   function walk(dir: string) {
     for (const item of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, item.name);
-      if (item.isDirectory()) walk(full);
-      else {
+      const relPath = relative(packDir, full).replace(/\\/g, '/');
+      if (item.isDirectory()) {
+        walk(full);
+      } else if (relPath !== MANIFEST_FILENAME) {
         const buf = readFileSync(full);
         entries.push({
-          path: relative(packDir, full).replace(/\\/g, '/'),
+          path: relPath,
           bytes: statSync(full).size,
           sha256: createHash('sha256').update(buf).digest('hex'),
         });
@@ -91,7 +94,7 @@ export function buildReleaseManifest(packDir: string, version: string) {
     files: entries,
   };
 
-  writeFileSync(join(packDir, 'RELEASE_MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\n');
+  writeFileSync(join(packDir, MANIFEST_FILENAME), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }
 ```

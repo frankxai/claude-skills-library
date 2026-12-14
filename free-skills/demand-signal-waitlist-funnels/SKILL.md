@@ -20,7 +20,7 @@ Validate real buyer demand and willingness-to-pay before building full billing i
 An email-only box on a vague teaser page collects curious onlookers with zero purchase intent, while a 7-field mandatory enterprise intake form drops conversion by 70%. A **two-step progressive `DemandSignal` funnel** solves both:
 
 - **Step 1 (Commitment receipt)**: captures `email` + `intentSlug` (which exact offer or pack triggered the click) + Cloudflare Turnstile / honeypot check. Immediately persists the lead so zero contacts are lost if the visitor closes the tab.
-- **Step 2 (Skippable qualification)**: asks three fast, single-click questions (`buyerRole`, `primaryUseCase`, `statedPriceBand`) where **every field is optional and skippable**. Buyers with urgent pain answer at high rates (>50%) and tell you exact pricing bands (`EUR 0 free starter only`, `EUR 49–EUR 99 one-time`, `EUR 149–EUR 299 team pack`) before a single Stripe or Polar SKU is minted.
+- **Step 2 (Skippable qualification)**: asks three fast, single-click questions (`buyerRole`, `primaryUseCase`, `statedPriceBand`) where **every field is optional and skippable**. Buyers with urgent pain answer at high rates (>50%) and tell you exact pricing bands (`EUR 0 free starter only`, `EUR 29–EUR 49 individual`, `EUR 99–EUR 199 team pack`, `EUR 299+ advisory`) before a single Stripe or Polar SKU is minted.
 
 ## Canonical `DemandSignal` schema & Next.js 16 route handler
 
@@ -43,7 +43,7 @@ export const DemandSignalStep2Schema = z.object({
     .optional(),
   primaryUseCase: z.string().trim().max(280).optional(),
   statedPriceBand: z
-    .enum(['eur-0-open-source-only', 'eur-49-to-99-individual', 'eur-149-to-299-team', 'eur-500-plus-advisory'])
+    .enum(['eur-0-open-source-only', 'eur-29-49', 'eur-99-199', 'eur-299-plus'])
     .optional(),
 });
 
@@ -108,12 +108,38 @@ export async function PATCH(request: NextRequest) {
 
 ## Decision arithmetic: 30-day kill and build thresholds
 
-Every waitlist must ship with a pre-committed decision rule in the product repo (`docs/ops/demand-gate.md`) so teams do not build unvalidated products out of sunk-cost bias:
+Every waitlist must ship with a pre-committed decision rule in the product repo (`docs/ops/demand-gate.md`) so teams do not build unvalidated products out of sunk-cost bias. Never treat skipped/undefined `statedPriceBand` responses as purchase intent—count only explicit paid-band selections in `PAID_PRICE_BANDS` and report `answeredPriceCount` alongside `skippedPriceCount`:
+
+```typescript
+// lib/demand-gate-metrics.ts
+export const PAID_PRICE_BANDS = new Set(['eur-29-49', 'eur-99-199', 'eur-299-plus']);
+
+export function summarizeDemandSignals(
+  records: Array<{ status: 'captured' | 'qualified'; statedPriceBand?: string }>
+) {
+  const qualified = records.filter((r) => r.status === 'qualified');
+  const answeredPriceCount = qualified.filter((r) => r.statedPriceBand !== undefined).length;
+  const skippedPriceCount = qualified.length - answeredPriceCount;
+  const paidIntentCount = qualified.filter(
+    (r) => r.statedPriceBand !== undefined && PAID_PRICE_BANDS.has(r.statedPriceBand)
+  ).length;
+
+  return {
+    qualifiedCount: qualified.length,
+    answeredPriceCount,
+    skippedPriceCount,
+    paidIntentCount,
+    paidShareOfAnswered: answeredPriceCount > 0 ? paidIntentCount / answeredPriceCount : 0,
+    paidShareOfQualified: qualified.length > 0 ? paidIntentCount / qualified.length : 0,
+    greenlightPaidSku: paidIntentCount >= 15 && answeredPriceCount > 0 && paidIntentCount / answeredPriceCount >= 0.3,
+  };
+}
+```
 
 | 30-day qualified signal metric | Threshold | Action |
 |---|---|---|
 | Unique human submissions (`status: captured`) | `< 25` after 500 targeted visitors | Kill or rewrite the problem framing; do not build paid SKU |
-| Paid-band share (`statedPriceBand != eur-0-open-source-only`) | `>= 30%` of Step-2 respondents (`>= 15` buyers) | Greenlight self-serve package + Polar/Whop staging |
+| Paid-band share (`PAID_PRICE_BANDS.has(statedPriceBand)`) | `>= 30%` of `answeredPriceCount` (`>= 15` explicit paid buyers; `skippedPriceCount` reported separately) | Greenlight self-serve package + Polar/Whop staging |
 | Top repeated `primaryUseCase` cluster | `>= 5` independent verbatim mentions | Make that exact workflow Deliverable #1 of v1.0 |
 
 ## Failure modes to block

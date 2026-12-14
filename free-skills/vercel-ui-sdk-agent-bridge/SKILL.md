@@ -13,7 +13,7 @@ Separate interactive UI state from visual rendering so both human users (via key
 ## Trigger boundaries
 
 - **Activate when**: refactoring React/Next.js interactive surfaces into headless behavior primitives (`dialog`, `Disclosure`, `FilterTable`, `Wizard`, `CartDraft`), implementing an `@ui-sdk/core`-compatible `createAgent({ state, snapshot, act, query, allow })` bridge, or adding deterministic policy gates to in-app copilot actions.
-- **Do not activate when**: registering browser-level `navigator.modelContext` tools for external browser agents (`webmcp-browser-tools`) or serving static content discovery (`agentic-web-readiness`).
+- **Do not activate when**: registering browser-level `document.modelContext ?? navigator.modelContext` tools for external browser agents (`webmcp-browser-tools`) or serving static content discovery (`agentic-web-readiness`).
 
 ## Architectural thesis: behavior primitives over DOM scraping
 
@@ -49,26 +49,40 @@ export interface CreateAgentConfig<TState, TSnapshot, TIntent extends { type: st
   commit: (next: TState) => void;
 }
 
+function deepFreeze<T>(value: T): Readonly<T> {
+  if (value === null || typeof value !== 'object') {
+    return value;
+  }
+  for (const key of Object.keys(value as Record<string, unknown>)) {
+    deepFreeze((value as Record<string, unknown>)[key]);
+  }
+  return Object.freeze(value);
+}
+
+function detachedReadonly<T>(value: T): Readonly<T> {
+  return deepFreeze(structuredClone(value));
+}
+
 export function createAgent<TState, TSnapshot, TIntent extends { type: string }>(
   cfg: CreateAgentConfig<TState, TSnapshot, TIntent>
 ) {
   return {
     id: cfg.id,
     get state(): Readonly<TState> {
-      return Object.freeze({ ...cfg.getState() });
+      return detachedReadonly(cfg.getState());
     },
-    snapshot(): TSnapshot {
-      return cfg.snapshot(cfg.getState());
+    snapshot(): Readonly<TSnapshot> {
+      return detachedReadonly(cfg.snapshot(detachedReadonly(cfg.getState())));
     },
     query(q: { field?: string; search?: string } = {}) {
-      return cfg.query(cfg.getState(), q);
+      return detachedReadonly(cfg.query(detachedReadonly(cfg.getState()), q));
     },
     allow(rawIntent: unknown): PolicyDecision {
       const parsed = cfg.intentSchema.safeParse(rawIntent);
       if (!parsed.success) {
         return { permitted: false, reason: parsed.error.message, requiresHumanGate: false };
       }
-      return cfg.allow(parsed.data, cfg.getState());
+      return cfg.allow(parsed.data, detachedReadonly(cfg.getState()));
     },
     act(rawIntent: unknown) {
       const parsed = cfg.intentSchema.safeParse(rawIntent);
@@ -81,7 +95,7 @@ export function createAgent<TState, TSnapshot, TIntent extends { type: string }>
         };
       }
       const current = cfg.getState();
-      const decision = cfg.allow(parsed.data, current);
+      const decision = cfg.allow(parsed.data, detachedReadonly(current));
       if (!decision.permitted) {
         return {
           ok: false as const,
@@ -95,7 +109,7 @@ export function createAgent<TState, TSnapshot, TIntent extends { type: string }>
       return {
         ok: true as const,
         intentType: parsed.data.type,
-        snapshot: cfg.snapshot(next),
+        snapshot: detachedReadonly(cfg.snapshot(detachedReadonly(next))),
       };
     },
   };

@@ -26,11 +26,12 @@ Developers bounce immediately when an audit tool hides their score behind an ema
 
 ## Critical security gate: SSRF-hardened edge prober
 
-Any URL scanner that fetches user-supplied domains on a server or edge function is a high-value **Server-Side Request Forgery (SSRF)** target. If you run a stateless edge probe route (`/api/probe`), enforce strict DNS/IP and redirect guards:
+Any URL scanner that fetches user-supplied domains on a server or edge function is a high-value **Server-Side Request Forgery (SSRF)** target. Never validate DNS and then hand a plain URL string to `fetch()`—a DNS-rebinding attacker can swap the answer between `lookup()` and socket connect (TOCTOU). Either pin the validated IP directly into a connection-bound custom `lookup` callback (preserving TLS SNI `servername: url.hostname`) or run inside an edge Worker runtime with platform-enforced private-CIDR egress blocking:
 
 ```typescript
 // lib/ssrf-safe-probe.ts
 import { lookup } from 'node:dns/promises';
+import https from 'node:https';
 import net from 'node:net';
 
 const PRIVATE_IPV4_CIDRS = [
@@ -58,7 +59,7 @@ function isPrivateIp(ip: string): boolean {
   );
 }
 
-export async function assertPublicHttpsUrl(raw: string): Promise<URL> {
+export async function resolvePinnedPublicTarget(raw: string) {
   const parsed = new URL(raw);
   if (parsed.protocol !== 'https:') {
     throw new Error('Only public HTTPS URLs can be probed.');
@@ -74,11 +75,63 @@ export async function assertPublicHttpsUrl(raw: string): Promise<URL> {
   if (!records.length || records.some((r) => isPrivateIp(r.address))) {
     throw new Error('Resolved IP falls inside a reserved or private range.');
   }
-  return parsed;
+  return { url: parsed, pinned: records[0] };
+}
+
+export async function probeWithPinnedDns(raw: string): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: string }> {
+  const { url, pinned } = await resolvePinnedPublicTarget(raw);
+  const MAX_BYTES = 65536;
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        protocol: url.protocol,
+        hostname: url.hostname,
+        port: 443,
+        path: `${url.pathname}${url.search}`,
+        method: 'GET',
+        servername: url.hostname, // Preserve TLS SNI & certificate verification
+        lookup(_host, options, cb) {
+          if (typeof options === 'function') {
+            options(null, pinned.address, pinned.family);
+            return;
+          }
+          if (options?.all) {
+            cb(null, [{ address: pinned.address, family: pinned.family }]);
+          } else {
+            cb(null, pinned.address, pinned.family);
+          }
+        },
+        headers: { 'User-Agent': 'AgentReadinessProbe/1.0' },
+        timeout: 4000,
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        if (status >= 300 && status < 400) {
+          res.resume();
+          reject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
+          return;
+        }
+        const chunks: Buffer[] = [];
+        let total = 0;
+        res.on('data', (chunk: Buffer) => {
+          total += chunk.length;
+          if (total <= MAX_BYTES) chunks.push(chunk);
+          else res.destroy();
+        });
+        res.on('end', () => {
+          resolve({ status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
+        });
+      }
+    );
+    req.on('timeout', () => req.destroy(new Error('Probe timed out after 4000ms.')));
+    req.on('error', reject);
+    req.end();
+  });
 }
 ```
 
-Always pass `redirect: 'manual'`, `AbortSignal.timeout(4000)`, a transparent `User-Agent: AgentReadinessProbe/1.0`, and a `64 KB` response stream reader cap so a malicious upstream tarpit cannot exhaust worker memory.
+If using `fetch`, bind an explicit `undici.Agent({ connect: { lookup: pinnedLookup } })` dispatcher (or run inside an edge Worker runtime with platform-enforced private-CIDR egress blocking) and cap every read at `64 KB` so neither DNS rebinding nor upstream tarpits can bypass the guard.
 
 ## Deterministic 6-pillar scorer & `AGENT-READY-KIT` synthesizer
 
@@ -101,7 +154,7 @@ export function scoreReadiness(ev: ProbeEvidence) {
     { id: 'llms-txt', weight: 20, pass: ev.hasLlmsTxt, fixFile: 'public/llms.txt' },
     { id: 'markdown-negotiation', weight: 20, pass: ev.negotiatesMarkdown && ev.hasVaryAccept, fixFile: 'middleware.ts' },
     { id: 'rfc9727-api-catalog', weight: 15, pass: ev.hasApiCatalog, fixFile: 'app/.well-known/api-catalog/route.ts' },
-    { id: 'a2a-agent-card', weight: 15, pass: ev.hasAgentCard, fixFile: 'app/.well-known/agent.json/route.ts' },
+    { id: 'a2a-agent-card', weight: 15, pass: ev.hasAgentCard, fixFile: 'app/.well-known/agent-card.json/route.ts' },
     { id: 'mcp-server-card', weight: 15, pass: ev.hasMcpCard, fixFile: 'app/.well-known/mcp.json/route.ts' },
     { id: 'jsonld-entity-graph', weight: 15, pass: ev.hasJsonLdGraph, fixFile: 'components/entity-graph.tsx' },
   ];
