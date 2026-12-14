@@ -167,6 +167,7 @@ export function probeWithPinnedDns(raw: string): Promise<{ status: number; heade
       if (settled) return;
       settled = true;
       clearTimeout(deadlineTimer);
+      req?.destroy();
       reject(err instanceof Error ? err : new Error(String(err)));
     };
 
@@ -205,8 +206,9 @@ export function probeWithPinnedDns(raw: string): Promise<{ status: number; heade
           (res) => {
             const status = res.statusCode ?? 0;
             if (status >= 300 && status < 400) {
-              res.resume();
-              settleReject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
+              res.destroy();
+              req?.destroy();
+              settleReject(new Error(`Redirects disallowed during single-origin readiness probe (HTTP ${status})`));
               return;
             }
             const chunks: Buffer[] = [];
@@ -217,8 +219,8 @@ export function probeWithPinnedDns(raw: string): Promise<{ status: number; heade
               if (total <= MAX_BYTES) {
                 chunks.push(chunk);
               } else {
-                settleReject(new Error('Response exceeded 64 KB byte cap'));
                 res.destroy();
+                settleReject(new Error('Response exceeded 64 KB byte cap'));
               }
             });
             res.on('end', () => {

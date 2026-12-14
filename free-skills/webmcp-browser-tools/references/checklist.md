@@ -3,7 +3,7 @@
 ## 1. Registration and SSR safety
 
 - [ ] `document.modelContext ?? navigator.modelContext` feature detection runs inside client-only lifecycle hooks; `next build` passes with zero `ReferenceError: document is not defined` or `navigator is not defined`.
-- [ ] Every registered tool unregisters cleanly (`unregisterTool`) when its owning route or dialog unmounts.
+- [ ] Every registered tool passes `{ signal: controller.signal }` and aborts via `controller.abort()` when its owning route or dialog unmounts.
 - [ ] Tool names use explicit domain verbs (`filter_product_catalog`, `stage_quote_draft`) and match `^[a-z][a-z0-9_]{2,63}$`.
 
 ## 2. Input validation and output redaction

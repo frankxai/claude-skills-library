@@ -43,8 +43,7 @@ interface WebMCPToolDescriptor {
 }
 
 interface WebMCPContext {
-  registerTool: (tool: WebMCPToolDescriptor) => void;
-  unregisterTool?: (name: string) => void;
+  registerTool: (tool: WebMCPToolDescriptor, options?: { signal?: AbortSignal }) => void;
 }
 
 declare global {
@@ -166,9 +165,10 @@ export function CatalogWebMCP({ onFilter }: { onFilter: (category: string, maxEu
       },
     });
 
-    mc.registerTool(tool);
+    const controller = new AbortController();
+    mc.registerTool(tool, { signal: controller.signal });
     return () => {
-      mc.unregisterTool?.(tool.name);
+      controller.abort();
     };
   }, [onFilter]);
 
@@ -180,7 +180,7 @@ export function CatalogWebMCP({ onFilter }: { onFilter: (category: string, maxEu
 
 1. **Generic proxy tools (`fetch_any_url` or `eval_selector`)**: never register a catch-all HTTP fetcher or arbitrary DOM reader; it hands full same-origin session privileges to prompt-injected text.
 2. **SSR crash on `document` or `navigator`**: always guard `typeof document !== 'undefined'` and `typeof navigator !== 'undefined'` before reading `document.modelContext ?? navigator.modelContext` inside client effects so Next.js Server Component pre-rendering succeeds cleanly.
-3. **Orphaned route tools**: omitting `unregisterTool` on component unmount leaves stale handlers referencing unmounted closures.
+3. **Orphaned route tools**: omitting `{ signal: controller.signal }` and `controller.abort()` on component unmount leaves stale handlers referencing unmounted closures and causes subsequent registrations of the same tool name to reject.
 4. **Silent checkout execution**: any tool touching payment submission, billing plan upgrades, or API key creation without a verified `requestUserInteraction` gate fails Doctrine-0 immediately.
 
 ## Verification
