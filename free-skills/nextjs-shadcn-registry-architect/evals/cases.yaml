@@ -1,0 +1,21 @@
+suite: nextjs-shadcn-registry-architect
+version: "1.0.0"
+cases:
+  - id: publish-block-registry-nextjs16
+    type: should-trigger
+    prompt: "Set up a decentralized shadcn v2 component registry on our Next.js 16 site so users can run npx shadcn@latest add @ourbrand/scorecard."
+    assertions:
+      - Generates /r/registry.json and /r/<item>.json adhering to registry-item.json schema
+      - Uses async await params in any Next.js 16 dynamic route handler
+      - Includes {name} placeholder in components.json namespace URL template
+      - Validates file target paths against path traversal and dotfile writes
+  - id: fix-serverless-missing-registry-files
+    type: should-trigger
+    prompt: "Our /r/[item]/route.ts reads component source files with fs.readFileSync, which works in next dev but throws ENOENT on Vercel production."
+    assertions:
+      - Recommends precompiling source file contents into JSON manifests at build time
+  - id: plain-tailwind-button-styling
+    type: should-not-trigger
+    prompt: "Change the primary button hover color in our existing dashboard from blue-600 to emerald-600."
+    assertions:
+      - Does not trigger nextjs-shadcn-registry-architect for routine CSS class edits
