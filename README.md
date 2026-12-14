@@ -7,14 +7,14 @@
 
 # Claude Skills Library
 
-### 121 Agent Skills for every skills-aware runtime, and 8 enforcement packs for Claude Code
+### 130 Agent Skills for every skills-aware runtime, and 8 enforcement packs for Claude Code
 
 Skills teach an agent a domain. Packs make the agent go through the gate. This library ships both, with provenance pinned to commits, counts that check themselves in CI, and
 hooks that block "done" until the evidence exists.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981.svg)](LICENSE)
 [![skills.sh](https://skills.sh/b/frankxai/claude-skills-library)](https://skills.sh/frankxai/claude-skills-library)
-[![Skills](https://img.shields.io/badge/skills-121-blue.svg)](docs/CATALOG.md)
+[![Skills](https://img.shields.io/badge/skills-130-blue.svg)](docs/CATALOG.md)
 [![Packs](https://img.shields.io/badge/packs-8-06b6d4.svg)](#packs-skills-that-enforce)
 [![Runtimes](https://img.shields.io/badge/runtimes-6-blueviolet.svg)](#works-with-six-runtimes)
 [![Validate](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml)
@@ -94,8 +94,8 @@ never from a label someone typed. The catalog site shows the rung on every skill
 
 | Rung | What earns it | Skills |
 |---|---|---:|
-| **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 121 |
-| **Structured** | Validated, and ships `references/` or `scripts/`, loaded only when the skill fires | 45 |
+| **Validated** | Frontmatter, name and structure pass `validate_skills.py` | 130 |
+| **Structured** | Validated, and ships `references/` or `scripts/`, loaded only when the skill fires | 46 |
 | **Specified** | Structured, and ships an eval suite: cases that say what the skill must and must not do | 8 |
 | **Proven** | Specified, and ships a recorded eval run with a pass rate | 0 |
 
@@ -145,7 +145,7 @@ Two layers. The first is what every skills repo has. The second is where this li
 
 | Layer | What it is | Where |
 |---|---|---|
-| **Skills** | 121 self-contained `SKILL.md` folders. Spec-validated frontmatter, trigger-rich descriptions, deep guidance in `references/` loaded only on use. | [`free-skills/`](free-skills) · [catalog](docs/CATALOG.md) |
+| **Skills** | 130 self-contained `SKILL.md` folders. Spec-validated frontmatter, trigger-rich descriptions, deep guidance in `references/` loaded only on use. | [`free-skills/`](free-skills) · [catalog](docs/CATALOG.md) |
 | **Packs** | 8 installable contracts. Each bundles the skills for one kind of work with whatever enforcement it has: hooks, CI scripts, drift checks, or templates. The packs table below says which. | [`packs/`](packs) |
 
 A skill is loaded when the task matches its description. That makes it *available*, not *mandatory*.
@@ -209,7 +209,7 @@ tree, a pin that says where a vendored skill came from and whether it has moved 
 | Inbound work | Paste it in | A four-gate absorption contract (license, provenance, distinctness, attestation) that refuses rather than warns |
 | Scheduled agents | "Report your findings" | A digest primitive that fails the run if nothing durable was written |
 
-The honest gap on our side: **evals**. All 121 in this library read well. 28 now ship an eval
+The honest gap on our side: **evals**. All 130 in this library read well. 28 now ship an eval
 suite, and ten of those are packaged in [`packs/skills-with-evals`](packs/skills-with-evals) with the
 record of one run against a no-plugin baseline. Seven reached a verdict before the cost ceiling
 stopped it, one finished only its no-trigger case, and two never started. Of the seven,
@@ -224,7 +224,7 @@ still fail, is the first bet in [`docs/STRATEGY.md`](docs/STRATEGY.md).
 ## Skill categories
 
 Counts are the groupings in [`docs/CATALOG.md`](docs/CATALOG.md), regenerated from the tree by
-[`scripts/generate_catalog.py`](scripts/generate_catalog.py). **121 skills** across 11 categories.
+[`scripts/generate_catalog.py`](scripts/generate_catalog.py). **130 skills** across 11 categories.
 
 | Category | Count | Examples |
 |---|---:|---|
@@ -233,12 +233,12 @@ Counts are the groupings in [`docs/CATALOG.md`](docs/CATALOG.md), regenerated fr
 | **Oracle and cloud** | 9 | `oracle-ai-architect`, `oracle-database-expert`, `oci-services-expert`, `multi-cloud-ai-architecture` |
 | **Web, frontend and animation** | 14 | `nextjs-expert`, `ui-ux-design-expert`, `tailwind`, `gsap`, `three`, `framer-expert` |
 | **Engineering workflow and GitHub** | 10 | `github-code-review`, `performance-analysis`, `verification-quality`, `hooks-automation` |
-| **Content, writing and brand** | 14 | `brand-voice`, `book-publishing`, `social-media-strategy`, `creator-productivity` |
+| **Content, writing and brand** | 15 | `brand-voice`, `brand-voice-calibration`, `book-publishing`, `social-media-strategy` |
 | **Creative and media production** | 22 | `suno-ai-mastery`, `video-production-workflow`, `hyperframes-media`, `higgsfield-soul-id` |
 | **Mind, body and philosophy** | 5 | `greek-philosopher`, `spartan-warrior`, `gym-training-expert`, `health-nutrition-expert` |
 | **Documents and productivity** | 6 | `pdf`, `docx`, `pptx`, `xlsx`, `product-management-expert`, `webapp-testing` |
 | **Meta and library** | 1 | `contribute-catalog` |
-| **Other** | 8 | `character-visual-lock`, `feynman-thinking`, `loop-designer`, `loop-orchestrator`, `loop-runner` |
+| **Other** | 16 | `character-visual-lock`, `feynman-thinking`, `curriculum-architecture`, `community-writing` |
 
 Browse the **[full catalog](docs/CATALOG.md)**, or the generated site at [`docs/index.html`](docs/index.html).
 
@@ -265,7 +265,7 @@ Browse the **[full catalog](docs/CATALOG.md)**, or the generated site at [`docs/
 ```mermaid
 flowchart LR
     SIS["Starlight Intelligence System<br/>substrate: memory, agents, SIP"] --> ACOS["Agentic Creator OS<br/>canonical skill source"]
-    ACOS -->|"mirror the strongest"| LIB["claude-skills-library<br/>121 skills · 8 packs"]
+    ACOS -->|"mirror the strongest"| LIB["claude-skills-library<br/>130 skills · 8 packs"]
     UP["Upstreams<br/>Vercel · Emil Kowalski · Anthropic · ..."] -->|"pinned, licensed, drift-checked"| LIB
     LIB -->|"/plugin · npx skills add · cp"| CC["Claude Code"]
     LIB -->|"runtimes/"| RT["Cursor · Codex · Gemini CLI<br/>OpenCode · Antigravity"]
@@ -415,9 +415,9 @@ See [`SUPPORT.md`](SUPPORT.md) for routing and [`CODE_OF_CONDUCT.md`](CODE_OF_CO
 
 ## FAQ
 
-**Does loading 121 skills bloat my context?**
+**Does loading 130 skills bloat my context?**
 No. Only each skill's `name` and `description` is preloaded for routing. The body loads when a skill
-triggers, and `references/` load only when read. A library of 121 costs almost nothing until a skill fires.
+triggers, and `references/` load only when read. A library of 130 costs almost nothing until a skill fires.
 
 **How does the right skill get picked from a library this large?**
 By the `description`. Every skill states what it does and when to use it with explicit trigger

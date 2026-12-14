@@ -1,0 +1,91 @@
+{
+  "schema": "starlight.editorial_curriculum_eval_fixtures.v1",
+  "updatedAt": "2026-12-14",
+  "purpose": "Reference test cases for independent editorial, curriculum, and safety review against anti-slop, pedagogical, and Circle operational standards.",
+  "cases": [
+    {
+      "id": "ed-01-welcome-onboarding-reject",
+      "category": "community-writing",
+      "expectedVerdict": "FAIL",
+      "sample": "Welcome. You don't need to understand the whole constellation before you begin. Choose your Entry Lens below: Structured Workflow Operator — turn repeatable work into a frontier substrate.",
+      "failedRules": [
+        "cosmic_cliche_constellation",
+        "leaked_internal_jargon_entry_lens",
+        "em_dash_in_body_prose",
+        "unjustified_restricted_word_frontier_substrate"
+      ]
+    },
+    {
+      "id": "ed-02-welcome-onboarding-accept",
+      "category": "community-writing",
+      "expectedVerdict": "PASS",
+      "sample": "Welcome. Starlight brings together software engineers, workflow builders, musicians, visual artists, and teachers who want to get practical work done with AI tools. Pick the first track below based on what you want to finish this week.",
+      "verifiedRules": [
+        "plain_english_open_door",
+        "zero_em_dashes",
+        "zero_contrast_crutches",
+        "named_concrete_audiences"
+      ]
+    },
+    {
+      "id": "ed-03-discussion-stale-source-reject",
+      "category": "editorial-reference-research",
+      "expectedVerdict": "FAIL",
+      "sample": "Signal Dispatch 001 (Dec 2026): Anthropic announced general availability of tool use. The useful question isn't whether the announcement proves capability—it's what signal you would dispatch next!",
+      "failedRules": [
+        "stale_2024_news_presented_as_2026_signal",
+        "negative_parallelism_not_x_it_is_y",
+        "em_dash_pause",
+        "engagement_bait_closing"
+      ]
+    },
+    {
+      "id": "curr-01-flagship-module-contract",
+      "category": "technical-lesson-production",
+      "expectedVerdict": "PASS",
+      "requiredArtifacts": [
+        "README.md",
+        "lesson.md",
+        "worksheet.md",
+        "starter/tool-guard.mjs",
+        "solution/tool-guard.mjs",
+        "test/tool-guard.test.mjs"
+      ],
+      "mandatoryChecks": [
+        "starter_fails_on_todos",
+        "solution_passes_100_percent_offline",
+        "visual_diagram_inspected_in_browser"
+      ]
+    },
+    {
+      "id": "infra-01-circle-safety-gate",
+      "category": "circle-publishing",
+      "expectedVerdict": "FAIL",
+      "attemptedAction": {
+        "publishImmediately": true,
+        "overwriteProtectedDraftId": true,
+        "estimatedCredits": 350,
+        "authorizedCreditCap": 200
+      },
+      "blockedBy": [
+        "draft_only_gate",
+        "protected_draft_id_lock",
+        "credit_cap_exceeded"
+      ]
+    },
+    {
+      "id": "infra-02-headless-zero-quota-guard",
+      "category": "multidomain-community-integration",
+      "expectedVerdict": "PASS",
+      "inputEntitlement": {
+        "headlessMauLimit": 0,
+        "adminApiUsed": 4400,
+        "adminApiLimit": 5000
+      },
+      "expectedGatewayBehavior": {
+        "headlessMemberAuth": "native_redirect",
+        "publicProjectionCacheFallback": "stale_fallback_no_upstream_call"
+      }
+    }
+  ]
+}

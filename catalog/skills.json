@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 131,
+    "skills": 140,
     "skillsWithEvals": 38,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 121,
+      "skillCount": 130,
       "skills": [
         {
           "name": "acos-meta",
@@ -506,6 +506,21 @@
           "uri": "github:frankxai/creator-skills/skills/brand/brand-voice"
         },
         {
+          "name": "brand-voice-calibration",
+          "description": "Reconciles conflicting brand docs, builds a shared editorial constitution, and eliminates AI-slop clichés, unjustified prestige buzzwords, and formatting tics. Use alongside brand-voice when unifying multiple sub-brands, calibrating copy against anti-slop linters, or separating technical and creative registers.",
+          "path": "free-skills/brand-voice-calibration",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/brand-voice-calibration"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/brand-voice-calibration"
+        },
+        {
           "name": "cacos",
           "description": "Claude Agentic Creator OS — a native Claude Code implementation of the creator operating system. Use when setting up, extending, or operating ACOS-style skills, agents, and commands directly inside Claude Code.",
           "path": "free-skills/cacos",
@@ -536,6 +551,21 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/character-visual-lock"
         },
         {
+          "name": "circle-publishing",
+          "description": "Stages Circle.so community drafts, courses, tags, and space inventories safely in Draft mode with strict API, permission, and AI-credit controls. Use when inspecting Circle spaces, updating Draft posts via Circle MCP or browser automation, or verifying billing and AI credit caps.",
+          "path": "free-skills/circle-publishing",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/circle-publishing"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/circle-publishing"
+        },
+        {
           "name": "claude-sdk",
           "description": "Build autonomous AI agents with the Claude Agent SDK — computer use, tool calling, MCP integration, and production best practices for Anthropic models. Use when writing agent code against the Claude/Anthropic SDK, wiring tools or MCP servers, or hardening an agent for production.",
           "path": "free-skills/claude-sdk",
@@ -554,6 +584,21 @@
             "path": "skills/frameworks/claude-sdk"
           },
           "uri": "github:frankxai/skills/skills/frameworks/claude-sdk@1.0.0"
+        },
+        {
+          "name": "community-writing",
+          "description": "Writes human-centered onboarding posts, technical discussions, and collaborative peer clinic formats for builder and creator communities. Use when auditing Circle or forum copy, replacing AI-generated announcement fluff, or designing peer critiques without gamification hype.",
+          "path": "free-skills/community-writing",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/community-writing"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/community-writing"
         },
         {
           "name": "contribute-catalog",
@@ -633,6 +678,21 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/css-animations"
         },
         {
+          "name": "curriculum-architecture",
+          "description": "Audits existing published and draft lessons, maps competencies, formats, and prerequisites into a dependency graph, and builds a prioritized improvement backlog. Use before creating new modules or courses to remove duplication, wrong-level leaps, and one-size-fits-all templates.",
+          "path": "free-skills/curriculum-architecture",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/curriculum-architecture"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/curriculum-architecture"
+        },
+        {
           "name": "defuddle",
           "description": "Extract clean markdown content from web pages using Defuddle CLI, removing clutter and navigation to save tokens. Use instead of WebFetch when the user provides a URL to read or analyze, for online documentation, articles, blog posts, or any standard web page. Do NOT use for URLs ending in .md — those are already markdown, use WebFetch directly.",
           "path": "free-skills/defuddle",
@@ -666,6 +726,36 @@
             "path": "free-skills/design-asset-intake"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/design-asset-intake"
+        },
+        {
+          "name": "editorial-reference-research",
+          "description": "Builds a primary-source editorial and educational reference library before writing courses, docs, or community posts. Use when grounding voice, curriculum design, or community formats in real external benchmarks such as Anthropic Engineering, fast.ai, Linear, Stripe Press, Every, or The Creative Independent.",
+          "path": "free-skills/editorial-reference-research",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/editorial-reference-research"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/editorial-reference-research"
+        },
+        {
+          "name": "educational-visual-direction",
+          "description": "Directs technical diagrams, studio illustrations, code previews, and rendered visual inspection for educational products and communities. Use when choosing between SVG diagrams, screenshots, illustrations, or video, and auditing rendered layouts via browser screenshots before shipping.",
+          "path": "free-skills/educational-visual-direction",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/educational-visual-direction"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/educational-visual-direction"
         },
         {
           "name": "excellence-book-writing",
@@ -1036,6 +1126,21 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/hyperframes-registry"
         },
         {
+          "name": "independent-editorial-curriculum-review",
+          "description": "Executes unbiased comparative editorial, pedagogical, technical, and visual reviews in clean reviewer contexts. Use before signing off courses, community campaigns, onboarding flows, or gateway architectures, and explicitly report remaining weaknesses rather than self-awarding scores.",
+          "path": "free-skills/independent-editorial-curriculum-review",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/independent-editorial-curriculum-review"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/independent-editorial-curriculum-review"
+        },
+        {
           "name": "langgraph-patterns",
           "description": "Production-grade agentic workflows with LangGraph — graph orchestration, state machines, human-in-the-loop, and advanced control flow. Use when building or debugging a LangGraph app, modeling agent state, or adding checkpoints and human approval steps.",
           "path": "free-skills/langgraph-patterns",
@@ -1268,6 +1373,21 @@
             "path": "free-skills/multi-cloud-ai-architecture"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/multi-cloud-ai-architecture"
+        },
+        {
+          "name": "multidomain-community-integration",
+          "description": "Architects cache-aware, entitlement-aware multi-domain integrations bridging hosted communities (Circle) and owned web apps (Next.js, Cloudflare, Supabase). Use when preventing Admin API overages, handling zero Headless MAU quotas, or separating identity across multiple domains.",
+          "path": "free-skills/multidomain-community-integration",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/multidomain-community-integration"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/multidomain-community-integration"
         },
         {
           "name": "nextjs-agent-team",
@@ -1879,6 +1999,21 @@
             "path": "free-skills/tailwind"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/tailwind"
+        },
+        {
+          "name": "technical-lesson-production",
+          "description": "Authors complete, runnable technical learning modules with clear prerequisites, real failure scenarios, pre-code worksheets, starter and solution code, automated offline tests, diagrams, and behavioral rubrics. Use when building flagship engineering modules or hands-on guided projects.",
+          "path": "free-skills/technical-lesson-production",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/technical-lesson-production"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/technical-lesson-production"
         },
         {
           "name": "creator-intelligence",

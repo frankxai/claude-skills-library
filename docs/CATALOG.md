@@ -1,5 +1,5 @@
 # 📚 Skills Catalog
-The complete index of all **121 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **130 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
@@ -99,7 +99,7 @@ _10 skills_
 | [`worker-integration`](../free-skills/worker-integration/SKILL.md) | Worker–agent integration for intelligent task dispatch and performance tracking. Use when wiring agents to a worker pool, routing tasks to workers, or instrumenting worker perfo... |
 
 ## Content, Writing & Brand
-_14 skills_
+_15 skills_
 
 | Skill | Description |
 |---|---|
@@ -108,6 +108,7 @@ _14 skills_
 | [`book-publishing`](../free-skills/book-publishing/SKILL.md) | Multi-book content, voice, and production workflows for nonfiction authoring. Use when planning a book, maintaining consistent voice across chapters, structuring a manuscript, o... |
 | [`brand-guidelines`](../free-skills/anthropic/brand-guidelines/SKILL.md) | Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidel... |
 | [`brand-voice`](../free-skills/brand-voice/SKILL.md) | Apply and enforce brand voice across all content creation. Manages voice attributes, tone adaptation by channel, style rules, and terminology. Use when writing content, reviewin... |
+| [`brand-voice-calibration`](../free-skills/brand-voice-calibration/SKILL.md) | Reconciles conflicting brand docs, builds a shared editorial constitution, and eliminates AI-slop clichés, unjustified prestige buzzwords, and formatting tics. Use alongside bra... |
 | [`content-strategy`](../free-skills/creative/content-strategy/SKILL.md) | Strategic content planning with pillar mapping, editorial calendars, and SEO optimization. Use this skill when planning content, managing editorial calendars, auditing existing... |
 | [`creator-intelligence`](../free-skills/technical/creator-intelligence/SKILL.md) | Transform Claude Code into your personal Jarvis - an AI operating system that knows your projects, preferences, and workflows across sessions. Use this skill when setting up per... |
 | [`creator-meta`](../free-skills/creator-meta/SKILL.md) | Creator-agnostic operating-system substrate. The abstract layer model + decision tree + brand-discipline framework that any creator can inherit and specialize. Use when designin... |
@@ -177,15 +178,23 @@ _1 skill_
 | [`contribute-catalog`](../free-skills/contribute-catalog/SKILL.md) | Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyp... |
 
 ## Other
-_8 skills_
+_16 skills_
 
 | Skill | Description |
 |---|---|
 | [`character-visual-lock`](../free-skills/character-visual-lock/SKILL.md) | Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sp... |
+| [`circle-publishing`](../free-skills/circle-publishing/SKILL.md) | Stages Circle.so community drafts, courses, tags, and space inventories safely in Draft mode with strict API, permission, and AI-credit controls. Use when inspecting Circle spac... |
+| [`community-writing`](../free-skills/community-writing/SKILL.md) | Writes human-centered onboarding posts, technical discussions, and collaborative peer clinic formats for builder and creator communities. Use when auditing Circle or forum copy,... |
+| [`curriculum-architecture`](../free-skills/curriculum-architecture/SKILL.md) | Audits existing published and draft lessons, maps competencies, formats, and prerequisites into a dependency graph, and builds a prioritized improvement backlog. Use before crea... |
 | [`design-asset-intake`](../free-skills/design-asset-intake/SKILL.md) | Triage an external GitHub design/UI/motion/shader library before wiring it into any site's design system. Use when someone shares a "free design asset library" repo/link (social... |
+| [`editorial-reference-research`](../free-skills/editorial-reference-research/SKILL.md) | Builds a primary-source editorial and educational reference library before writing courses, docs, or community posts. Use when grounding voice, curriculum design, or community f... |
+| [`educational-visual-direction`](../free-skills/educational-visual-direction/SKILL.md) | Directs technical diagrams, studio illustrations, code previews, and rendered visual inspection for educational products and communities. Use when choosing between SVG diagrams,... |
 | [`feynman-thinking`](../free-skills/feynman-thinking/SKILL.md) | Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socrati... |
+| [`independent-editorial-curriculum-review`](../free-skills/independent-editorial-curriculum-review/SKILL.md) | Executes unbiased comparative editorial, pedagogical, technical, and visual reviews in clean reviewer contexts. Use before signing off courses, community campaigns, onboarding f... |
 | [`loop-designer`](../free-skills/loop-designer/SKILL.md) | Compile a goal into a durable, file-backed agent loop — a .loop/<name>/ charter any coding agent (Claude Code, Codex, Gemini, Grok) can execute unattended. Use when the user wan... |
 | [`loop-orchestrator`](../free-skills/loop-orchestrator/SKILL.md) | Operate a fleet of durable agent loops under .loop/ — schedule which loop runs next, assign agents to roles (maker vs checker), enforce promotion gates from propose-only to writ... |
 | [`loop-runner`](../free-skills/loop-runner/SKILL.md) | Execute exactly one disciplined iteration of a designed loop from .loop/<name>/ (LOOP.md charter + state.json + journal.md). Use when asked to "run the loop", "run one iteration... |
 | [`movement-architect`](../free-skills/movement-architect/SKILL.md) | Design a movement-led brand and the product ladder that funds it: the leader, the future-based cause and the new opportunity (Expert Secrets), market sophistication and awarenes... |
+| [`multidomain-community-integration`](../free-skills/multidomain-community-integration/SKILL.md) | Architects cache-aware, entitlement-aware multi-domain integrations bridging hosted communities (Circle) and owned web apps (Next.js, Cloudflare, Supabase). Use when preventing... |
+| [`technical-lesson-production`](../free-skills/technical-lesson-production/SKILL.md) | Authors complete, runnable technical learning modules with clear prerequisites, real failure scenarios, pre-code worksheets, starter and solution code, automated offline tests,... |
 | [`todo-discipline`](../free-skills/todo-discipline/SKILL.md) | Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false co... |
