@@ -83,6 +83,18 @@ export async function probeWithPinnedDns(raw: string): Promise<{ status: number;
   const MAX_BYTES = 65536;
 
   return new Promise((resolve, reject) => {
+    let settled = false;
+    const settleResolve = (value: { status: number; headers: Record<string, string | string[] | undefined>; body: string }) => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const settleReject = (err: unknown) => {
+      if (settled) return;
+      settled = true;
+      reject(err instanceof Error ? err : new Error(String(err)));
+    };
+
     const req = https.request(
       {
         protocol: url.protocol,
@@ -109,23 +121,36 @@ export async function probeWithPinnedDns(raw: string): Promise<{ status: number;
         const status = res.statusCode ?? 0;
         if (status >= 300 && status < 400) {
           res.resume();
-          reject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
+          settleReject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
           return;
         }
         const chunks: Buffer[] = [];
         let total = 0;
         res.on('data', (chunk: Buffer) => {
+          if (settled) return;
           total += chunk.length;
-          if (total <= MAX_BYTES) chunks.push(chunk);
-          else res.destroy();
+          if (total <= MAX_BYTES) {
+            chunks.push(chunk);
+          } else {
+            settleReject(new Error('Response exceeded 64 KB byte cap'));
+            res.destroy();
+          }
         });
         res.on('end', () => {
-          resolve({ status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
+          settleResolve({ status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
+        });
+        res.on('error', settleReject);
+        res.on('close', () => {
+          if (!settled) settleReject(new Error('Response closed prematurely'));
         });
       }
     );
-    req.on('timeout', () => req.destroy(new Error('Probe timed out after 4000ms.')));
-    req.on('error', reject);
+    req.on('timeout', () => {
+      const err = new Error('Probe timed out after 4000ms.');
+      settleReject(err);
+      req.destroy(err);
+    });
+    req.on('error', settleReject);
     req.end();
   });
 }
