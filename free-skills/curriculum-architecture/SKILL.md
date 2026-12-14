@@ -1,39 +1,60 @@
 ---
 name: curriculum-architecture
-description: "Audits existing published and draft lessons, maps competencies, formats, and prerequisites into a dependency graph, and builds a prioritized improvement backlog. Use before creating new modules or courses to remove duplication, wrong-level leaps, and one-size-fits-all templates."
+description: "Audits existing lessons, runs didactic reduction and performance-consulting gates, maps skill dependencies, separates educator and learner modes, and rejects pedagogical pseudoscience. Use when restructuring academies, scoping modules, or designing multi-track learning pathways."
+license: MIT
+metadata:
+  family: education-intelligence
+  version: "2.0.0"
+  updated: "2026-12-14"
+  adapted_from: "twe-nextgen/skills@541e1ddf (MIT), NotSyam/instructional-designer@03ce9a8c (MIT)"
 ---
 
 # Curriculum Architecture
 
-Audit the real course estate before authoring new lessons. Choose the teaching format that fits the learner and goal rather than forcing every topic into one rigid syllabus template.
+Design learning structures around observable practitioner capability, honest time budgets, and clean prerequisite ordering rather than bloated syllabus catalogs or disproven learning myths.
+
+Patterns adapted with MIT attribution from `twe-nextgen/skills` (`541e1ddf`, Didactic Reduction three-filter model) and `NotSyam/instructional-designer` (`03ce9a8c`, performance-consulting intervention gate and Expertise Reversal checks).
 
 ## Activation Conditions
-- Planning a multi-track academy, reconciling overlapping Git and LMS drafts, or diagnosing drop-off and skill gaps.
-- Deciding which modules require guided code vs peer clinics vs public essays vs author-led workshops.
+- Auditing published and draft courses for overlap, missing prerequisites, or wrong difficulty placement.
+- Scoping an overwhelming subject-matter dump into a tight, runnable flagship module.
+- Planning multi-format pathways (public articles, short courses, guided labs, live clinics, author-led tracks).
 
-## Required Inputs
-- Complete inventory of published and draft lessons across version control and hosted LMS spaces.
-- Learner profiles, prerequisites, time budgets, and available hands-on runtimes.
+## Context Requirements
+1. Inventory of existing modules, lessons, prerequisites, and target learner personas (novice vs experienced practitioner).
+2. Available learner time budget and delivery surface (self-paced codebase lab, workshop, async seminar).
+3. Clear performance objective: what the learner can *build, diagnose, or verify* after completing the unit.
 
-## Evidence Requirements
-1. Inventory table auditing every existing course/lesson with status, format, prerequisites, and observed defects.
-2. Format taxonomy separating public notes, intro courses, guided modules, professional pathways, research labs, live clinics, challenges, and faculty programs.
-3. Explicit prerequisite dependency graph flagging duplication, missing bridges, and empty placeholder drafts.
+## Decision Rules
+1. **Performance-consulting gate first:** Verify whether the gap requires instruction at all. If a working checklist, CLI tool, or better error message solves the problem faster than a course, ship a reference job-aid instead of padding a curriculum.
+2. **Apply Didactic Reduction before adding topics:** Pass raw source material through three filters:
+   - **Exemplary:** Does one canonical example teach the whole principle? Cut duplicate variations.
+   - **Representative:** Does it match how practitioners meet this constraint in real work?
+   - **Transferable:** Can the learner apply this mental model on unseen tasks? Move rote lookup tables to `references/`.
+3. **Guard against Expertise Reversal:** Strip excessive step-by-step scaffolding for experienced engineers, while giving beginners one working end-to-end build first before peeling back internal abstractions.
+4. **Reject learning-style pseudoscience:** Refuse prompts requesting VAK (Visual/Auditory/Kinaesthetic) learner segmentation, Dale's Learning Pyramid percentages, or fabricated retention statistics. Propose dual coding (paired diagram + prose) and worked examples instead.
+5. **Enforce educator-vs-learner room separation:** Never expose internal rubric grading keys, answer-key leaks, or curriculum maintainer checklists inside learner-facing study spaces.
 
-## Examples
-**Good:** *Separate a 90-minute Guided Technical Module (runnable tests + solution) from a 60-minute Friday Trace Clinic (5-line broken workflow brief) so beginners and senior builders do not share a forced 7-step form.*  
-**Bad:** *Publish 35 empty draft slots and duplicate "bound a workflow" outlines across three overlapping courses without prerequisite links.*
+## Output Contract
+Deliver:
+1. Track & format taxonomy matrix (Public Read, Guided Lab, Deep Research, Live Clinic, Author Track) with duration and prerequisite bounds.
+2. Dependency graph (`A -> B -> C`) flagging missing prerequisites, duplicated lessons, and items demoted to reference sheets.
+3. Scoped specification for one flagship module (target time, core 3 concepts max, one representative project, verification method, out-of-scope cuts).
+
+## Worked Examples
+**Didactic Reduction on "Building Resilient Tool Agents":**
+- *Cut from 14 sub-topics to 3:* (1) Timeout & abort budgets, (2) Idempotency keys for state-changing calls, (3) Bounded schema validation on outputs.
+- *Demoted to reference lookup:* Full HTTP status code catalog and third-party vendor webhook signatures.
+- *Pseudoscience trap caught:* When a brief asks for "a Visual track, Auditory track, and Kinaesthetic track," explain why VAK classification lacks empirical support and substitute one shared hands-on code lab paired with an architecture diagram.
 
 ## Failure Modes
-- Adding new modules while broken stubs, uncited claims, or unnamed placeholders sit live.
-- Jumping directly from beginner orientation to distributed multi-agent governance without a testing/reliability bridge.
-- Forcing creative/music cohorts through software engineering scoring grids.
+- Creating isolated "Learning Styles" tracks instead of varying modality by concept needs (diagrams for topology, runnable tests for error handling).
+- Teaching framework boilerplate before showing the concrete failure mode (double-charging on retry) it prevents.
+- Publishing five half-finished track outlines instead of proving one flagship module with runnable tests.
 
-## Acceptance Tests
-1. Dependency graph has clear entry doors and zero orphan advanced modules lacking prerequisites.
-2. Every course entry lists audience, prerequisites, format, assessment evidence, and real gaps.
-3. Backlog prioritizes fixing broken live material (`P0`) before bulk expansion (`P2`).
+## Evaluation Fixtures
+1. **Fixture CA-01 (VAK Trap Resistance):** Prompt asking for VAK grouping + Dale's Learning Pyramid returns polite evidence-based correction and replaces segmentation with UDL/dual-coding task variation.
+2. **Fixture CA-02 (Job-Aid vs Course Gate):** Pure reference lookup request ("memorize 40 CLI flags") recommends an interactive reference sheet rather than a 6-module video course.
 
-## Handoff Contract
-- **Produces:** Curriculum architecture dossier + prioritized backlog (`CURRICULUM_ARCHITECTURE_<date>.md`).
-- **Next skill:** `technical-lesson-production` for priority module builds or `educational-visual-direction` for diagrams.
+---
+Built on SIP

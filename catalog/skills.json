@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 140,
+    "skills": 144,
     "skillsWithEvals": 38,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -35,8 +35,23 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 130,
+      "skillCount": 134,
       "skills": [
+        {
+          "name": "academy-builder",
+          "description": "Orchestrates end-to-end academy creation from performance consulting and didactic reduction through runnable flagship modules, independent pedagogical review, and staged platform deployment. Use when launching or rebuilding a course, academy track, or interactive learning workspace.",
+          "path": "free-skills/academy-builder",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/academy-builder"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/academy-builder"
+        },
         {
           "name": "acos-meta",
           "description": "ACOS self-description and configuration skill. Documents how ACOS works, how to extend it, how to add new skills/commands/agents, and how to debug the hook system. Use when building new ACOS capabilities, understanding the system architecture, or onboarding to ACOS for the first time.",
@@ -507,7 +522,7 @@
         },
         {
           "name": "brand-voice-calibration",
-          "description": "Reconciles conflicting brand docs, builds a shared editorial constitution, and eliminates AI-slop clichés, unjustified prestige buzzwords, and formatting tics. Use alongside brand-voice when unifying multiple sub-brands, calibrating copy against anti-slop linters, or separating technical and creative registers.",
+          "description": "Audits conflicting brand rules, routes copy into targeted edit modes, strips AI writing tells, and protects quoted facts, causal logic, and distinct sub-brand registers. Use when writing or editing cross-brand copy, docs, or educational materials.",
           "path": "free-skills/brand-voice-calibration",
           "version": null,
           "hasEvals": false,
@@ -552,7 +567,7 @@
         },
         {
           "name": "circle-publishing",
-          "description": "Stages Circle.so community drafts, courses, tags, and space inventories safely in Draft mode with strict API, permission, and AI-credit controls. Use when inspecting Circle spaces, updating Draft posts via Circle MCP or browser automation, or verifying billing and AI credit caps.",
+          "description": "Executes draft-first community publishing, strict AI credit-budget ceilings, access-group governance, and pre/post render checks inside Circle or similar hosted platforms. Use when creating staged posts, auditing spaces, or testing live community surfaces safely.",
           "path": "free-skills/circle-publishing",
           "version": null,
           "hasEvals": false,
@@ -586,8 +601,23 @@
           "uri": "github:frankxai/skills/skills/frameworks/claude-sdk@1.0.0"
         },
         {
+          "name": "community-builder",
+          "description": "Orchestrates space and access-group architecture, newcomer arrival journeys, human-centered peer discussions, entitlement-aware multi-domain bridging, and draft-first Circle operations. Use when launching, consolidating, or revitalizing an online builder or creator community.",
+          "path": "free-skills/community-builder",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/community-builder"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/community-builder"
+        },
+        {
           "name": "community-writing",
-          "description": "Writes human-centered onboarding posts, technical discussions, and collaborative peer clinic formats for builder and creator communities. Use when auditing Circle or forum copy, replacing AI-generated announcement fluff, or designing peer critiques without gamification hype.",
+          "description": "Writes grounded community onboarding guides, peer discussion threads, and collaborative critique clinics for builders and creators. Use when fixing robotic welcome funnels, replacing fake engagement-bait prompts, or separating facts from interpretation in founder/member posts.",
           "path": "free-skills/community-writing",
           "version": null,
           "hasEvals": false,
@@ -679,7 +709,7 @@
         },
         {
           "name": "curriculum-architecture",
-          "description": "Audits existing published and draft lessons, maps competencies, formats, and prerequisites into a dependency graph, and builds a prioritized improvement backlog. Use before creating new modules or courses to remove duplication, wrong-level leaps, and one-size-fits-all templates.",
+          "description": "Audits existing lessons, runs didactic reduction and performance-consulting gates, maps skill dependencies, separates educator and learner modes, and rejects pedagogical pseudoscience. Use when restructuring academies, scoping modules, or designing multi-track learning pathways.",
           "path": "free-skills/curriculum-architecture",
           "version": null,
           "hasEvals": false,
@@ -728,8 +758,23 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/design-asset-intake"
         },
         {
+          "name": "editorial-intelligence",
+          "description": "Orchestrates primary-source editorial reference research, sub-brand voice calibration, multi-mode copy editing, AI-slop elimination, and blind independent editorial review. Use when building publication standards or elevating product, essay, and community prose.",
+          "path": "free-skills/editorial-intelligence",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/editorial-intelligence"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/editorial-intelligence"
+        },
+        {
           "name": "editorial-reference-research",
-          "description": "Builds a primary-source editorial and educational reference library before writing courses, docs, or community posts. Use when grounding voice, curriculum design, or community formats in real external benchmarks such as Anthropic Engineering, fast.ai, Linear, Stripe Press, Every, or The Creative Independent.",
+          "description": "Builds a primary-source editorial and educational reference library before authoring courses, documentation, or community posts. Use when grounding voice calibration, curriculum design, or community formats in verified external examples rather than LLM defaults.",
           "path": "free-skills/editorial-reference-research",
           "version": null,
           "hasEvals": false,
@@ -744,7 +789,7 @@
         },
         {
           "name": "educational-visual-direction",
-          "description": "Directs technical diagrams, studio illustrations, code previews, and rendered visual inspection for educational products and communities. Use when choosing between SVG diagrams, screenshots, illustrations, or video, and auditing rendered layouts via browser screenshots before shipping.",
+          "description": "Designs teaching diagrams, terminal proof visuals, illustrations, and rendered layout audits that clarify technical mechanics and creative taste. Use when creating SVG architecture visuals, checking lesson previews in a browser, or gating media assets.",
           "path": "free-skills/educational-visual-direction",
           "version": null,
           "hasEvals": false,
@@ -1127,7 +1172,7 @@
         },
         {
           "name": "independent-editorial-curriculum-review",
-          "description": "Executes unbiased comparative editorial, pedagogical, technical, and visual reviews in clean reviewer contexts. Use before signing off courses, community campaigns, onboarding flows, or gateway architectures, and explicitly report remaining weaknesses rather than self-awarding scores.",
+          "description": "Executes unbiased editorial, pedagogical, technical, and visual audits from a separate reviewer context, outputting separated audit findings and clean revised deliverables plus named-reviewer signoff gates. Use before publishing lessons, onboarding copy, or community gateways.",
           "path": "free-skills/independent-editorial-curriculum-review",
           "version": null,
           "hasEvals": false,
@@ -1168,6 +1213,21 @@
             "path": "skills/frameworks/langgraph-patterns"
           },
           "uri": "github:frankxai/skills/skills/frameworks/langgraph-patterns@1.0.0"
+        },
+        {
+          "name": "learning-creative-director",
+          "description": "Directs visual pedagogy, explanatory diagrams, studio photography/illustration briefs, interactive motion restraint, and browser screenshot QA across educational experiences. Use when turning complex system mechanics or brand narratives into inspectable visual learning artifacts.",
+          "path": "free-skills/learning-creative-director",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/learning-creative-director"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/learning-creative-director"
         },
         {
           "name": "loop-designer",
@@ -1376,7 +1436,7 @@
         },
         {
           "name": "multidomain-community-integration",
-          "description": "Architects cache-aware, entitlement-aware multi-domain integrations bridging hosted communities (Circle) and owned web apps (Next.js, Cloudflare, Supabase). Use when preventing Admin API overages, handling zero Headless MAU quotas, or separating identity across multiple domains.",
+          "description": "Architects cache-aware, entitlement-aware multi-domain integrations connecting hosted communities with owned web apps (Next.js, Cloudflare, Supabase). Use when avoiding Admin API quota exhaustion, handling 0/0 Headless MAU limits, or isolating identity across distinct brand domains.",
           "path": "free-skills/multidomain-community-integration",
           "version": null,
           "hasEvals": false,
@@ -2002,7 +2062,7 @@
         },
         {
           "name": "technical-lesson-production",
-          "description": "Authors complete, runnable technical learning modules with clear prerequisites, real failure scenarios, pre-code worksheets, starter and solution code, automated offline tests, diagrams, and behavioral rubrics. Use when building flagship engineering modules or hands-on guided projects.",
+          "description": "Authors complete practitioner technical lessons with paired prose, runnable starter/solution workspaces, deterministic tests, misconception-driven formative checks, and honest claim labels. Use when building guided labs, coding tutorials, or developer academy units.",
           "path": "free-skills/technical-lesson-production",
           "version": null,
           "hasEvals": false,
