@@ -1,5 +1,5 @@
 # 📚 Skills Catalog
-The complete index of all **134 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **138 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
@@ -178,11 +178,13 @@ _1 skill_
 | [`contribute-catalog`](../free-skills/contribute-catalog/SKILL.md) | Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyp... |
 
 ## Other
-_20 skills_
+_24 skills_
 
 | Skill | Description |
 |---|---|
 | [`academy-builder`](../free-skills/academy-builder/SKILL.md) | Orchestrates end-to-end academy creation from performance consulting and didactic reduction through runnable flagship modules, independent pedagogical review, and staged platfor... |
+| [`audio-music-lab-production`](../free-skills/audio-music-lab-production/SKILL.md) | Designs hands-on music and audio production labs using worked stem pairs, arrangement breakdowns, active listening rubrics, and rights hygiene rather than passive prose. Use whe... |
+| [`author-faculty-onboarding`](../free-skills/author-faculty-onboarding/SKILL.md) | Welcomes invited educators, authors, and domain specialists into community academies without robotic technical jargon or defensive legal walls. Use when onboarding visiting inst... |
 | [`character-visual-lock`](../free-skills/character-visual-lock/SKILL.md) | Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sp... |
 | [`circle-publishing`](../free-skills/circle-publishing/SKILL.md) | Executes draft-first community publishing, strict AI credit-budget ceilings, access-group governance, and pre/post render checks inside Circle or similar hosted platforms. Use w... |
 | [`community-builder`](../free-skills/community-builder/SKILL.md) | Orchestrates space and access-group architecture, newcomer arrival journeys, human-centered peer discussions, entitlement-aware multi-domain bridging, and draft-first Circle ope... |
@@ -200,5 +202,7 @@ _20 skills_
 | [`loop-runner`](../free-skills/loop-runner/SKILL.md) | Execute exactly one disciplined iteration of a designed loop from .loop/<name>/ (LOOP.md charter + state.json + journal.md). Use when asked to "run the loop", "run one iteration... |
 | [`movement-architect`](../free-skills/movement-architect/SKILL.md) | Design a movement-led brand and the product ladder that funds it: the leader, the future-based cause and the new opportunity (Expert Secrets), market sophistication and awarenes... |
 | [`multidomain-community-integration`](../free-skills/multidomain-community-integration/SKILL.md) | Architects cache-aware, entitlement-aware multi-domain integrations connecting hosted communities with owned web apps (Next.js, Cloudflare, Supabase). Use when avoiding Admin AP... |
+| [`research-to-signal-dispatch`](../free-skills/research-to-signal-dispatch/SKILL.md) | Turns primary model releases, engineering papers, open-source commits, or live benchmarks into concise, date-stamped, practitioner-tested Signals and Field Notes dispatches. Use... |
+| [`socratic-learner-coach`](../free-skills/socratic-learner-coach/SKILL.md) | Provides an isolated student-facing coaching mode that guides learners through coding, system, and creative labs using parallel examples and diagnostic hints without dumping ful... |
 | [`technical-lesson-production`](../free-skills/technical-lesson-production/SKILL.md) | Authors complete practitioner technical lessons with paired prose, runnable starter/solution workspaces, deterministic tests, misconception-driven formative checks, and honest c... |
 | [`todo-discipline`](../free-skills/todo-discipline/SKILL.md) | Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false co... |

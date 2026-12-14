@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 144,
+    "skills": 148,
     "skillsWithEvals": 38,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 134,
+      "skillCount": 138,
       "skills": [
         {
           "name": "academy-builder",
@@ -479,6 +479,36 @@
             "path": "free-skills/arcanea-meta"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/arcanea-meta"
+        },
+        {
+          "name": "audio-music-lab-production",
+          "description": "Designs hands-on music and audio production labs using worked stem pairs, arrangement breakdowns, active listening rubrics, and rights hygiene rather than passive prose. Use when authoring audio production modules, synth/DAW tutorials, or AI-assisted songwriting courses.",
+          "path": "free-skills/audio-music-lab-production",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/audio-music-lab-production"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/audio-music-lab-production"
+        },
+        {
+          "name": "author-faculty-onboarding",
+          "description": "Welcomes invited educators, authors, and domain specialists into community academies without robotic technical jargon or defensive legal walls. Use when onboarding visiting instructors, structuring co-created Access-Group courses, or writing clear IP and revenue-share briefs.",
+          "path": "free-skills/author-faculty-onboarding",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/author-faculty-onboarding"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/author-faculty-onboarding"
         },
         {
           "name": "book-publishing",
@@ -1869,6 +1899,21 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/remotion-to-hyperframes"
         },
         {
+          "name": "research-to-signal-dispatch",
+          "description": "Turns primary model releases, engineering papers, open-source commits, or live benchmarks into concise, date-stamped, practitioner-tested Signals and Field Notes dispatches. Use when publishing technical updates without hype, press-release echo, or stale dates.",
+          "path": "free-skills/research-to-signal-dispatch",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/research-to-signal-dispatch"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/research-to-signal-dispatch"
+        },
+        {
           "name": "si",
           "description": "Superintelligence router — composes /superintelligence reasoning with swarm execution only when verb intent demands it. Defaults to reasoning-only to prevent runaway swarm cost. Triggers — /si <ask>, \"think deeply about X\", \"analyze X with full depth\", or any ask requiring multi-perspective + first-principles + contrarian framing.",
           "path": "free-skills/si",
@@ -1917,6 +1962,21 @@
             "path": "free-skills/social-media-strategy"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/social-media-strategy@1.0.0"
+        },
+        {
+          "name": "socratic-learner-coach",
+          "description": "Provides an isolated student-facing coaching mode that guides learners through coding, system, and creative labs using parallel examples and diagnostic hints without dumping full solutions, answer keys, or grading rubrics. Use inside learner workspaces under strict Two-Room separation.",
+          "path": "free-skills/socratic-learner-coach",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/socratic-learner-coach"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/socratic-learner-coach"
         },
         {
           "name": "sparc-methodology",

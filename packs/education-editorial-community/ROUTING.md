@@ -1,15 +1,16 @@
 # Routing & Auto-Activation Guide (`education-editorial-community`)
 
-Keep Turn-0 context lean (`on-demand` loading) by matching user intent to one of the four **Flagship Orchestration Playbooks** or nine specialized domain skills below.
+Keep Turn-0 context lean (`on-demand` loading) by matching user intent to one of the four **Flagship Orchestration Playbooks** or thirteen specialized domain skills below.
 
 ## Specialty Router Table (Low-Token Activation)
 
 | Route Trigger / User Intent | Flagship Playbook | Underlying Skills Invoked | Human Gate |
 |---|---|---|---|
-| New academy course, curriculum overhaul, coding lab, formative check | `academy-builder` | `curriculum-architecture`, `technical-lesson-production`, `educational-visual-direction`, `independent-editorial-curriculum-review` | Live publication, student access |
-| AI-sounding draft, brand voice conflict, publication benchmark research | `editorial-intelligence` | `editorial-reference-research`, `brand-voice-calibration`, `community-writing`, `independent-editorial-curriculum-review` | Public announcement blast |
-| Circle space audit, Access Group academy setup, arrival flow, multi-domain SSO | `community-builder` | `community-writing`, `circle-publishing`, `multidomain-community-integration`, `independent-editorial-curriculum-review` | Space delete/rename, member permissions, AI spend > cap |
+| New academy course, curriculum overhaul, coding lab, audio/music stem lab, formative check | `academy-builder` | `curriculum-architecture`, `technical-lesson-production`, `audio-music-lab-production`, `educational-visual-direction`, `independent-editorial-curriculum-review` | Live publication, student access |
+| AI-sounding draft, brand voice conflict, publication benchmark, model release dispatch (`Signals`) | `editorial-intelligence` | `editorial-reference-research`, `brand-voice-calibration`, `research-to-signal-dispatch`, `community-writing`, `independent-editorial-curriculum-review` | Public announcement blast |
+| Circle space audit, Access Group setup, arrival flow, author/professor onboarding, multi-domain SSO | `community-builder` | `community-writing`, `author-faculty-onboarding`, `circle-publishing`, `multidomain-community-integration`, `independent-editorial-curriculum-review` | Space delete/rename, member permissions, AI spend > cap |
 | SVG architecture diagrams, course artwork, preview screenshot QA | `learning-creative-director` | `educational-visual-direction`, `editorial-reference-research`, `brand-voice-calibration`, `independent-editorial-curriculum-review` | Paid media API spend |
+| Student asking for help on a broken lab without dumping answers (**Isolated Learner Room Only**) | `socratic-learner-coach` | `socratic-learner-coach` *(must NOT co-load educator keys or internal rubrics)* | Answer-key bypass refusal |
 
 ## Harness Configuration Mapping
 
