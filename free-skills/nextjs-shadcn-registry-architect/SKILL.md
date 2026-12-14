@@ -123,12 +123,12 @@ writeFileSync(
 
 ### 2. Dynamic route handler for authenticated or gated registries
 
-When serving private or entitlement-gated items (such as paid design blocks unlocked via BYOK license headers), remember that in **Next.js 16 `params` is always a `Promise`**:
+When serving private or entitlement-gated items (such as paid design blocks unlocked via BYOK license headers), remember that in **Next.js 16 `params` is always a `Promise`**. Always return `Cache-Control: private, no-store` and `Vary: Authorization` for private or entitlement-gated items, reserving `public, max-age=300, s-maxage=3600` strictly for unauthenticated public registry payloads:
 
 ```typescript
 // app/r/[item]/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { getPrecompiledRegistryItem } from '@/lib/registry-store';
+import { getPrecompiledRegistryItem, verifyEntitlement } from '@/lib/registry-store';
 
 export async function GET(
   request: NextRequest,
@@ -141,12 +141,36 @@ export async function GET(
     return NextResponse.json({ error: 'Invalid item slug' }, { status: 400 });
   }
 
-  const payload = await getPrecompiledRegistryItem(slug);
-  if (!payload) {
+  const entry = await getPrecompiledRegistryItem(slug);
+  if (!entry) {
     return NextResponse.json({ error: 'Registry item not found' }, { status: 404 });
   }
 
-  return NextResponse.json(payload, {
+  if (entry.requiresEntitlement) {
+    const authorized = await verifyEntitlement(request.headers.get('authorization'), slug);
+    if (!authorized) {
+      return NextResponse.json(
+        { error: 'Valid license entitlement required' },
+        {
+          status: 401,
+          headers: {
+            'Cache-Control': 'private, no-store',
+            Vary: 'Authorization',
+          },
+        }
+      );
+    }
+
+    return NextResponse.json(entry.payload, {
+      status: 200,
+      headers: {
+        'Cache-Control': 'private, no-store',
+        Vary: 'Authorization',
+      },
+    });
+  }
+
+  return NextResponse.json(entry.payload, {
     status: 200,
     headers: {
       'Access-Control-Allow-Origin': '*',

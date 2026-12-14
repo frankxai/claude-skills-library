@@ -117,6 +117,9 @@ export const PAID_PRICE_BANDS = new Set(['eur-29-49', 'eur-99-199', 'eur-299-plu
 export function summarizeDemandSignals(
   records: Array<{ status: 'captured' | 'qualified'; statedPriceBand?: string }>
 ) {
+  const totalSubmissions = records.filter(
+    (s) => s.status === 'captured' || s.status === 'qualified'
+  ).length;
   const qualified = records.filter((r) => r.status === 'qualified');
   const answeredPriceCount = qualified.filter((r) => r.statedPriceBand !== undefined).length;
   const skippedPriceCount = qualified.length - answeredPriceCount;
@@ -125,6 +128,7 @@ export function summarizeDemandSignals(
   ).length;
 
   return {
+    totalSubmissions,
     qualifiedCount: qualified.length,
     answeredPriceCount,
     skippedPriceCount,
@@ -138,7 +142,7 @@ export function summarizeDemandSignals(
 
 | 30-day qualified signal metric | Threshold | Action |
 |---|---|---|
-| Unique human submissions (`status: captured`) | `< 25` after 500 targeted visitors | Kill or rewrite the problem framing; do not build paid SKU |
+| Unique human submissions (`s.status === 'captured' || s.status === 'qualified'`) | `< 25` after 500 targeted visitors | Kill or rewrite the problem framing; do not build paid SKU |
 | Paid-band share (`PAID_PRICE_BANDS.has(statedPriceBand)`) | `>= 30%` of `answeredPriceCount` (`>= 15` explicit paid buyers; `skippedPriceCount` reported separately) | Greenlight self-serve package + Polar/Whop staging |
 | Top repeated `primaryUseCase` cluster | `>= 5` independent verbatim mentions | Make that exact workflow Deliverable #1 of v1.0 |
 

@@ -34,28 +34,99 @@ import { lookup } from 'node:dns/promises';
 import https from 'node:https';
 import net from 'node:net';
 
-const PRIVATE_IPV4_CIDRS = [
-  /^127\./,
-  /^10\./,
-  /^192\.168\./,
-  /^169\.254\./, // Cloud instance metadata (AWS/GCP/Azure IMDS)
-  /^172\.(1[6-9]|2\d|3[0-1])\./,
-  /^0\./,
-  /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./, // CGNAT / Tailscale
-];
+function ipv4FromWords(hi: number, lo: number): string {
+  return `${(hi >>> 8) & 0xff}.${hi & 0xff}.${(lo >>> 8) & 0xff}.${lo & 0xff}`;
+}
+
+function isPrivateIpv4(ip: string): boolean {
+  const parts = ip.split('.');
+  if (parts.length !== 4) return true;
+  const octets = parts.map((p) => (/^\d{1,3}$/.test(p) ? Number(p) : -1));
+  if (octets.some((n) => n < 0 || n > 255)) return true;
+  const [a, b] = octets;
+  return (
+    a === 0 ||                                  // 0.0.0.0/8 ("this" network)
+    a === 10 ||                                 // 10.0.0.0/8 (RFC 1918)
+    (a === 100 && b >= 64 && b <= 127) ||       // 100.64.0.0/10 (CGNAT / Tailscale)
+    a === 127 ||                                // 127.0.0.0/8 (loopback)
+    (a === 169 && b === 254) ||                 // 169.254.0.0/16 (link-local / cloud IMDS)
+    (a === 172 && b >= 16 && b <= 31) ||        // 172.16.0.0/12 (RFC 1918)
+    (a === 192 && b === 168) ||                 // 192.168.0.0/16 (RFC 1918)
+    (a === 198 && (b === 18 || b === 19)) ||    // 198.18.0.0/15 (benchmarking)
+    a >= 224                                    // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved/broadcast
+  );
+}
+
+function parseIpv6Words(ip: string): number[] | null {
+  const zoneIdx = ip.indexOf('%');
+  const clean = (zoneIdx === -1 ? ip : ip.slice(0, zoneIdx)).toLowerCase();
+  const halves = clean.split('::');
+  if (halves.length > 2) return null;
+
+  const parseSegmentList = (side: string, allowTrailingIpv4: boolean): number[] | null => {
+    if (!side) return [];
+    const parts = side.split(':');
+    const words: number[] = [];
+    for (let i = 0; i < parts.length; i++) {
+      const part = parts[i];
+      if (!part) return null;
+      if (part.includes('.')) {
+        if (!allowTrailingIpv4 || i !== parts.length - 1) return null;
+        const octets = part.split('.').map((o) => (/^\d{1,3}$/.test(o) ? Number(o) : -1));
+        if (octets.length !== 4 || octets.some((n) => n < 0 || n > 255)) return null;
+        words.push((octets[0] << 8) | octets[1], (octets[2] << 8) | octets[3]);
+      } else {
+        if (!/^[0-9a-f]{1,4}$/.test(part)) return null;
+        words.push(Number.parseInt(part, 16));
+      }
+    }
+    return words;
+  };
+
+  const hasCompression = halves.length === 2;
+  const left = parseSegmentList(halves[0], !hasCompression);
+  if (!left) return null;
+
+  if (!hasCompression) {
+    return left.length === 8 ? left : null;
+  }
+
+  const right = parseSegmentList(halves[1], true);
+  if (!right || left.length + right.length >= 8) return null;
+
+  const zeroCount = 8 - (left.length + right.length);
+  return [...left, ...new Array<number>(zeroCount).fill(0), ...right];
+}
 
 function isPrivateIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
-    return PRIVATE_IPV4_CIDRS.some((rx) => rx.test(ip));
+    return isPrivateIpv4(ip);
   }
-  const norm = ip.toLowerCase();
+  const w = parseIpv6Words(ip);
+  if (!w) return true; // Fail closed on malformed IP strings
+
+  const isUnspecified = w.every((word) => word === 0);
+  const isLoopback = w.slice(0, 7).every((word) => word === 0) && w[7] === 1;
+  if (isUnspecified || isLoopback) return true; // ::/128 and ::1/128
+
+  // IPv4-mapped (::ffff:0:0/96) and IPv4-compatible (::/96)
+  if (w[0] === 0 && w[1] === 0 && w[2] === 0 && w[3] === 0 && w[4] === 0 && (w[5] === 0xffff || w[5] === 0)) {
+    return isPrivateIpv4(ipv4FromWords(w[6], w[7]));
+  }
+  // NAT64 well-known prefix (64:ff9b::/96)
+  if (w[0] === 0x0064 && w[1] === 0xff9b && w[2] === 0 && w[3] === 0 && w[4] === 0 && w[5] === 0) {
+    return isPrivateIpv4(ipv4FromWords(w[6], w[7]));
+  }
+  // 6to4 (2002::/16) embeds IPv4 in bits 16..47
+  if (w[0] === 0x2002) {
+    return isPrivateIpv4(ipv4FromWords(w[1], w[2]));
+  }
+
   return (
-    norm === '::1' ||
-    norm.startsWith('fc') ||
-    norm.startsWith('fd') ||
-    norm.startsWith('fe80:') ||
-    norm.startsWith('::ffff:127.') ||
-    norm.startsWith('::ffff:169.254.')
+    (w[0] & 0xfe00) === 0xfc00 ||              // Unique-local (fc00::/7)
+    (w[0] & 0xffc0) === 0xfe80 ||              // Link-local (fe80::/10)
+    (w[0] === 0x2001 && w[1] === 0x0db8) ||    // Documentation (2001:db8::/32)
+    (w[0] & 0xff00) === 0xff00                 // Multicast (ff00::/8)
   );
 }
 
@@ -78,80 +149,96 @@ export async function resolvePinnedPublicTarget(raw: string) {
   return { url: parsed, pinned: records[0] };
 }
 
-export async function probeWithPinnedDns(raw: string): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: string }> {
-  const { url, pinned } = await resolvePinnedPublicTarget(raw);
+export function probeWithPinnedDns(raw: string): Promise<{ status: number; headers: Record<string, string | string[] | undefined>; body: string }> {
   const MAX_BYTES = 65536;
+  const DEADLINE_MS = 4000;
 
   return new Promise((resolve, reject) => {
     let settled = false;
+    let req: ReturnType<typeof https.request> | undefined;
+
     const settleResolve = (value: { status: number; headers: Record<string, string | string[] | undefined>; body: string }) => {
       if (settled) return;
       settled = true;
+      clearTimeout(deadlineTimer);
       resolve(value);
     };
     const settleReject = (err: unknown) => {
       if (settled) return;
       settled = true;
+      clearTimeout(deadlineTimer);
       reject(err instanceof Error ? err : new Error(String(err)));
     };
 
-    const req = https.request(
-      {
-        protocol: url.protocol,
-        hostname: url.hostname,
-        port: 443,
-        path: `${url.pathname}${url.search}`,
-        method: 'GET',
-        servername: url.hostname, // Preserve TLS SNI & certificate verification
-        lookup(_host, options, cb) {
-          if (typeof options === 'function') {
-            options(null, pinned.address, pinned.family);
-            return;
+    // Overall 4000ms wall-clock deadline covering DNS lookup, TLS handshake, and response streaming
+    const deadlineTimer = setTimeout(() => {
+      req?.destroy();
+      settleReject(new Error('Probe exceeded 4000ms wall-clock deadline'));
+    }, DEADLINE_MS);
+
+    resolvePinnedPublicTarget(raw)
+      .then(({ url, pinned }) => {
+        if (settled) return;
+
+        req = https.request(
+          {
+            protocol: url.protocol,
+            hostname: url.hostname,
+            port: 443,
+            path: `${url.pathname}${url.search}`,
+            method: 'GET',
+            servername: url.hostname, // Preserve TLS SNI & certificate verification
+            lookup(_host, options, cb) {
+              if (typeof options === 'function') {
+                options(null, pinned.address, pinned.family);
+                return;
+              }
+              if (options?.all) {
+                cb(null, [{ address: pinned.address, family: pinned.family }]);
+              } else {
+                cb(null, pinned.address, pinned.family);
+              }
+            },
+            headers: { 'User-Agent': 'AgentReadinessProbe/1.0' },
+            timeout: DEADLINE_MS,
+          },
+          (res) => {
+            const status = res.statusCode ?? 0;
+            if (status >= 300 && status < 400) {
+              res.resume();
+              settleReject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
+              return;
+            }
+            const chunks: Buffer[] = [];
+            let total = 0;
+            res.on('data', (chunk: Buffer) => {
+              if (settled) return;
+              total += chunk.length;
+              if (total <= MAX_BYTES) {
+                chunks.push(chunk);
+              } else {
+                settleReject(new Error('Response exceeded 64 KB byte cap'));
+                res.destroy();
+              }
+            });
+            res.on('end', () => {
+              settleResolve({ status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
+            });
+            res.on('error', settleReject);
+            res.on('close', () => {
+              if (!settled) settleReject(new Error('Response closed prematurely'));
+            });
           }
-          if (options?.all) {
-            cb(null, [{ address: pinned.address, family: pinned.family }]);
-          } else {
-            cb(null, pinned.address, pinned.family);
-          }
-        },
-        headers: { 'User-Agent': 'AgentReadinessProbe/1.0' },
-        timeout: 4000,
-      },
-      (res) => {
-        const status = res.statusCode ?? 0;
-        if (status >= 300 && status < 400) {
-          res.resume();
-          settleReject(new Error(`Redirects are refused (manual policy: HTTP ${status}).`));
-          return;
-        }
-        const chunks: Buffer[] = [];
-        let total = 0;
-        res.on('data', (chunk: Buffer) => {
-          if (settled) return;
-          total += chunk.length;
-          if (total <= MAX_BYTES) {
-            chunks.push(chunk);
-          } else {
-            settleReject(new Error('Response exceeded 64 KB byte cap'));
-            res.destroy();
-          }
+        );
+        req.on('timeout', () => {
+          const err = new Error('Probe timed out after 4000ms.');
+          settleReject(err);
+          req?.destroy(err);
         });
-        res.on('end', () => {
-          settleResolve({ status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8') });
-        });
-        res.on('error', settleReject);
-        res.on('close', () => {
-          if (!settled) settleReject(new Error('Response closed prematurely'));
-        });
-      }
-    );
-    req.on('timeout', () => {
-      const err = new Error('Probe timed out after 4000ms.');
-      settleReject(err);
-      req.destroy(err);
-    });
-    req.on('error', settleReject);
-    req.end();
+        req.on('error', settleReject);
+        req.end();
+      })
+      .catch(settleReject);
   });
 }
 ```
