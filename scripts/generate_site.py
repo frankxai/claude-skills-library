@@ -49,6 +49,7 @@ PACK_LINES = {
     "routine-contract": "A scheduled agent cannot report success while committing nothing.",
     "film-excellence": "Doctrine, dialogue tells and an eight-stage pipeline for narrative film and short-form video.",
     "stack-kits": "Stack-specific rules, hooks and skills, synced from pinned upstreams.",
+    "education-editorial-community": "Four skill families and four flagship playbooks covering editorial research, voice calibration, curriculum labs, visual QA, and staged community operations.",
 }
 
 

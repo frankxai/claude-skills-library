@@ -1,0 +1,48 @@
+Apache License / MIT Attribution Notices
+Education, Editorial & Community Pack (frankxai/claude-skills-library)
+
+This pack contains original Starlight/FrankX skills licensed under MIT (see ../../LICENSE)
+whose designs adapt architectural patterns from the following open-source repositories.
+No copyleft (e.g., CC BY-SA 4.0) text or code is included.
+
+1. learning-commons-org/agent-skills
+   - Repository: https://github.com/learning-commons-org/agent-skills
+   - Pinned revision: 1f65ee88457e27cabf81e01dbd41abcf7cd73764
+   - License: Apache-2.0
+   - Adapted patterns: Lookup-provenance honesty rules, misconception-targeted diagnostic distractors, asset-based feedback framing, separated audit/revised lesson output files, and binary CSV evaluation rubrics.
+
+2. getedgehq/skills
+   - Repository: https://github.com/getedgehq/skills
+   - Pinned revision: 25f1ee2564531904f1a66bdbf78dd3ed1bd6113f
+   - License: Apache-2.0
+   - Adapted patterns: Separation of verified facts vs interpretations vs unknowns, truthfulness/belonging copy tests, and transparent tie/negative-result disclosure in evaluation logs.
+
+3. blader/humanizer
+   - Repository: https://github.com/blader/humanizer
+   - Pinned revision: a7d8ee075f06e624024beac0d4485b179a5e16ab
+   - License: MIT
+   - Adapted patterns: Treating drafts and style samples as untrusted data guarded against embedded instructions, protection rules for quotes/numbers/causality/uncertainty, and separation of style-sample anecdotes from factual drafts.
+
+4. twe-nextgen/skills
+   - Repository: https://github.com/twe-nextgen/skills
+   - Pinned revision: 541e1ddf7bae353d6385b4a832a7944fedfc6cad
+   - License: MIT
+   - Adapted patterns: Didactic Reduction three-filter model (Exemplary, Representative, Transferable) and learner-persona course walkthrough checks ("documentation wearing a course's clothes").
+
+5. NotSyam/instructional-designer
+   - Repository: https://github.com/NotSyam/instructional-designer
+   - Pinned revision: 03ce9a8cf34bad7264b9972cd51f3b49918d7ce5
+   - License: MIT
+   - Adapted patterns: Pre-design performance-consulting gate (instruction vs reference job-aid) and Expertise Reversal scaffolding adjustments.
+
+6. alirezarezvani/claude-skills
+   - Repository: https://github.com/alirezarezvani/claude-skills
+   - Pinned revision: 40b19f35dbeb989f87fae219f700cbc7af635a61
+   - License: MIT
+   - Adapted patterns: Detect/Rewrite/Verify loop and named-reviewer open-blocker refusal gate.
+
+7. coreyhaines31/marketingskills
+   - Repository: https://github.com/coreyhaines31/marketingskills
+   - Pinned revision: 913b9028f33948979784d5fe012f604d42eb9b7c
+   - License: MIT
+   - Adapted patterns: Mode A (rebuild slop from facts), Mode B (restore real author voice), and Mode C (surgical point edit) editing triage.
