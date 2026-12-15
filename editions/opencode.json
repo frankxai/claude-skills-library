@@ -1,0 +1,32 @@
+{
+  "owner": "frankxai",
+  "repo": "opencode-skill-library",
+  "title": "OpenCode Skill Library",
+  "runtime": "opencode",
+  "installPath": "~/.config/opencode/skills",
+  "description": "OpenCode skills, permission rules and orchestrator lanes. One install for the harness that runs the fleet.",
+  "differentiator": "OpenCode is where the work is coordinated, so this edition ships coordination: lane claiming, delegated writes, subagent briefs that survive a cold start, and a permission block that fails closed on destructive commands. The skills are the catalog's; the orchestration contract is this edition's.",
+  "adds": [
+    "`runtime/opencode.json`: permission and skill-path config to merge into yours.",
+    "`runtime/AGENTS.md`: lane discipline, delegation briefs and the evidence rule.",
+    "`runtime/LANES.md`: one writer per worktree, how to claim and release, and what to do on a collision.",
+    "`scripts/verify.mjs` plus `drift.yml` for the pinned skill set."
+  ],
+  "runtimeDir": "editions/runtime/opencode",
+  "skills": [
+    "skill-builder",
+    "loop-designer",
+    "agentic-orchestration",
+    "swarm-orchestration",
+    "hooks-automation",
+    "verification-quality",
+    "github-code-review",
+    "mcp-architecture",
+    "model-routing",
+    "prompt-hub",
+    "memory-prune",
+    "nextjs-expert",
+    "todo-discipline",
+    "pair-programming"
+  ]
+}
