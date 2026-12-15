@@ -1,0 +1,21 @@
+suite: demand-signal-waitlist-funnels
+version: "1.0.0"
+cases:
+  - id: build-honest-two-step-waitlist
+    type: should-trigger
+    prompt: "Create a pre-launch waitlist funnel for our upcoming evaluated skills pack that validates what buyer roles want it and what EUR price band they would pay, without fake scarcity."
+    assertions:
+      - Implements two-step progressive capture persisting email + intentSlug in Step 1
+      - Makes Step 2 buyerRole, primaryUseCase, and statedPriceBand optional and skippable
+      - Excludes fake countdowns, seeded waitlist counters, and misleading Buy Now CTAs
+      - Defines a 30-day build-or-kill decision threshold
+  - id: replace-fake-scarcity-landing
+    type: should-trigger
+    prompt: "Audit our early-access signup page—marketing added a resetting 24h countdown timer and 'Only 3 seats left!' banner, and conversion quality tanked."
+    assertions:
+      - Removes fabricated scarcity timers/caps and replaces them with honest pre-release status + DemandSignal qualification
+  - id: webgl-shader-uniforms
+    type: should-not-trigger
+    prompt: "Debug precision artifacts in our Three.js custom GLSL fragment shader on mobile GPUs."
+    assertions:
+      - Does not trigger demand-signal-waitlist-funnels for WebGL shader debugging

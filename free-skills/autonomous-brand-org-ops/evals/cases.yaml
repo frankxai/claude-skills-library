@@ -1,0 +1,21 @@
+suite: autonomous-brand-org-ops
+version: "1.0.0"
+cases:
+  - id: bootstrap-autonomous-brand-repo
+    type: should-trigger
+    prompt: "Structure our new brand website repository so Claude Code, Codex, and Antigravity agents can ship web and content slices autonomously with worktree isolation, maker/checker PR gates, human-gated billing paths, and edge QA."
+    assertions:
+      - Keeps AGENTS.md concise while delegating specialized workflows to .agents/skills/
+      - Implements fail-closed path risk classification holding workflows, lockfiles, auth, and billing for human approval
+      - Enforces isolated git worktrees and exact-SHA cross-provider maker != checker review
+      - Adds post-deploy live edge verification checks
+  - id: stop-agents-clobbering-checkout
+    type: should-trigger
+    prompt: "Two coding agents keep switching branches in the same repo directory and self-merging PRs before e2e finishes. Design our repo governance contract."
+    assertions:
+      - Mandates per-session git worktrees on agent/<harness>/<scope> branches, draft-first PRs, terminal green CI, and cross-harness sign-off
+  - id: svg-bezier-icon-smoothing
+    type: should-not-trigger
+    prompt: "Smooth the cubic bezier control points on a 24x24 SVG checkmark icon."
+    assertions:
+      - Does not trigger autonomous-brand-org-ops for single SVG path edits
