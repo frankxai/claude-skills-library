@@ -39,6 +39,7 @@ has an acceptance condition plus a command that verifies it. Nothing here is mar
     resolvable `gift.assetPath`, and the registry field points at it.
   - Verify: `node tools/validate-products-graph.mjs`; open the asset
   - Files: `gift/` asset, `graph/products.graph.json` (control-plane lane)
+  - Status 2026-12-19: asset packaged at `packs/skills-with-evals/gift/` (gift README + one skill + three cases + generated run result). `gift.assetPath` in `graph/products.graph.json` is still null: `tools/verify-lane.mjs` blocks the estate root for this lane. Set it to `repos/claude-skills-library/packs/skills-with-evals/gift/ai-architect-review` and `gift.name` off "promptfoo" (the cases are `claude plugin eval` `case.yaml` format).
 
 - [ ] T7 - Install the standard two-step capture (gated on Frank's credentials)
   - Acceptance: a `DemandSignal` with `productId`, `priceBand` and `consent: true` is written and
