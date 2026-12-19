@@ -12,8 +12,8 @@ anyone is asked for a price, this is what they can have:
 
 On the first run (2026-10-06) `ai-architect-review` showed the clearest probe signal in the pack:
 **0.75 with the skill against 0.50 without** (+0.25), and the skill fired in every outcome run. It
-still records **FAIL** under the pack's own rule, because 0.75 is below the 0.80 threshold and one
-outcome-a run timed out at 300 s. That is the point of the gift: the record includes the failures,
+still records **FAIL** under the pack's own rule, because 0.75 is below the 0.80 threshold and
+outcome-a timed out once in each arm at 300 s. That is the point of the gift: the record includes the failures,
 and nothing here is called proven.
 
 ## Revision
