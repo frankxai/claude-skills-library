@@ -1,6 +1,6 @@
 {
   "schema": "eval-pack-scoreboard.v4",
-  "generatedAt": "2026-11-07T05:18:21.985Z",
+  "generatedAt": "2026-12-19T04:05:03.080Z",
   "estateRoot": "C:\\Users\\frank\\starlight",
   "productId": "claude-skills-eval-pack",
   "sources": {
@@ -13,13 +13,13 @@
     "harnesses": "runtimes/harnesses.json"
   },
   "measured": {
-    "names": 606,
+    "names": 768,
     "withEval": 30,
     "conflicts": 0,
     "passed": 30,
     "faults": "90/90",
     "faultsOk": true,
-    "staleCount": 6,
+    "staleCount": 8,
     "staleNames": [
       "agentic-orchestration",
       "book-publishing",
@@ -27,18 +27,17 @@
       "hooks-automation",
       "loop-designer"
     ],
-    "views": 1347,
-    "uniques": 721,
+    "views": 801,
+    "uniques": 436,
     "trafficDays": 14,
-    "prCount": 17,
+    "prCount": 6,
     "topTen": [
-      "ui-ux-design-expert",
       "gym-training-expert",
-      "suno-ai-mastery",
-      "oracle-database-expert"
+      "oracle-database-expert",
+      "arcanea-book-cover"
     ],
     "topTenComplete": false,
-    "topTenWithVerdict": 2,
+    "topTenWithVerdict": 0,
     "suitePresent": 19,
     "suiteFiles": 19,
     "craftExit": 0,
@@ -64,7 +63,7 @@
       "target": ">=10% and all top-10 traffic skills",
       "status": "FAIL",
       "command": "node scripts/eval-pack-scoreboard.mjs",
-      "note": "traffic slugs found: 4 (ui-ux-design-expert, gym-training-expert, suno-ai-mastery, oracle-database-expert)"
+      "note": "traffic slugs found: 3 (gym-training-expert, oracle-database-expert, arcanea-book-cover)"
     },
     {
       "id": "G2",
@@ -78,7 +77,7 @@
     {
       "id": "G3",
       "name": "The grader refuses rubber stamps",
-      "current": "90/90 faults; 6 stale verdict(s)",
+      "current": "90/90 faults; 8 stale verdict(s)",
       "target": "100% of planted faults caught, no stale verdict",
       "status": "FAIL",
       "command": "Get-Content ops/skill-eval-verdicts.json + graph/skills.graph.json",
@@ -96,7 +95,7 @@
     {
       "id": "G5",
       "name": "Audience on the measured channel",
-      "current": "1347 views / 721 uniques (14-day window)",
+      "current": "801 views / 436 uniques (14-day window)",
       "target": "1,000 uniques in the API window",
       "status": "BEHIND",
       "command": "gh api repos/frankxai/claude-skills-library/traffic/views",
@@ -123,9 +122,9 @@
     {
       "id": "G8",
       "name": "Queue stays admissible",
-      "current": "17 / 10 budget",
+      "current": "6 / 10 budget",
       "target": "<=10 at every PR",
-      "status": "FAIL",
+      "status": "PASS",
       "command": "gh search prs --repo frankxai/claude-skills-library --state open --limit 100 --json number",
       "note": "quote this number in every PR body"
     },
