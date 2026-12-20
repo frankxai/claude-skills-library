@@ -1,9 +1,9 @@
-skills-eval-kit 0.1.0: 188 skill(s) in claude-skills-library
+skills-eval-kit 0.1.0: 217 skill(s) in claude-skills-library
 
 CHECK    SEVERITY SKILLS HITS  TITLE
 FM004    error    1      1     name does not match its folder
 FM008    warn     2      2     name uses a reserved word
-TRG002   warn     18     18    Description has no "when to use" cue
+TRG002   warn     19     19    Description has no "when to use" cue
 TRG004   warn     1      1     Description claims universal scope
 TRG005   warn     3      4     Description overlaps another skill
 TRG007   warn     20     20    Same name used by another skill
@@ -11,8 +11,9 @@ SIZE001  warn     18     18    SKILL.md body over 500 lines
 SIZE002  warn     8      8     SKILL.md over ~5,000 tokens
 SIZE003  info     20     20    Long body with no supporting files
 SIZE004  info     50     98    Long reference file without a contents list
-REF002   warn     12     17    Mentioned bundled file does not exist
+REF002   warn     11     16    Mentioned bundled file does not exist
 REF003   warn     3      4     Link leaves the skill folder
+STR001   warn     1      1     Unclosed code fence
 
 STATUS ERR  WARN SKILL                                        FIRST ISSUE
 FAIL   1    2    template                                     FM004 name "your-skill-name" but folder is "template"
@@ -55,6 +56,6 @@ WARN   0    1    free-skills/nextjs-expert                    SIZE001 body is 70
 WARN   0    3    free-skills/partner-anthropic                FM008 name "partner-anthropic" contains a reserved word
 WARN   0    1    free-skills/partner-nvidia                   TRG005 description shares 50% of its trigger words with free-skills/partner-anthropic
 WARN   0    2    free-skills/partner-vercel                   REF002 mentions scripts/should-deploy.sh, which is not in the skill folder
-… 30 more in the JSON and HTML reports
+… 32 more in the JSON and HTML reports
 
-pass 118 · warn 69 · fail 1 · 1 error(s), 92 warning(s), 118 note(s)
+pass 145 · warn 71 · fail 1 · 1 error(s), 93 warning(s), 118 note(s)
