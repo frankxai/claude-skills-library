@@ -29,6 +29,32 @@ hooks that block "done" until the evidence exists.
 
 ---
 
+## Skills Eval Kit: check your own skills
+
+Free, offline static checks for any folder of `SKILL.md` files: frontmatter, trigger-description quality and overlap, size, secret patterns and broken references. Node only, no dependencies, no model calls. Scanning the 121 skills below took 0.2 seconds on our run.
+
+```bash
+git clone --depth 1 https://github.com/frankxai/claude-skills-library.git
+node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs ~/.claude/skills
+open skills-eval-report.html
+```
+
+```text
+skills-eval-kit 0.1.0: 121 skill(s) in free-skills
+CHECK    SEVERITY SKILLS HITS  TITLE
+TRG005   warn     3      4     Description overlaps another skill
+SIZE001  warn     13     13    SKILL.md body over 500 lines
+REF002   warn     9      13    Mentioned bundled file does not exist
+...
+pass 93 · warn 28 · fail 0 · 0 error(s), 42 warning(s), 93 note(s)
+```
+
+That is this repo's own `free-skills/`, unedited ([full demo](packs/skills-eval-kit/demo/SUMMARY.md), [HTML report](packs/skills-eval-kit/demo/free-skills/skills-eval-report.html)). It checks how a skill is written, not whether it works; [the kit README](packs/skills-eval-kit/README.md) compares it with `claude plugin eval` and skill-creator.
+
+Want paid packs that ship with recorded evals? [Join the Starlight waitlist](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=skills-eval-kit).
+
+---
+
 ## Install
 
 Three ways in. Pick one.
