@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: vercel-ui-sdk-agent-bridge--should-not-trigger
+description: "Should not trigger vercel-ui-sdk-agent-bridge for Docker multi-stage image size reduction."
+tags: [vercel-ui-sdk-agent-bridge, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Shrink our Alpine Node.js Docker image from 900MB to under 200MB using multi-stage builds."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?vercel-ui-sdk-agent-bridge\""

@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/agent-ready-http-discovery",
+  "source": {
+    "repository": "https://github.com/modelcontextprotocol/modelcontextprotocol",
+    "commit": "f440e1ea5997b8d47a736435652f99ccb7b5eeed",
+    "path": "schema/2026-07-28/schema.ts"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-14",
+    "by": "antigravity"
+  },
+  "changed": "Adapted MCP 2026-07-28 protocol version pinning and MetaObject reverse-DNS reserved prefix rules into a web-origin HTTP discovery and DNS-rebinding defense contract.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

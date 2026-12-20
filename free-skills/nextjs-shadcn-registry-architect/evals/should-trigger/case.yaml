@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: nextjs-shadcn-registry-architect--should-trigger
+description: "Should trigger nextjs-shadcn-registry-architect when building a self-hosted shadcn v2 registry (/r/registry.json and /r/<item>.json) on Next.js 16."
+tags: [nextjs-shadcn-registry-architect, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Architect a self-hosted shadcn Registry v2 on Next.js 16 App Router so developers can install our multi-file UI blocks and CSS token themes via npx shadcn@latest add @acme/scorecard."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?nextjs-shadcn-registry-architect\""

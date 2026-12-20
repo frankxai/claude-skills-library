@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: aeo-geo-entity-authority--should-not-trigger
+description: "Should not trigger aeo-geo-entity-authority for a React Native Bluetooth Low Energy permissions bug."
+tags: [aeo-geo-entity-authority, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Fix Android 14 BLUETOOTH_SCAN runtime permission denial in our React Native BLE scanner."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?aeo-geo-entity-authority\""
