@@ -20,6 +20,8 @@ const fm = (name, desc, more = '') => `---\nname: ${name}\ndescription: ${desc}\
 
 // A token assembled at runtime so no credential-shaped string is committed.
 export const FAKE_AWS = ['AK', 'IA', 'Q7RT', 'M2VN', 'X4LP', 'K9DZ'].join('');
+// AWS's documented placeholder key, also assembled so no key-shaped literal is committed.
+const DOC_AWS = ['AK', 'IA', 'IOSFODNN7', 'EXAMPLE'].join('');
 
 export const cases = {
   // frontmatter
@@ -64,7 +66,7 @@ export const cases = {
 // Near-miss good examples: each looks like a trigger for a check but must not fire.
 export const nearMisses = {
   // A placeholder key is documentation, not a secret.
-  SEC001: { 'docs-key': { 'SKILL.md': fm('docs-key', GOOD_DESC) + '\nSet `AWS_ACCESS_KEY_ID=AKIAIOSFODNN7EXAMPLE` in your shell.\n', 'references/a.md': '# A\n' } },
+  SEC001: { 'docs-key': { 'SKILL.md': fm('docs-key', GOOD_DESC) + `\nSet \`AWS_ACCESS_KEY_ID=${DOC_AWS}\` in your shell.\n`, 'references/a.md': '# A\n' } },
   // Links and paths inside fenced code are examples.
   REF001: { 'fenced-link': { 'SKILL.md': fm('fenced-link', GOOD_DESC) + '\n```md\n[x](does/not/exist.md)\n```\n', 'references/a.md': '# A\n' } },
   REF002: { 'fenced-path': { 'SKILL.md': fm('fenced-path', GOOD_DESC) + '\n```sh\npython scripts/user_project_tool.py\n```\n', 'references/a.md': '# A\n' } },
