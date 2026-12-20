@@ -24,20 +24,20 @@ every folder that holds a `SKILL.md`, at any depth.
 Terminal output for this repo's `free-skills/` (from [demo/free-skills/terminal.txt](demo/free-skills/terminal.txt)):
 
 ```text
-skills-eval-kit 0.1.0: 121 skill(s) in free-skills
+skills-eval-kit 0.1.0: 148 skill(s) in free-skills
 
 CHECK    SEVERITY SKILLS HITS  TITLE
 FM008    warn     2      2     name uses a reserved word
-TRG002   warn     1      1     Description has no "when to use" cue
+TRG002   warn     2      2     Description has no "when to use" cue
 TRG005   warn     3      4     Description overlaps another skill
 SIZE001  warn     13     13    SKILL.md body over 500 lines
 SIZE002  warn     5      5     SKILL.md over ~5,000 tokens
 SIZE003  info     19     19    Long body with no supporting files
 SIZE004  info     40     74    Long reference file without a contents list
-REF002   warn     9      13    Mentioned bundled file does not exist
+REF002   warn     8      12    Mentioned bundled file does not exist
 REF003   warn     3      4     Link leaves the skill folder
 ...
-pass 93 · warn 28 · fail 0 · 0 error(s), 42 warning(s), 93 note(s)
+pass 119 · warn 29 · fail 0 · 0 error(s), 42 warning(s), 93 note(s)
 ```
 
 The full demo, with the whole-repo run and notes on false positives, is in

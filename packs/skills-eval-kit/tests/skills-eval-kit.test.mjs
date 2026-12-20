@@ -156,3 +156,38 @@ describe('CLI', () => {
     assert.match(p.stdout, /pass 1/);
   });
 });
+
+describe('review regressions (PR #153)', () => {
+  it('a secret in the description is redacted from JSON, table and HTML', () => {
+    const tree = { 'desc-leak': { 'SKILL.md': `---\nname: desc-leak\ndescription: Review migrations with key ${FAKE_AWS}. Use when the user shares a SQL migration file and asks if it is safe.\n---\n\nBody.\n`, 'references/a.md': '# A\n' } };
+    const r = run(tree);
+    assert.ok(ids(r).has('SEC001'));
+    for (const o of [JSON.stringify(r), renderTable(r), renderHtml(r)]) assert.ok(!o.includes(FAKE_AWS));
+    assert.match(r.skills[0].meta.description, /\[REDACTED\]/);
+  });
+  it('YAML comments are not part of the value', () => {
+    assert.equal(parseFrontmatter('---\nname: migration-review # routing name\n---\n').data.name, 'migration-review');
+    assert.equal(parseFrontmatter('---\nname: "migration-review" # c\n---\n').data.name, 'migration-review');
+    assert.equal(parseFrontmatter("---\nname: 'it''s' # c\n---\n").data.name, "it's");
+    const r = run({ 'migration-review': { 'SKILL.md': '---\nname: migration-review # routing name\ndescription: Review a Postgres migration for locking, data loss and rollback risk. Use when the user shares a SQL migration file.\n---\n\nBody.\n', 'references/a.md': '# A\n' } });
+    assert.ok(!ids(r).has('FM003') && !ids(r).has('FM004'), JSON.stringify(r.skills[0].findings));
+  });
+  it('a three-backtick fence inside a four-backtick block stays an example', () => {
+    const md = '\n````md\n```js\n[example](not-a-real-file.md)\nSee scripts/nope.py\n```\n````\n\nAfter.\n';
+    const r = run({ 'nested-fence': { 'SKILL.md': `---\nname: nested-fence\ndescription: Review a Postgres migration for locking, data loss and rollback risk. Use when the user shares a SQL migration file.\n---\n${md}`, 'references/a.md': '# A\n' } });
+    assert.deepEqual([...ids(r)], []);
+  });
+  it('an unclosed four-backtick fence still fires STR001', () => {
+    const r = run({ 'open-four': { 'SKILL.md': '---\nname: open-four\ndescription: x\n---\n\n````md\n```\n```\n', 'references/a.md': '# A\n' } });
+    assert.ok(ids(r).has('STR001'));
+  });
+  it('discovers skills through a directory symlink, without looping', () => {
+    const target = materialize(good());
+    const root = fs.mkdtempSync(path.join(scratch, 'linked-'));
+    fs.symlinkSync(target, path.join(root, 'library'), 'dir');
+    fs.symlinkSync(root, path.join(root, 'loop'), 'dir');
+    const r = scan(root, { timestamp: false });
+    assert.equal(r.totals.skills, 1);
+    assert.equal(r.skills[0].rel, 'library/migration-review');
+  });
+});
