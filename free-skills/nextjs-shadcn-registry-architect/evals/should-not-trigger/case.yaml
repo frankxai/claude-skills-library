@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: nextjs-shadcn-registry-architect--should-not-trigger
+description: "Should not trigger nextjs-shadcn-registry-architect for a Python FastAPI background worker question."
+tags: [nextjs-shadcn-registry-architect, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Configure graceful shutdown signal handling for our Python FastAPI asyncio queue consumer."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?nextjs-shadcn-registry-architect\""

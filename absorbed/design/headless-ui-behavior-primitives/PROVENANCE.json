@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/headless-ui-behavior-primitives",
+  "source": {
+    "repository": "https://github.com/shadcn-ui/ui",
+    "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+    "path": "packages/registry/src/registry/schema.ts"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-14",
+    "by": "antigravity"
+  },
+  "changed": "Re-expressed shadcn registryConfigSchema @namespace validation, {name} URL placeholder rules, and cssVars alias decoupling into a multi-brand headless behavior primitive packaging contract.",
+  "distinctness": {
+    "nearest": "free-skills/nextjs-shadcn-registry-architect/SKILL.md",
+    "similarity": 0.003
+  }
+}

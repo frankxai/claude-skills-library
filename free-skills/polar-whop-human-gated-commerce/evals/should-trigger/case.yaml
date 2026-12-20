@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: polar-whop-human-gated-commerce--should-trigger
+description: "Should trigger polar-whop-human-gated-commerce when staging BYOK digital product delivery on Polar and Whop with SHA-256 manifests and human-gated checkout rules."
+tags: [polar-whop-human-gated-commerce, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Architect a self-serve BYOK digital playbook and skill pack funnel using Whop for the EUR 0 starter tier and Polar for the EUR 149 pack, with SHA-256 manifest verification and fail-closed human gates on pricing."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?polar-whop-human-gated-commerce\""

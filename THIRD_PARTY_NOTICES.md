@@ -21,3 +21,5 @@ Upstream pattern attributions in `absorbed/`:
 - `omnigent-ai/omnigent` (`Apache-2.0`) — `harness/meta-harness-policy`, `harness/proportional-verification`
 - `obra/superpowers` (`MIT`) — `harness/subagent-two-stage-review`, `harness/systematic-root-cause-debugging`, `harness/technical-review-reception`, `harness/branch-landing-protocol`
 - `pbakaus/impeccable` (`Apache-2.0`) — `design/mode-scaled-design-craft`, `design/ui-slop-audit`
+- `modelcontextprotocol/modelcontextprotocol` (`Apache-2.0`) — `design/agent-ready-http-discovery`
+- `shadcn-ui/ui` (`MIT`) — `design/headless-ui-behavior-primitives`

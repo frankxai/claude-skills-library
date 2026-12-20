@@ -1,17 +1,19 @@
 # 📚 Skills Catalog
-The complete index of all **121 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **148 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
 ## AI Agents & Orchestration
-_19 skills_
+_21 skills_
 
 | Skill | Description |
 |---|---|
 | [`agent-hygiene`](../free-skills/agent-hygiene/SKILL.md) | The quality bar for any agent working on agent definitions, skills, commands, hooks, AGENTS.md or CLAUDE.md, in any repo and any harness. Use at session start, before editing a... |
+| [`agentic-diagnostic-lead-magnets`](../free-skills/agentic-diagnostic-lead-magnets/SKILL.md) | Build interactive, SSRF-safe agent readiness diagnostics and scorecards (inspired by Ora and isitagentready) that deliver an immediate, machine-verifiable AGENT-READY-KIT remedi... |
 | [`agentic-jujutsu`](../free-skills/agentic-jujutsu/SKILL.md) | Self-learning version control for AI agents (the agentic-jujutsu npm package), with ReasoningBank intelligence and multi-agent coordination. Use when designing agent memory/vers... |
 | [`agentic-orchestration`](../free-skills/agentic-orchestration/SKILL.md) | Patterns for multi-agent coordination, task decomposition, handoffs, and workflow orchestration. Best practices for building and managing agent systems. Use when designing how m... |
 | [`agentic-project-factory`](../free-skills/agentic-project-factory/SKILL.md) | Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building pr... |
+| [`agentic-web-readiness`](../free-skills/agentic-web-readiness/SKILL.md) | Implement and audit the six-pillar agent-ready web discovery stack on Next.js and edge sites: llms.txt index, Accept text/markdown content negotiation with Vary headers, RFC 972... |
 | [`ai-architect-review`](../free-skills/ai-architect-review/SKILL.md) | Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system t... |
 | [`frontier-model-routing`](../free-skills/frontier-model-routing/SKILL.md) | Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for mo... |
 | [`hive-mind-advanced`](../free-skills/hive-mind-advanced/SKILL.md) | Queen-led collective-intelligence coordination with consensus mechanisms and persistent shared memory. Use when orchestrating a large swarm of agents under a lead coordinator, b... |
@@ -29,7 +31,7 @@ _19 skills_
 | [`v-swarm`](../free-skills/v-swarm/SKILL.md) | Vercel/Next.js excellence swarm orchestration. Use when /v fires, or any time the user asks to build, deploy, audit, research, or fix something on a Next.js+Vercel stack. Routes... |
 
 ## AI Frameworks, MCP & SDKs
-_13 skills_
+_14 skills_
 
 | Skill | Description |
 |---|---|
@@ -46,6 +48,7 @@ _13 skills_
 | [`partner-google`](../free-skills/partner-google/SKILL.md) | Google Cloud intelligence — Gemini (Nano Banana / Veo / Imagen), Vertex AI, ADK, A2A protocol, Cloud Partner Advantage, May 2026 state, Frank's relationship state, integration p... |
 | [`partner-nvidia`](../free-skills/partner-nvidia/SKILL.md) | NVIDIA intelligence — NIM microservices, NeMo, NVIDIA AI Enterprise, DGX Cloud, Inception program, EMEA accelerator wave, May 2026 state, Frank's relationship state, integration... |
 | [`partner-vercel`](../free-skills/partner-vercel/SKILL.md) | Vercel intelligence — Next.js + Turbopack, AI SDK, AI Gateway, Fluid Compute, Sandbox, Queues, Agent, Vercel Partner Program, May 2026 state, Frank's relationship state, integra... |
+| [`webmcp-browser-tools`](../free-skills/webmcp-browser-tools/SKILL.md) | Register schema-validated document.modelContext (and navigator.modelContext fallback) WebMCP browser tools with fail-closed Doctrine-0 allow guardrails that block cookie and sto... |
 
 ## Oracle & Cloud
 _9 skills_
@@ -63,7 +66,7 @@ _9 skills_
 | [`si`](../free-skills/si/SKILL.md) | Superintelligence router — composes /superintelligence reasoning with swarm execution only when verb intent demands it. Defaults to reasoning-only to prevent runaway swarm cost.... |
 
 ## Web, Frontend & Animation
-_14 skills_
+_15 skills_
 
 | Skill | Description |
 |---|---|
@@ -75,6 +78,7 @@ _14 skills_
 | [`lottie`](../free-skills/lottie/SKILL.md) | Lottie and dotLottie adapter patterns for HyperFrames. Use when embedding lottie-web JSON animations, .lottie files, @lottiefiles/dotlottie-web players, registering instances on... |
 | [`nextjs-expert`](../free-skills/nextjs-expert/SKILL.md) | Comprehensive Next.js expertise across App Router, server/client boundaries, data and caching patterns, and production operations. Use when building, debugging, or optimizing a... |
 | [`nextjs-react-expert`](../free-skills/nextjs-react-expert/SKILL.md) | Advanced Next.js (App Router) and React engineering for architecture, server/client boundaries, data fetching, caching, performance, and production operations. Use when building... |
+| [`nextjs-shadcn-registry-architect`](../free-skills/nextjs-shadcn-registry-architect/SKILL.md) | Architect, validate, and serve decentralized shadcn Registry v2 manifests (/r/registry.json and /r/<item>.json) on Next.js 16 App Router for single-command npx shadcn@latest add... |
 | [`nextjs-upgrade-assistant`](../free-skills/nextjs-upgrade-assistant/SKILL.md) | Guided Next.js upgrade workflow — version migration, compatibility checks, and safe rollout. Use when upgrading Next.js across major versions, resolving breaking changes, or pla... |
 | [`tailwind`](../free-skills/tailwind/SKILL.md) | Tailwind CSS v4.2 browser-runtime patterns for HyperFrames compositions. Use when scaffolding or editing projects created with `hyperframes init --tailwind`, writing Tailwind ut... |
 | [`three`](../free-skills/three/SKILL.md) | Three.js and WebGL adapter patterns for HyperFrames. Use when creating deterministic Three.js scenes, WebGL canvas layers, AnimationMixer timelines, camera motion, shader-driven... |
@@ -99,15 +103,17 @@ _10 skills_
 | [`worker-integration`](../free-skills/worker-integration/SKILL.md) | Worker–agent integration for intelligent task dispatch and performance tracking. Use when wiring agents to a worker pool, routing tasks to workers, or instrumenting worker perfo... |
 
 ## Content, Writing & Brand
-_14 skills_
+_16 skills_
 
 | Skill | Description |
 |---|---|
 | [`ai-architect-newsletter`](../free-skills/ai-architect-newsletter/SKILL.md) | Generate high-quality AI Architect newsletters with latest AI news, research integration, and visual design. Use when creating newsletters, researching AI developments, synthesi... |
 | [`arcanea-book-cover`](../free-skills/arcanea-book-cover/SKILL.md) | Design and generate premium book covers using NB2 (Nano Banana 2 / Gemini 3.1 Flash Image) with deep thinking about book tension, emotion, and genre. Pulls from top book cover d... |
+| [`autonomous-brand-org-ops`](../free-skills/autonomous-brand-org-ops/SKILL.md) | Structure a brand repository's AGENTS.md operating constitution, modular SKILL.md catalog, risk-classified maker/checker PR gates, isolated git worktree lanes, and Cloudflare/Ve... |
 | [`book-publishing`](../free-skills/book-publishing/SKILL.md) | Multi-book content, voice, and production workflows for nonfiction authoring. Use when planning a book, maintaining consistent voice across chapters, structuring a manuscript, o... |
 | [`brand-guidelines`](../free-skills/anthropic/brand-guidelines/SKILL.md) | Applies Anthropic's official brand colors and typography to any sort of artifact that may benefit from having Anthropic's look-and-feel. Use it when brand colors or style guidel... |
 | [`brand-voice`](../free-skills/brand-voice/SKILL.md) | Apply and enforce brand voice across all content creation. Manages voice attributes, tone adaptation by channel, style rules, and terminology. Use when writing content, reviewin... |
+| [`brand-voice-calibration`](../free-skills/brand-voice-calibration/SKILL.md) | Audits conflicting brand rules, routes copy into targeted edit modes, strips AI writing tells, and protects quoted facts, causal logic, and distinct sub-brand registers. Use whe... |
 | [`content-strategy`](../free-skills/creative/content-strategy/SKILL.md) | Strategic content planning with pillar mapping, editorial calendars, and SEO optimization. Use this skill when planning content, managing editorial calendars, auditing existing... |
 | [`creator-intelligence`](../free-skills/technical/creator-intelligence/SKILL.md) | Transform Claude Code into your personal Jarvis - an AI operating system that knows your projects, preferences, and workflows across sessions. Use this skill when setting up per... |
 | [`creator-meta`](../free-skills/creator-meta/SKILL.md) | Creator-agnostic operating-system substrate. The abstract layer model + decision tree + brand-discipline framework that any creator can inherit and specialize. Use when designin... |
@@ -177,15 +183,36 @@ _1 skill_
 | [`contribute-catalog`](../free-skills/contribute-catalog/SKILL.md) | Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyp... |
 
 ## Other
-_8 skills_
+_29 skills_
 
 | Skill | Description |
 |---|---|
+| [`academy-builder`](../free-skills/academy-builder/SKILL.md) | Orchestrates end-to-end academy creation from performance consulting and didactic reduction through runnable flagship modules, independent pedagogical review, and staged platfor... |
+| [`aeo-geo-entity-authority`](../free-skills/aeo-geo-entity-authority/SKILL.md) | Engineer Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) for AI startups and technical brands using canonical JSON-LD @id entity graphs, self-contained... |
+| [`audio-music-lab-production`](../free-skills/audio-music-lab-production/SKILL.md) | Designs hands-on music and audio production labs using worked stem pairs, arrangement breakdowns, active listening rubrics, and rights hygiene rather than passive prose. Use whe... |
+| [`author-faculty-onboarding`](../free-skills/author-faculty-onboarding/SKILL.md) | Welcomes invited educators, authors, and domain specialists into community academies without robotic technical jargon or defensive legal walls. Use when onboarding visiting inst... |
 | [`character-visual-lock`](../free-skills/character-visual-lock/SKILL.md) | Use when generating images of the same character more than once and they must look like the same person - recurring cast, mascots, book covers in a series, comic panels, game sp... |
+| [`cinematic-refero-webdesign`](../free-skills/cinematic-refero-webdesign/SKILL.md) | Engineer reference-locked, anti-slop web interfaces using Refero reference locks, semantic token role preservation, static-first React Server Component visual hierarchy, a singl... |
+| [`circle-publishing`](../free-skills/circle-publishing/SKILL.md) | Executes draft-first community publishing, strict AI credit-budget ceilings, access-group governance, and pre/post render checks inside Circle or similar hosted platforms. Use w... |
+| [`community-builder`](../free-skills/community-builder/SKILL.md) | Orchestrates space and access-group architecture, newcomer arrival journeys, human-centered peer discussions, entitlement-aware multi-domain bridging, and draft-first Circle ope... |
+| [`community-writing`](../free-skills/community-writing/SKILL.md) | Writes grounded community onboarding guides, peer discussion threads, and collaborative critique clinics for builders and creators. Use when fixing robotic welcome funnels, repl... |
+| [`curriculum-architecture`](../free-skills/curriculum-architecture/SKILL.md) | Audits existing lessons, runs didactic reduction and performance-consulting gates, maps skill dependencies, separates educator and learner modes, and rejects pedagogical pseudos... |
+| [`demand-signal-waitlist-funnels`](../free-skills/demand-signal-waitlist-funnels/SKILL.md) | Design and implement honest two-step DemandSignal pre-launch waitlist funnels that capture buyer role, concrete job-to-be-done, and stated price band with skippable progressive... |
 | [`design-asset-intake`](../free-skills/design-asset-intake/SKILL.md) | Triage an external GitHub design/UI/motion/shader library before wiring it into any site's design system. Use when someone shares a "free design asset library" repo/link (social... |
+| [`editorial-intelligence`](../free-skills/editorial-intelligence/SKILL.md) | Orchestrates primary-source editorial reference research, sub-brand voice calibration, multi-mode copy editing, AI-slop elimination, and blind independent editorial review. Use... |
+| [`editorial-reference-research`](../free-skills/editorial-reference-research/SKILL.md) | Builds a primary-source editorial and educational reference library before authoring courses, documentation, or community posts. Use when grounding voice calibration, curriculum... |
+| [`educational-visual-direction`](../free-skills/educational-visual-direction/SKILL.md) | Designs teaching diagrams, terminal proof visuals, illustrations, and rendered layout audits that clarify technical mechanics and creative taste. Use when creating SVG architect... |
 | [`feynman-thinking`](../free-skills/feynman-thinking/SKILL.md) | Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socrati... |
+| [`independent-editorial-curriculum-review`](../free-skills/independent-editorial-curriculum-review/SKILL.md) | Executes unbiased editorial, pedagogical, technical, and visual audits from a separate reviewer context, outputting separated audit findings and clean revised deliverables plus... |
+| [`learning-creative-director`](../free-skills/learning-creative-director/SKILL.md) | Directs visual pedagogy, explanatory diagrams, studio photography/illustration briefs, interactive motion restraint, and browser screenshot QA across educational experiences. Us... |
 | [`loop-designer`](../free-skills/loop-designer/SKILL.md) | Compile a goal into a durable, file-backed agent loop — a .loop/<name>/ charter any coding agent (Claude Code, Codex, Gemini, Grok) can execute unattended. Use when the user wan... |
 | [`loop-orchestrator`](../free-skills/loop-orchestrator/SKILL.md) | Operate a fleet of durable agent loops under .loop/ — schedule which loop runs next, assign agents to roles (maker vs checker), enforce promotion gates from propose-only to writ... |
 | [`loop-runner`](../free-skills/loop-runner/SKILL.md) | Execute exactly one disciplined iteration of a designed loop from .loop/<name>/ (LOOP.md charter + state.json + journal.md). Use when asked to "run the loop", "run one iteration... |
 | [`movement-architect`](../free-skills/movement-architect/SKILL.md) | Design a movement-led brand and the product ladder that funds it: the leader, the future-based cause and the new opportunity (Expert Secrets), market sophistication and awarenes... |
+| [`multidomain-community-integration`](../free-skills/multidomain-community-integration/SKILL.md) | Architects cache-aware, entitlement-aware multi-domain integrations connecting hosted communities with owned web apps (Next.js, Cloudflare, Supabase). Use when avoiding Admin AP... |
+| [`polar-whop-human-gated-commerce`](../free-skills/polar-whop-human-gated-commerce/SKILL.md) | Architect self-serve BYOK digital product, skill pack, and playbook funnels on Polar and Whop with SHA-256 release manifest verification, idempotent webhook entitlement delivery... |
+| [`research-to-signal-dispatch`](../free-skills/research-to-signal-dispatch/SKILL.md) | Turns primary model releases, engineering papers, open-source commits, or live benchmarks into concise, date-stamped, practitioner-tested Signals and Field Notes dispatches. Use... |
+| [`socratic-learner-coach`](../free-skills/socratic-learner-coach/SKILL.md) | Provides an isolated student-facing coaching mode that guides learners through coding, system, and creative labs using parallel examples and diagnostic hints without dumping ful... |
+| [`technical-lesson-production`](../free-skills/technical-lesson-production/SKILL.md) | Authors complete practitioner technical lessons with paired prose, runnable starter/solution workspaces, deterministic tests, misconception-driven formative checks, and honest c... |
 | [`todo-discipline`](../free-skills/todo-discipline/SKILL.md) | Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false co... |
+| [`vercel-ui-sdk-agent-bridge`](../free-skills/vercel-ui-sdk-agent-bridge/SKILL.md) | Deconstruct client UI into headless primitive behavior machines and expose an @ui-sdk/core-compatible createAgent({ state, snapshot, act, query, allow }) runtime bridge so agent... |

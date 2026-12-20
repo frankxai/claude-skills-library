@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: autonomous-brand-org-ops--should-not-trigger
+description: "Should not trigger autonomous-brand-org-ops for pandas DataFrame groupby aggregation."
+tags: [autonomous-brand-org-ops, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Compute a rolling 7-day median per customer_id in a pandas DataFrame with missing dates."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?autonomous-brand-org-ops\""

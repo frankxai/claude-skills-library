@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: cinematic-refero-webdesign--should-trigger
+description: "Should trigger cinematic-refero-webdesign when engineering a reference-locked, anti-slop Next.js landing page with static-first RSC hierarchy and reduced-motion parity."
+tags: [cinematic-refero-webdesign, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Design and build our AI developer tool landing page using Refero reference locks, anti-averaging semantic tokens, static-first RSC hierarchy, a single 180ms motion budget, and prefers-reduced-motion parity."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?cinematic-refero-webdesign\""
