@@ -650,7 +650,7 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const expired = expiresValid && expiresTime <= Date.now();
     let status = 'fail';
     if (r.ok && hasContact && expiresValid && !expired) status = 'pass';
-    else if (r.ok && hasContact) status = 'warn';
+    else if (r.ok) status = 'warn';
     const expiresNote = expires.length === 0 ? 'Expires absent' : expires.length > 1 ? `${expires.length} Expires fields (RFC 9116 requires exactly one)` : !RFC3339.test(expires[0]) ? `Expires is not an RFC 3339 date-time: ${snippet(expires[0], 60)}` : !expiresValid ? `Expires is not a valid date: ${snippet(expires[0], 60)}` : expired ? `Expires ${expires[0]} is in the past` : `Expires ${expires[0]}`;
     checks.push(check(
       'gv-security-txt', 'governance', 12, 'security.txt publishes a Contact and an unexpired Expires field', status,
