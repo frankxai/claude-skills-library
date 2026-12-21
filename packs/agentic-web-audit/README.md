@@ -19,13 +19,14 @@ keeps them separate so a high score on one cannot hide a zero on the other.
 
 ## What it checks
 
-21 checks across three weighted layers:
+22 base checks across three weighted layers, plus one optional live MCP probe
+when `--mcp-url` is passed:
 
 | Layer | Weight | Checks |
 |---|---|---|
-| Human craft | 50% | CSS custom-property tokens, typography fallback, heading hierarchy, `lang`, title, image alt text, form labels, `:focus-visible`, reduced motion, mobile viewport, responsive media queries |
-| Agent readiness | 30% | `llms.txt`, Schema.org JSON-LD, `robots.txt`, A2A agent card (`/.well-known/agent-card.json`), static WebMCP `modelContext` scan, RFC 9728 protected-resource metadata, optional live MCP `initialize` probe via `--mcp-url` |
-| Governance & security | 20% | HTTPS or trustworthy loopback origin, HSTS, CSP, Permissions-Policy, `security.txt` |
+| Human craft | 50% | CSS custom-property tokens, typography fallback, heading outline, `lang`, title length, image alt text, form label association, `:focus-visible`, reduced motion, mobile viewport, width-based media queries |
+| Agent readiness | 30% | `llms.txt`, Schema.org JSON-LD, `robots.txt`, A2A 1.0.0 agent card (`/.well-known/agent-card.json`, required fields validated), static WebMCP `modelContext` scan, RFC 9728 protected-resource metadata, optional live MCP `initialize` probe via `--mcp-url` |
+| Governance & security | 20% | HTTPS or trustworthy loopback origin, HSTS, CSP effective script policy, Permissions-Policy feature allowlist, `security.txt` with Contact and unexpired Expires |
 
 Every check names a primary source in `scripts/sources.mjs` — W3C specs, RFCs,
 WHATWG HTML, schema.org, llmstxt.org, the A2A and WebMCP specs, MCP
@@ -73,13 +74,19 @@ no JavaScript, no trackers, no external requests.
 - Thresholds are Starlight v0 heuristics, not conformance verdicts. WCAG 2.2
   conformance needs manual and assistive-technology testing.
 - The A2A and MCP authorization checks report whether the discovery surface is
-  published and well-formed. They do not prove the endpoint behind it works;
-  use `--mcp-url` for a live `initialize` probe.
+  published and well-formed against the cited schema or RFC. They do not prove
+  the endpoint behind it works; use `--mcp-url` for a live `initialize` probe
+  (a 401 must carry `resource_metadata` in `WWW-Authenticate`).
+- Security headers are parsed for effect, not presence: a CSP allowing `*`,
+  `'unsafe-inline'` or `'unsafe-eval'` in its script policy fails, as does a
+  Permissions-Policy that wildcards or omits camera, microphone or geolocation.
+- `robots.txt` Sitemap absence is reported as information only; RFC 9309 treats
+  Sitemap as an "other record".
 
 ## Verify
 
 ```bash
-node --test packs/agentic-web-audit/tests/audit.test.mjs   # 14 tests, local fixtures only
+node --test packs/agentic-web-audit/tests/audit.test.mjs   # local fixtures only
 node packs/agentic-web-audit/scripts/audit.mjs --verify-sources
 ```
 
@@ -90,7 +97,7 @@ public internet.
 
 ```
 scripts/sources.mjs   primary-source registry and specFor()
-scripts/checks.mjs    context fetch, 21 check implementations, scoring
+scripts/checks.mjs    context fetch, 22 base checks (+1 optional MCP probe), scoring
 scripts/report.mjs    self-contained HTML report renderer
 scripts/audit.mjs     CLI, source verification, optional MCP probe
 skills/agentic-web-audit/SKILL.md   agent-facing instructions

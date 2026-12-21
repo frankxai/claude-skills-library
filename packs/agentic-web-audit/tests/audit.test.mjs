@@ -93,7 +93,16 @@ function goodHandler(origin) {
     }
     if (req.url === '/.well-known/agent-card.json') {
       res.writeHead(200, { ...base, 'content-type': 'application/json' });
-      res.end(JSON.stringify({ name: 'Starlight Fixture', description: 'Audit test agent', url: origin, version: '1.0.0', skills: [{ id: 'audit' }] }));
+      res.end(JSON.stringify({
+        name: 'Starlight Fixture',
+        description: 'Audit test agent',
+        version: '1.0.0',
+        capabilities: {},
+        defaultInputModes: ['text/plain'],
+        defaultOutputModes: ['text/plain'],
+        supportedInterfaces: [{ url: `${origin}/a2a`, protocolBinding: 'JSONRPC', protocolVersion: '1.0.0' }],
+        skills: [{ id: 'audit', name: 'Audit', description: 'Audits a page', tags: ['audit'] }],
+      }));
       return;
     }
     if (req.url === '/.well-known/oauth-protected-resource') {
@@ -127,7 +136,7 @@ const ALL_SOURCES_UNVERIFIED = () => SOURCES.map((s) => ({ ...s, status: 404, ve
 // ------------------------------------------------------------- unit tests
 
 test('source registry is well-formed and every spec lookup resolves', () => {
-  assert.ok(SOURCES.length >= 15);
+  assert.equal(SOURCES.length, 20);
   const ids = new Set();
   for (const s of SOURCES) {
     assert.match(s.id, /^[a-z0-9-]+$/);
@@ -186,12 +195,16 @@ test('good fixture (real origin) scores high with all layers', async () => {
       sourceStatuses: ALL_SOURCES_UNVERIFIED(),
       generatedAt: '2026-12-21T00:00:00.000Z',
     });
-    for (const c of checks) {
+    const specIds = new Set();
+  for (const c of checks) {
       assert.ok(SOURCES.some((s) => s.id === c.spec.id), `${c.id} cites unregistered source ${c.spec.id}`);
       assert.match(c.spec.url, /^https:\/\//);
       assert.ok(c.evidence.length > 0, `${c.id} has no evidence`);
       assert.ok(c.remediation.length > 0, `${c.id} has no remediation`);
+      specIds.add(c.spec.id);
+      if (c.secondarySpec) specIds.add(c.secondarySpec.id);
     }
+    assert.deepEqual(SOURCES.map((s) => s.id).filter((id) => !specIds.has(id)), [], 'every registry source must be cited by at least one check');
     const failing = checks.filter((c) => c.status === 'fail');
     assert.deepEqual(failing.map((c) => c.id), [], `unexpected failures: ${failing.map((c) => `${c.id}: ${c.evidence.join(' | ')}`).join('; ')}`);
     assert.equal(checks.filter((c) => c.status === 'warn').length, 0);
@@ -319,6 +332,39 @@ test('rendered report escapes evidence, lists sources and marks unverified ones'
   }
 });
 
+test('rendered report carries the accessibility and designer review fixes', async () => {
+  const server = await withServer(badHandler);
+  try {
+    const ctx = await buildContext({ url: `${server.origin}/`, timeoutMs: 5000 });
+    const result = buildResult({
+      target: { inputUrl: `${server.origin}/`, finalUrl: ctx.home.finalUrl, status: ctx.home.status },
+      checks: runChecks(ctx),
+      sourceStatuses: ALL_SOURCES_UNVERIFIED(),
+      generatedAt: '2026-12-21T00:00:00.000Z',
+    });
+    const html = renderReport(result, { command: `node scripts/audit.mjs ${server.origin}/` });
+    // Sums are inside <main>; layer scores are named groups; tables have captions; evidence lists keep semantics.
+    assert.ok(html.indexOf('id="summary"') > html.indexOf('<main id="main"'), 'summary must sit inside main');
+    assert.match(html, /role="group" aria-label="[^"]+ score \d+ out of 100, grade [^"]+"/);
+    assert.match(html, /<caption class="visually-hidden">Primary sources checked live<\/caption>/);
+    assert.match(html, /<ul class="evidence" role="list">/);
+    assert.match(html, /<div class="sources-wrap" tabindex="0" role="region" aria-label="Primary sources">/);
+    assert.match(html, /<main id="main" tabindex="-1">/);
+    // Sort: failures before warnings before passes inside a layer.
+    const firstFail = html.indexOf('class="check check--fail"');
+    const firstWarn = html.indexOf('class="check check--warn"');
+    const lastPass = html.lastIndexOf('class="check check--pass"');
+    if (firstFail !== -1 && firstWarn !== -1) assert.ok(firstFail < firstWarn, 'fail cards must precede warn cards');
+    if (lastPass !== -1 && firstWarn !== -1) assert.ok(firstWarn < lastPass, 'warn cards must precede pass cards');
+    // Passing cards do not repeat a Fix line.
+    const passCards = html.match(/<article class="check check--pass"[\s\S]*?<\/article>/g) || [];
+    assert.ok(passCards.length > 0, 'fixture should include passing cards');
+    for (const card of passCards) assert.equal(card.includes('class="remediation"'), false, 'pass card must not carry a Fix line');
+  } finally {
+    await server.close();
+  }
+});
+
 test('hidden honeypot controls are excluded from the label check', () => {
   const checks = runChecks({
     home: { finalUrl: 'https://example.com/', status: 200, headers: {} },
@@ -349,6 +395,64 @@ body { font-family: var(--font-inter), Inter, system-ui, sans-serif; }
     },
   });
   assert.equal(checks.find((c) => c.id === 'hc-typography').status, 'pass');
+});
+
+test('verifier regressions: permissive headers, incomplete metadata and weak fixtures do not pass', () => {
+  const missing = { status: 404, ok: false, body: '' };
+  const ctx = {
+    home: {
+      finalUrl: 'https://example.com/', status: 200,
+      headers: {
+        'content-security-policy': "script-src * 'unsafe-inline' 'unsafe-eval'",
+        'permissions-policy': 'camera=*, microphone=*, geolocation=*',
+      },
+    },
+    html: `<!doctype html><html><head><title>xxx</title><meta name="viewport" content="width=device-width, initial-scale=10"></head>
+<body><h1>A</h1><h2>B</h2><h4>C</h4><label>Email <input type="email"></label></body></html>`,
+    css: '@media print { body { color: #000; } }',
+    cssCorpus: '@media print { body { color: #000; } }',
+    linkedCssCount: 0,
+    artifacts: {
+      llms: missing,
+      robots: { status: 200, ok: true, body: 'User-agent: *\nAllow: /\n' },
+      agentCard: { status: 200, ok: true, body: JSON.stringify({ name: 'Card', url: 'https://example.com' }) },
+      oauthMeta: { status: 200, ok: true, body: JSON.stringify({ authorization_servers: [] }) },
+      securityTxt: { status: 200, ok: true, body: 'Contact: mailto:security@example.invalid\n' },
+    },
+  };
+  const checks = runChecks(ctx, { mcpUrl: 'https://example.com/mcp', mcpProbe: { status: 401, wwwAuthenticate: 'Bearer' } });
+  const c = (id) => checks.find((x) => x.id === id);
+  assert.equal(c('gv-csp').status, 'fail', 'wildcard/unsafe CSP must not pass');
+  assert.equal(c('gv-permissions-policy').status, 'fail', 'wildcard Permissions-Policy must not pass');
+  assert.equal(c('gv-security-txt').status, 'warn', 'Contact without Expires must not pass');
+  assert.equal(c('ar-a2a-card').status, 'warn', 'card missing A2A 1.0.0 required fields must not pass');
+  assert.equal(c('ar-mcp-auth').status, 'warn', 'empty authorization_servers must not pass');
+  assert.equal(c('ar-mcp-endpoint').status, 'warn', '401 Bearer without resource_metadata must not pass');
+  assert.equal(c('hc-headings').status, 'warn', 'h2 to h4 jump must warn');
+  assert.equal(c('hc-mobile-viewport').status, 'warn', 'initial-scale=10 must warn');
+  assert.equal(c('hc-responsive').status, 'fail', 'print-only media query must not count as responsive');
+  assert.equal(c('hc-form-labels').status, 'pass', 'wrapped label must be recognised');
+  assert.equal(c('ar-robots').status, 'pass', 'missing Sitemap must not lower robots.txt below pass');
+});
+
+test('expired security.txt and default-src fallback are handled', () => {
+  const missing = { status: 404, ok: false, body: '' };
+  const ctx = {
+    home: { finalUrl: 'https://example.com/', status: 200, headers: { 'content-security-policy': "default-src 'self'; script-src 'none'" } },
+    html: '<html lang="en"><body><h1>A</h1><h2>B</h2></body></html>',
+    css: '', cssCorpus: '', linkedCssCount: 0,
+    artifacts: {
+      llms: missing, robots: missing,
+      agentCard: missing,
+      oauthMeta: { status: 200, ok: true, body: JSON.stringify({ resource: 'https://example.com', authorization_servers: ['https://auth.example.com'] }) },
+      securityTxt: { status: 200, ok: true, body: 'Contact: mailto:security@example.invalid\nExpires: 2020-01-01T00:00:00Z\n' },
+    },
+  };
+  const checks = runChecks(ctx);
+  const c = (id) => checks.find((x) => x.id === id);
+  assert.equal(c('gv-csp').status, 'pass', 'script-src none must pass');
+  assert.equal(c('gv-security-txt').status, 'warn', 'expired Expires must not pass');
+  assert.equal(c('ar-mcp-auth').status, 'pass', 'resource plus authorization server must pass');
 });
 
 test('escapeHtml neutralises all five HTML characters', () => {

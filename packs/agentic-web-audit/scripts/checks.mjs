@@ -129,6 +129,81 @@ function isLoopback(hostname) {
   return h === 'localhost' || h === '127.0.0.1' || h === '::1' || h.endsWith('.localhost');
 }
 
+function parseCsp(policy) {
+  const directives = new Map();
+  for (const part of String(policy || '').split(';')) {
+    const tokens = part.trim().split(/\s+/).filter(Boolean);
+    if (!tokens.length) continue;
+    const name = tokens[0].toLowerCase();
+    if (!directives.has(name)) directives.set(name, tokens.slice(1).map((t) => t.toLowerCase()));
+  }
+  return directives;
+}
+
+// Effective script restriction: script-src, or default-src as fallback (CSP3).
+function cspScriptAssessment(policy) {
+  const directives = parseCsp(policy);
+  const script = directives.get('script-src') ?? directives.get('default-src');
+  if (!script) return { ok: false, reason: 'no script-src or default-src directive' };
+  if (script.includes("'none'")) return { ok: true, reason: "script-src 'none'" };
+  const permissive = script.filter((t) => t === '*' || t === 'http:' || t === 'https:' || t === 'data:' || t === 'blob:' || t.includes('*') || t === "'unsafe-inline'" || t === "'unsafe-eval'");
+  if (permissive.length) return { ok: false, reason: `permissive script source(s): ${permissive.join(' ')}` };
+  const sources = script.filter(Boolean);
+  if (!sources.length) return { ok: false, reason: 'empty script allowlist' };
+  return { ok: true, reason: `script restricted to: ${sources.slice(0, 5).join(' ')}` };
+}
+
+function permissionsPolicyAssessment(pp) {
+  const features = new Map();
+  for (const part of String(pp || '').split(',')) {
+    const m = part.trim().match(/^([a-z0-9-]+)\s*=\s*(.*)$/i);
+    if (!m) continue;
+    features.set(m[1].toLowerCase(), m[2].trim());
+  }
+  const required = ['camera', 'microphone', 'geolocation'];
+  const missing = required.filter((f) => !features.has(f));
+  const disabled = required.filter((f) => features.get(f) === '()');
+  const wildcard = required.filter((f) => features.has(f) && /\*/.test(features.get(f)));
+  return { required, missing, disabled, wildcard };
+}
+
+// A2A 1.0.0 §4.4.1 / §4.4.5 / §4.4.6 required AgentCard fields.
+export function validateAgentCard(card) {
+  if (!card || typeof card !== 'object' || Array.isArray(card)) return { errors: ['not a JSON object'] };
+  const errors = [];
+  const text = (v) => typeof v === 'string' && v.trim().length > 0;
+  if (!text(card.name)) errors.push('name');
+  if (!text(card.description)) errors.push('description');
+  if (!text(card.version)) errors.push('version');
+  if (!card.capabilities || typeof card.capabilities !== 'object' || Array.isArray(card.capabilities)) errors.push('capabilities');
+  if (!Array.isArray(card.defaultInputModes) || card.defaultInputModes.length === 0) errors.push('defaultInputModes');
+  if (!Array.isArray(card.defaultOutputModes) || card.defaultOutputModes.length === 0) errors.push('defaultOutputModes');
+  if (!Array.isArray(card.supportedInterfaces) || card.supportedInterfaces.length === 0) {
+    errors.push('supportedInterfaces');
+  } else {
+    for (const iface of card.supportedInterfaces) {
+      const valid = iface && typeof iface === 'object' && text(iface.url) && text(iface.protocolBinding) && text(iface.protocolVersion);
+      if (!valid) { errors.push('supportedInterfaces[] (url, protocolBinding, protocolVersion)'); break; }
+    }
+  }
+  if (!Array.isArray(card.skills)) {
+    errors.push('skills');
+  } else {
+    for (const skill of card.skills) {
+      const valid = skill && typeof skill === 'object' && text(skill.id) && text(skill.name) && text(skill.description) && Array.isArray(skill.tags);
+      if (!valid) { errors.push('skills[] (id, name, description, tags)'); break; }
+    }
+  }
+  return { errors };
+}
+
+// RFC 9728 §5.1: WWW-Authenticate must point at the metadata with a parseable resource_metadata URL.
+function hasResourceMetadata(challenge, base) {
+  const m = String(challenge || '').match(/resource_metadata\s*=\s*(?:"([^"]+)"|([^,\s]+))/i);
+  if (!m) return false;
+  try { new URL(m[1] ?? m[2], base); return true; } catch { return false; }
+}
+
 function snippet(text, max = 180) {
   const flat = String(text ?? '').replace(/\s+/g, ' ').trim();
   return flat.length > max ? `${flat.slice(0, max)}…` : flat;
@@ -242,14 +317,19 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const hs = [...html.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
     const h1 = hs.filter((n) => n === 1).length;
     const h2 = hs.filter((n) => n === 2).length;
+    let jump = null;
+    for (let i = 1; i < hs.length; i += 1) {
+      if (hs[i] > hs[i - 1] + 1) { jump = `h${hs[i - 1]} → h${hs[i]}`; break; }
+    }
     let status = 'pass';
     if (h1 === 0) status = 'fail';
-    else if (h1 > 1 || h2 === 0) status = 'warn';
+    else if (h1 > 1 || h2 === 0 || jump) status = 'warn';
     checks.push(check(
-      'hc-headings', 'human-craft', 8, 'Heading hierarchy has one h1 and a second level', status,
-      [`h1: ${h1}, h2: ${h2}, total headings: ${hs.length}.`],
-      h1 === 0 ? 'Add one h1 that names the page topic and structure sections with h2.' : 'Keep a single h1 and section the page with h2 headings.',
+      'hc-headings', 'human-craft', 8, 'Heading outline starts at h1 and skips no levels', status,
+      [`h1: ${h1}, h2: ${h2}, total headings: ${hs.length}.`, jump ? `level jump: ${jump}` : 'no skipped heading level'],
+      h1 === 0 ? 'Add one h1 that names the page topic and structure sections with h2.' : 'Keep a single h1, section the page with h2 headings and never skip a level.',
       'wcag22',
+      { caveat: 'Static tag-order check for WCAG 1.3.1 and 2.4.6; it does not judge whether each heading describes its section.' },
     ));
   }
   {
@@ -265,10 +345,11 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const title = (html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '').replace(/\s+/g, ' ').trim();
     const status = title.length === 0 ? 'fail' : title.length < 3 || title.length > 70 ? 'warn' : 'pass';
     checks.push(check(
-      'hc-title', 'human-craft', 6, 'Page has a descriptive title', status,
+      'hc-title', 'human-craft', 6, 'Page title is present and within a readable length', status,
       [title ? `title (${title.length} chars): ${snippet(title, 120)}` : 'no <title> element'],
       'Give the page a unique title that names the page and the brand, within roughly 3–70 characters.',
       'wcag22',
+      { caveat: 'Length heuristic for WCAG 2.4.2. Descriptive quality is a human judgement and is not scored here.' },
     ));
   }
   {
@@ -284,22 +365,28 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     ));
   }
   {
-    const inputs = [...html.matchAll(/<input\b[^>]*>/gi)].map((m) => m[0])
-      .filter((tag) => !['hidden', 'submit', 'button', 'reset', 'image'].includes((attr(tag, 'type') || 'text').toLowerCase()));
+    const inputs = [...html.matchAll(/<input\b[^>]*>/gi)].map((m) => ({ tag: m[0], start: m.index, end: m.index + m[0].length }))
+      .filter(({ tag }) => !['hidden', 'submit', 'button', 'reset', 'image'].includes((attr(tag, 'type') || 'text').toLowerCase()));
     const labelFor = new Set([...html.matchAll(/<label\b[^>]*\bfor\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)].map((m) => m[1] ?? m[2] ?? m[3]));
-    const unlabeled = inputs.filter((tag) => {
+    const labelSpans = [...html.matchAll(/<label\b[^>]*>[\s\S]*?<\/label>/gi)].map((m) => [m.index, m.index + m[0].length]);
+    const wrapped = (pos) => labelSpans.some(([s, e]) => pos >= s && pos < e);
+    const unlabeled = inputs.filter(({ tag, start }) => {
       if ((attr(tag, 'aria-hidden') || '').toLowerCase() === 'true') return false;
       if (attr(tag, 'aria-label') || attr(tag, 'aria-labelledby') || attr(tag, 'title')) return false;
       const id = attr(tag, 'id');
-      return !(id && labelFor.has(id));
+      if (id && labelFor.has(id)) return false;
+      return !wrapped(start);
     });
     checks.push(check(
       'hc-form-labels', 'human-craft', 8, 'Form controls have programmatic labels', inputs.length === 0 ? 'pass' : unlabeled.length === 0 ? 'pass' : 'fail',
       [inputs.length === 0 ? 'no text-entry controls in the initial HTML' : `${inputs.length} control${inputs.length === 1 ? '' : 's'}; ${unlabeled.length} without a label, aria-label, aria-labelledby or title.`,
-        unlabeled.length ? `unlabeled: ${snippet(unlabeled[0], 140)}` : null],
+        unlabeled.length ? `unlabeled: ${snippet(unlabeled[0].tag, 140)}` : null],
       'Associate each control with a <label for> or an accessible name.',
       'wcag22',
-      { caveat: 'Wrapping <label> elements are counted only when they appear in the initial HTML; this static check looks at the control tag.' },
+      {
+        secondarySpec: specFor('html-standard'),
+        caveat: 'Labels are recognised from for/id pairs, aria-label, aria-labelledby, title, or a <label> element wrapping the control in the initial HTML. Controls injected by script are not seen.',
+      },
     ));
   }
   {
@@ -325,20 +412,29 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
   }
   {
     const viewport = getMeta(html, 'viewport');
+    const scale = viewport?.match(/initial-scale\s*=\s*([0-9.]+)/i)?.[1];
+    const scaleValue = scale === undefined ? null : Number(scale);
+    const scaleSane = scaleValue !== null && Number.isFinite(scaleValue) && scaleValue >= 1 && scaleValue <= 5;
+    const zoomBlocked = /user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0+)?\b/i.test(viewport || '');
     let status = 'fail';
-    if (viewport && /width\s*=\s*device-width/i.test(viewport)) status = /initial-scale\s*=\s*1/i.test(viewport) ? 'pass' : 'warn';
+    if (viewport && /width\s*=\s*device-width/i.test(viewport)) status = scaleSane && !zoomBlocked ? 'pass' : 'warn';
     checks.push(check(
-      'hc-mobile-viewport', 'human-craft', 8, 'Mobile viewport is declared', status,
-      [viewport === null ? 'no <meta name="viewport"> tag' : `<meta name="viewport" content="${snippet(viewport, 120)}">`],
-      'Use <meta name="viewport" content="width=device-width, initial-scale=1">.',
+      'hc-mobile-viewport', 'human-craft', 8, 'Mobile viewport is declared at a usable initial scale', status,
+      [viewport === null ? 'no <meta name="viewport"> tag' : `<meta name="viewport" content="${snippet(viewport, 120)}">`,
+        viewport !== null && !scaleSane ? `initial-scale ${scale === undefined ? 'missing' : `=${scale} is outside 1–5`}` : null,
+        zoomBlocked ? 'zoom is blocked by user-scalable=no or maximum-scale=1' : null],
+      'Use <meta name="viewport" content="width=device-width, initial-scale=1"> and never disable zoom.',
       'mdn-viewport',
     ));
   }
   {
-    const mediaRules = [...cssCorpus.matchAll(/@media\b/gi)].length;
+    const widthRules = [...cssCorpus.matchAll(/@media\b([^{]*)\{/gi)]
+      .map((m) => m[1])
+      .filter((q) => /(?:min-width|max-width|\bwidth\b|orientation)\s*[:)]/i.test(q) && !/^\s*print\s*$/i.test(q.trim()));
+    const totalRules = [...cssCorpus.matchAll(/@media\b/gi)].length;
     checks.push(check(
-      'hc-responsive', 'human-craft', 6, 'Stylesheets adapt with media queries', mediaRules > 0 ? 'pass' : 'fail',
-      [mediaRules === 0 ? 'no @media rules in inline or linked same-origin CSS' : `${mediaRules} @media rule${mediaRules === 1 ? '' : 's'} detected.`],
+      'hc-responsive', 'human-craft', 6, 'Stylesheets adapt with width-based media queries', widthRules.length > 0 ? 'pass' : 'fail',
+      [widthRules.length === 0 ? `no width or orientation media query in inline or linked same-origin CSS (${totalRules} @media rule${totalRules === 1 ? '' : 's'} total)` : `${widthRules.length} responsive @media rule${widthRules.length === 1 ? '' : 's'} detected (for example ${snippet(widthRules[0].trim(), 80)}).`],
       'Add responsive rules with min-width or max-width breakpoints for narrow viewports.',
       'mediaqueries-5',
     ));
@@ -399,14 +495,14 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const blanket = groups.some((g) => g.agents.includes('*') && g.disallow.some((d) => d === '/'));
     const hasSitemap = /^\s*sitemap\s*:/im.test(body);
     let status = 'fail';
-    if (r.ok && groups.length > 0 && !blanket) status = hasSitemap ? 'pass' : 'warn';
-    else if (r.ok && groups.length > 0 && blanket) status = 'warn';
+    if (r.ok && groups.length > 0) status = blanket ? 'warn' : 'pass';
     checks.push(check(
       'ar-robots', 'agent-readiness', 12, 'robots.txt is valid and does not blanket-block crawlers', status,
-      [`GET /robots.txt → HTTP ${r.status}, ${groups.length} user-agent group${groups.length === 1 ? '' : 's'}, sitemap: ${hasSitemap ? 'declared' : 'absent'}.`,
+      [`GET /robots.txt → HTTP ${r.status}, ${groups.length} user-agent group${groups.length === 1 ? '' : 's'}, sitemap: ${hasSitemap ? 'declared' : 'absent'} (informational).`,
         blanket ? 'User-agent: * is paired with Disallow: /' : null],
-      'Serve a robots.txt with explicit user-agent groups and a Sitemap line; never pair User-agent: * with Disallow: / unless the site is private.',
+      'Serve a robots.txt with explicit user-agent groups; never pair User-agent: * with Disallow: / unless the site is private. A Sitemap line helps discovery (Starlight heuristic).',
       'rfc9309',
+      { caveat: 'RFC 9309 §2.2.4 treats Sitemap as an "other record", not part of core REP validity. Its absence is reported for information and does not lower the score.' },
     ));
   }
   {
@@ -416,14 +512,15 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     if (r.ok) {
       try { parsed = JSON.parse(r.body); } catch (err) { error = err.message; }
     }
-    const hasFields = parsed && typeof parsed === 'object' && parsed.name && (parsed.skills || parsed.url || parsed.description);
-    const status = r.ok && hasFields ? 'pass' : r.ok ? 'warn' : 'fail';
+    const validation = parsed ? validateAgentCard(parsed) : { errors: [] };
+    const status = r.ok && parsed && validation.errors.length === 0 ? 'pass' : r.ok && parsed ? 'warn' : 'fail';
     checks.push(check(
-      'ar-a2a-card', 'agent-readiness', 14, 'A2A Agent Card is discoverable at the well-known URI', status,
+      'ar-a2a-card', 'agent-readiness', 14, 'A2A Agent Card at the well-known URI meets the 1.0.0 required fields', status,
       [`GET /.well-known/agent-card.json → HTTP ${r.status}${r.error ? ` (${r.error})` : ''}.`,
         parsed && typeof parsed === 'object' ? `name: ${snippet(parsed.name, 80)}, version: ${snippet(parsed.version || 'n/a', 20)}, skills: ${Array.isArray(parsed.skills) ? parsed.skills.length : 0}` : null,
+        validation.errors.length ? `missing or invalid: ${validation.errors.join(', ')}` : parsed ? 'required fields present' : null,
         error ? `invalid JSON: ${snippet(error, 100)}` : null],
-      'Publish /.well-known/agent-card.json following the A2A 1.0.0 schema with name, description, url, version and skills.',
+      'Publish /.well-known/agent-card.json following the A2A 1.0.0 AgentCard schema: name, description, version, capabilities, defaultInputModes, defaultOutputModes, supportedInterfaces and skills.',
       'a2a',
     ));
   }
@@ -444,14 +541,19 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     if (r.ok) {
       try { parsed = JSON.parse(r.body); } catch (err) { error = err.message; }
     }
-    const hasFields = parsed && typeof parsed === 'object' && (parsed.resource || Array.isArray(parsed.authorization_servers) || parsed.bearer_methods_supported);
-    const status = r.ok && hasFields ? 'pass' : r.ok ? 'warn' : 'fail';
+    const servers = Array.isArray(parsed?.authorization_servers) ? parsed.authorization_servers.filter((s) => typeof s === 'string' && s.trim()) : [];
+    const resource = typeof parsed?.resource === 'string' && parsed.resource.trim() ? parsed.resource : '';
+    const missing = [];
+    if (!resource) missing.push('resource');
+    if (servers.length === 0) missing.push('authorization_servers (non-empty)');
+    const status = r.ok && parsed && missing.length === 0 ? 'pass' : r.ok && parsed ? 'warn' : 'fail';
     checks.push(check(
-      'ar-mcp-auth', 'agent-readiness', 14, 'Protected-resource metadata declares the agent authorization surface', status,
+      'ar-mcp-auth', 'agent-readiness', 14, 'Protected-resource metadata declares resource and authorization servers', status,
       [`GET /.well-known/oauth-protected-resource → HTTP ${r.status}${r.error ? ` (${r.error})` : ''}.`,
-        parsed && typeof parsed === 'object' ? `resource: ${snippet(parsed.resource || 'n/a', 60)}, authorization_servers: ${Array.isArray(parsed.authorization_servers) ? parsed.authorization_servers.length : 0}` : null,
+        parsed && typeof parsed === 'object' ? `resource: ${snippet(resource || 'absent', 60)}, authorization_servers: ${servers.length}` : null,
+        missing.length ? `RFC 9728 requires: missing ${missing.join(', ')}` : parsed ? 'resource and authorization_servers present' : null,
         error ? `invalid JSON: ${snippet(error, 100)}` : null],
-      'If the site or its MCP endpoint requires authorization, publish RFC 9728 protected-resource metadata and answer unauthenticated MCP requests with WWW-Authenticate pointing at it.',
+      'If the site or its MCP endpoint requires authorization, publish RFC 9728 protected-resource metadata with a resource URI and at least one authorization server, and answer unauthenticated MCP requests with WWW-Authenticate carrying resource_metadata.',
       'rfc9728',
       { secondarySpec: specFor('mcp-authorization') },
     ));
@@ -459,14 +561,18 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
   if (mcpUrl) {
     const probe = mcpProbe || { status: 0, error: 'not probed' };
     const challenge = probe.wwwAuthenticate || '';
-    const ok = (probe.status === 200 && probe.jsonRpcResult) || (probe.status === 401 && /bearer/i.test(challenge));
+    const bearer = probe.status === 401 && /bearer/i.test(challenge);
+    const metadataOk = bearer && hasResourceMetadata(challenge, mcpUrl);
+    const ok = (probe.status === 200 && probe.jsonRpcResult) || metadataOk;
     checks.push(check(
       'ar-mcp-endpoint', 'agent-readiness', 10, 'Declared MCP endpoint answers initialize or requires auth', ok ? 'pass' : probe.status ? 'warn' : 'fail',
       [`POST ${mcpUrl} initialize → HTTP ${probe.status}${probe.error ? ` (${probe.error})` : ''}.`,
         challenge ? `WWW-Authenticate: ${snippet(challenge, 140)}` : null,
+        bearer && !metadataOk ? 'Bearer challenge lacks a parseable resource_metadata parameter (RFC 9728 §5.1)' : null,
         probe.jsonRpcResult ? `JSON-RPC result keys: ${Object.keys(probe.jsonRpcResult).slice(0, 6).join(', ')}` : null],
-      'Expose a Streamable HTTP MCP endpoint that completes initialize, or answers 401 with a Bearer challenge referencing protected-resource metadata.',
+      'Expose a Streamable HTTP MCP endpoint that completes initialize, or answers 401 with a Bearer challenge referencing protected-resource metadata via resource_metadata.',
       'mcp-authorization',
+      { secondarySpec: specFor('rfc9728') },
     ));
   }
 
@@ -500,19 +606,25 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const header = home.headers['content-security-policy'] || '';
     const metaCsp = getMeta(html, 'content-security-policy');
     const present = header || metaCsp;
+    const assessment = present ? cspScriptAssessment(present) : null;
+    const status = !present ? 'fail' : assessment.ok ? 'pass' : 'fail';
     checks.push(check(
-      'gv-csp', 'governance', 14, 'Content-Security-Policy restricts script execution', present ? 'pass' : 'fail',
-      [header ? `content-security-policy: ${snippet(header, 160)}` : metaCsp ? `meta http-equiv content-security-policy: ${snippet(metaCsp, 160)}` : 'no CSP header or meta policy'],
-      'Send a Content-Security-Policy header with explicit script-src, object-src and base-uri directives.',
+      'gv-csp', 'governance', 14, 'Content-Security-Policy restricts script execution', status,
+      [header ? `content-security-policy: ${snippet(header, 160)}` : metaCsp ? `meta http-equiv content-security-policy: ${snippet(metaCsp, 160)}` : 'no CSP header or meta policy',
+        assessment ? `effective script policy: ${assessment.reason}` : null],
+      "Send a Content-Security-Policy header whose script-src (or default-src fallback) avoids *, 'unsafe-inline' and 'unsafe-eval', with object-src and base-uri restricted too.",
       'csp3',
     ));
   }
   {
     const pp = home.headers['permissions-policy'] || '';
+    const a = permissionsPolicyAssessment(pp);
+    const status = !pp ? 'fail' : a.missing.length || a.wildcard.length ? 'fail' : a.disabled.length === a.required.length ? 'pass' : 'warn';
     checks.push(check(
-      'gv-permissions-policy', 'governance', 10, 'Permissions-Policy limits powerful browser features', pp ? 'pass' : 'fail',
-      [pp ? `permissions-policy: ${snippet(pp, 160)}` : 'permissions-policy header absent'],
-      'Send a Permissions-Policy header that disables camera, microphone and geolocation where the page does not need them.',
+      'gv-permissions-policy', 'governance', 10, 'Permissions-Policy disables powerful browser features', status,
+      [pp ? `permissions-policy: ${snippet(pp, 160)}` : 'permissions-policy header absent',
+        pp ? `camera, microphone, geolocation: ${a.disabled.length}/${a.required.length} disabled${a.missing.length ? `; missing ${a.missing.join(', ')}` : ''}${a.wildcard.length ? `; wildcard allowed for ${a.wildcard.join(', ')}` : ''}` : null],
+      'Send a Permissions-Policy header that disables camera, microphone and geolocation (camera=(), microphone=(), geolocation=()) where the page does not need them.',
       'permissions-policy',
     ));
   }
@@ -520,12 +632,19 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const r = artifacts.securityTxt;
     const body = r.body || '';
     const hasContact = /^\s*contact\s*:/im.test(body);
-    const status = r.ok && hasContact ? 'pass' : r.ok ? 'warn' : 'fail';
+    const expires = [...body.matchAll(/^\s*expires\s*:\s*(.+)$/gim)].map((m) => m[1].trim());
+    const expiresTime = expires.length === 1 ? Date.parse(expires[0]) : NaN;
+    const expiresValid = expires.length === 1 && Number.isFinite(expiresTime);
+    const expired = expiresValid && expiresTime <= Date.now();
+    let status = 'fail';
+    if (r.ok && hasContact && expiresValid && !expired) status = 'pass';
+    else if (r.ok && hasContact) status = 'warn';
+    const expiresNote = expires.length === 0 ? 'Expires absent' : expires.length > 1 ? `${expires.length} Expires fields (RFC 9116 requires exactly one)` : !expiresValid ? `Expires is not a valid RFC 3339 date: ${snippet(expires[0], 60)}` : expired ? `Expires ${expires[0]} is in the past` : `Expires ${expires[0]}`;
     checks.push(check(
-      'gv-security-txt', 'governance', 12, 'security.txt publishes a vulnerability disclosure contact', status,
+      'gv-security-txt', 'governance', 12, 'security.txt publishes a Contact and an unexpired Expires field', status,
       [`GET /.well-known/security.txt → HTTP ${r.status}${r.error ? ` (${r.error})` : ''}.`,
-        r.ok ? `Contact field: ${hasContact ? 'present' : 'absent'}` : null],
-      'Publish /.well-known/security.txt with a Contact field and an Expires date.',
+        r.ok ? `Contact field: ${hasContact ? 'present' : 'absent'}; ${expiresNote}` : null],
+      'Publish /.well-known/security.txt with a Contact field and exactly one valid, future-dated Expires field (RFC 9116).',
       'rfc9116',
     ));
   }
