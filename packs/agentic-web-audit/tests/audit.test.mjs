@@ -455,6 +455,48 @@ test('expired security.txt and default-src fallback are handled', () => {
   assert.equal(c('ar-mcp-auth').status, 'pass', 'resource plus authorization server must pass');
 });
 
+test('verifier boundary regressions: none with wildcard, date formats, A2A types, metadata URLs, heading start, zoom', () => {
+  const missing = { status: 404, ok: false, body: '' };
+  const ctx = {
+    home: {
+      finalUrl: 'https://example.com/', status: 200,
+      headers: { 'content-security-policy': "script-src 'none' * 'unsafe-eval'" },
+    },
+    html: '<html lang="en"><head><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.1"></head><body><h3>Starts at h3</h3><h1>Later</h1><h2>Section</h2></body></html>',
+    css: '', cssCorpus: '', linkedCssCount: 0,
+    artifacts: {
+      llms: missing, robots: missing,
+      agentCard: { status: 200, ok: true, body: JSON.stringify({
+        name: 'Card', description: 'd', version: '1.0.0', capabilities: {},
+        defaultInputModes: [42], defaultOutputModes: [null],
+        supportedInterfaces: [{ url: 'https://example.com/a2a', protocolBinding: 'JSONRPC', protocolVersion: '1.0.0' }],
+        skills: [{ id: 's', name: 'S', description: 'D', tags: [42] }],
+      }) },
+      oauthMeta: missing,
+      securityTxt: { status: 200, ok: true, body: 'Contact:\nExpires: 12/31/2099\n' },
+    },
+  };
+  const checks = runChecks(ctx, { mcpUrl: 'https://example.com/mcp', mcpProbe: { status: 401, wwwAuthenticate: 'Bearer resource_metadata="not a URL"' } });
+  const c = (id) => checks.find((x) => x.id === id);
+  assert.equal(c('gv-csp').status, 'fail', "'none' mixed with wildcard/unsafe-eval must fail");
+  assert.equal(c('ar-a2a-card').status, 'warn', 'non-string mode/tag members must not pass');
+  assert.equal(c('ar-mcp-endpoint').status, 'warn', 'relative resource_metadata must not pass');
+  assert.equal(c('hc-headings').status, 'warn', 'outline starting at h3 must warn');
+  assert.equal(c('hc-mobile-viewport').status, 'pass', 'maximum-scale=1.1 must not trigger a zoom warning');
+  assert.equal(c('gv-security-txt').status, 'warn', 'US date format and empty Contact must not pass');
+
+  const strict = runChecks({
+    ...ctx,
+    home: { finalUrl: 'https://example.com/', status: 200, headers: {} },
+    html: '<html lang="en"><body><h1>A</h1><h2>B</h2></body></html>',
+    artifacts: {
+      ...ctx.artifacts,
+      securityTxt: { status: 200, ok: true, body: 'Contact: mailto:security@example.invalid\nExpires: 2099-12-31T23:59:59Z\n' },
+    },
+  });
+  assert.equal(strict.find((x) => x.id === 'gv-security-txt').status, 'pass', 'valid RFC 3339 Contact+Expires must pass');
+});
+
 test('escapeHtml neutralises all five HTML characters', () => {
   assert.equal(escapeHtml(`<script a="b">'&`), '&lt;script a=&quot;b&quot;&gt;&#39;&amp;');
 });

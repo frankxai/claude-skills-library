@@ -145,12 +145,11 @@ function cspScriptAssessment(policy) {
   const directives = parseCsp(policy);
   const script = directives.get('script-src') ?? directives.get('default-src');
   if (!script) return { ok: false, reason: 'no script-src or default-src directive' };
-  if (script.includes("'none'")) return { ok: true, reason: "script-src 'none'" };
-  const permissive = script.filter((t) => t === '*' || t === 'http:' || t === 'https:' || t === 'data:' || t === 'blob:' || t.includes('*') || t === "'unsafe-inline'" || t === "'unsafe-eval'");
+  const effective = script.filter((t) => t !== "'none'");
+  if (effective.length === 0) return { ok: true, reason: "script-src 'none'" };
+  const permissive = effective.filter((t) => t === '*' || t === 'http:' || t === 'https:' || t === 'data:' || t === 'blob:' || t.includes('*') || t === "'unsafe-inline'" || t === "'unsafe-eval'");
   if (permissive.length) return { ok: false, reason: `permissive script source(s): ${permissive.join(' ')}` };
-  const sources = script.filter(Boolean);
-  if (!sources.length) return { ok: false, reason: 'empty script allowlist' };
-  return { ok: true, reason: `script restricted to: ${sources.slice(0, 5).join(' ')}` };
+  return { ok: true, reason: `script restricted to: ${effective.slice(0, 5).join(' ')}` };
 }
 
 function permissionsPolicyAssessment(pp) {
@@ -172,36 +171,45 @@ export function validateAgentCard(card) {
   if (!card || typeof card !== 'object' || Array.isArray(card)) return { errors: ['not a JSON object'] };
   const errors = [];
   const text = (v) => typeof v === 'string' && v.trim().length > 0;
+  const stringList = (v) => Array.isArray(v) && v.length > 0 && v.every(text);
   if (!text(card.name)) errors.push('name');
   if (!text(card.description)) errors.push('description');
   if (!text(card.version)) errors.push('version');
   if (!card.capabilities || typeof card.capabilities !== 'object' || Array.isArray(card.capabilities)) errors.push('capabilities');
-  if (!Array.isArray(card.defaultInputModes) || card.defaultInputModes.length === 0) errors.push('defaultInputModes');
-  if (!Array.isArray(card.defaultOutputModes) || card.defaultOutputModes.length === 0) errors.push('defaultOutputModes');
+  if (!stringList(card.defaultInputModes)) errors.push('defaultInputModes (non-empty string array)');
+  if (!stringList(card.defaultOutputModes)) errors.push('defaultOutputModes (non-empty string array)');
   if (!Array.isArray(card.supportedInterfaces) || card.supportedInterfaces.length === 0) {
     errors.push('supportedInterfaces');
   } else {
     for (const iface of card.supportedInterfaces) {
-      const valid = iface && typeof iface === 'object' && text(iface.url) && text(iface.protocolBinding) && text(iface.protocolVersion);
-      if (!valid) { errors.push('supportedInterfaces[] (url, protocolBinding, protocolVersion)'); break; }
+      let validUrl = false;
+      try { validUrl = new URL(iface?.url).protocol === 'https:' || new URL(iface.url).protocol === 'http:'; } catch { /* invalid */ }
+      const valid = iface && typeof iface === 'object' && text(iface.url) && validUrl && text(iface.protocolBinding) && text(iface.protocolVersion);
+      if (!valid) { errors.push('supportedInterfaces[] (absolute http(s) url, protocolBinding, protocolVersion)'); break; }
     }
   }
   if (!Array.isArray(card.skills)) {
     errors.push('skills');
   } else {
     for (const skill of card.skills) {
-      const valid = skill && typeof skill === 'object' && text(skill.id) && text(skill.name) && text(skill.description) && Array.isArray(skill.tags);
-      if (!valid) { errors.push('skills[] (id, name, description, tags)'); break; }
+      const valid = skill && typeof skill === 'object' && text(skill.id) && text(skill.name) && text(skill.description) && Array.isArray(skill.tags) && skill.tags.every(text);
+      if (!valid) { errors.push('skills[] (id, name, description, string tags)'); break; }
     }
   }
   return { errors };
 }
 
-// RFC 9728 §5.1: WWW-Authenticate must point at the metadata with a parseable resource_metadata URL.
+// RFC 9728 §5.1: WWW-Authenticate must point at the metadata with an absolute resource_metadata URL.
 function hasResourceMetadata(challenge, base) {
   const m = String(challenge || '').match(/resource_metadata\s*=\s*(?:"([^"]+)"|([^,\s]+))/i);
   if (!m) return false;
-  try { new URL(m[1] ?? m[2], base); return true; } catch { return false; }
+  try {
+    const url = new URL(m[1] ?? m[2]);
+    if (url.protocol === 'https:') return true;
+    if (url.protocol === 'http:' && isLoopback(url.hostname)) return true;
+    const baseUrl = new URL(base);
+    return url.protocol === 'http:' && isLoopback(baseUrl.hostname) && url.origin === baseUrl.origin;
+  } catch { return false; }
 }
 
 function snippet(text, max = 180) {
@@ -323,10 +331,10 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     }
     let status = 'pass';
     if (h1 === 0) status = 'fail';
-    else if (h1 > 1 || h2 === 0 || jump) status = 'warn';
+    else if (hs[0] !== 1 || h1 > 1 || h2 === 0 || jump) status = 'warn';
     checks.push(check(
       'hc-headings', 'human-craft', 8, 'Heading outline starts at h1 and skips no levels', status,
-      [`h1: ${h1}, h2: ${h2}, total headings: ${hs.length}.`, jump ? `level jump: ${jump}` : 'no skipped heading level'],
+      [`h1: ${h1}, h2: ${h2}, total headings: ${hs.length}.`, `first heading: ${hs.length ? `h${hs[0]}` : 'none'}`, jump ? `level jump: ${jump}` : 'no skipped heading level'],
       h1 === 0 ? 'Add one h1 that names the page topic and structure sections with h2.' : 'Keep a single h1, section the page with h2 headings and never skip a level.',
       'wcag22',
       { caveat: 'Static tag-order check for WCAG 1.3.1 and 2.4.6; it does not judge whether each heading describes its section.' },
@@ -415,7 +423,9 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
     const scale = viewport?.match(/initial-scale\s*=\s*([0-9.]+)/i)?.[1];
     const scaleValue = scale === undefined ? null : Number(scale);
     const scaleSane = scaleValue !== null && Number.isFinite(scaleValue) && scaleValue >= 1 && scaleValue <= 5;
-    const zoomBlocked = /user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0+)?\b/i.test(viewport || '');
+    const maxScaleRaw = viewport?.match(/maximum-scale\s*=\s*([0-9.]+)/i)?.[1];
+    const maxScale = maxScaleRaw === undefined ? null : Number(maxScaleRaw);
+    const zoomBlocked = /user-scalable\s*=\s*no/i.test(viewport || '') || (maxScale !== null && Number.isFinite(maxScale) && maxScale <= 1);
     let status = 'fail';
     if (viewport && /width\s*=\s*device-width/i.test(viewport)) status = scaleSane && !zoomBlocked ? 'pass' : 'warn';
     checks.push(check(
@@ -631,15 +641,17 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
   {
     const r = artifacts.securityTxt;
     const body = r.body || '';
-    const hasContact = /^\s*contact\s*:/im.test(body);
-    const expires = [...body.matchAll(/^\s*expires\s*:\s*(.+)$/gim)].map((m) => m[1].trim());
-    const expiresTime = expires.length === 1 ? Date.parse(expires[0]) : NaN;
+    const contact = body.match(/^\s*contact\s*:\s*(\S.*)$/im)?.[1]?.trim() || '';
+    const hasContact = contact.length > 0;
+    const expires = [...body.matchAll(/^\s*expires\s*:\s*(\S.*)$/gim)].map((m) => m[1].trim());
+    const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})$/;
+    const expiresTime = expires.length === 1 && RFC3339.test(expires[0]) ? Date.parse(expires[0]) : NaN;
     const expiresValid = expires.length === 1 && Number.isFinite(expiresTime);
     const expired = expiresValid && expiresTime <= Date.now();
     let status = 'fail';
     if (r.ok && hasContact && expiresValid && !expired) status = 'pass';
     else if (r.ok && hasContact) status = 'warn';
-    const expiresNote = expires.length === 0 ? 'Expires absent' : expires.length > 1 ? `${expires.length} Expires fields (RFC 9116 requires exactly one)` : !expiresValid ? `Expires is not a valid RFC 3339 date: ${snippet(expires[0], 60)}` : expired ? `Expires ${expires[0]} is in the past` : `Expires ${expires[0]}`;
+    const expiresNote = expires.length === 0 ? 'Expires absent' : expires.length > 1 ? `${expires.length} Expires fields (RFC 9116 requires exactly one)` : !RFC3339.test(expires[0]) ? `Expires is not an RFC 3339 date-time: ${snippet(expires[0], 60)}` : !expiresValid ? `Expires is not a valid date: ${snippet(expires[0], 60)}` : expired ? `Expires ${expires[0]} is in the past` : `Expires ${expires[0]}`;
     checks.push(check(
       'gv-security-txt', 'governance', 12, 'security.txt publishes a Contact and an unexpired Expires field', status,
       [`GET /.well-known/security.txt → HTTP ${r.status}${r.error ? ` (${r.error})` : ''}.`,
