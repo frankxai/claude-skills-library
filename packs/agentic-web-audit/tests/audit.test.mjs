@@ -495,6 +495,17 @@ test('verifier boundary regressions: none with wildcard, date formats, A2A types
     },
   });
   assert.equal(strict.find((x) => x.id === 'gv-security-txt').status, 'pass', 'valid RFC 3339 Contact+Expires must pass');
+
+  const vacant = runChecks({
+    ...ctx,
+    home: { finalUrl: 'https://example.com/', status: 200, headers: {} },
+    html: '<html lang="en"><body><h1>A</h1><h2>B</h2></body></html>',
+    artifacts: {
+      ...ctx.artifacts,
+      securityTxt: { status: 200, ok: true, body: 'Contact:\nExpires: 2099-12-31T23:59:59Z\n' },
+    },
+  });
+  assert.equal(vacant.find((x) => x.id === 'gv-security-txt').status, 'warn', 'vacant Contact with valid Expires must warn');
 });
 
 test('escapeHtml neutralises all five HTML characters', () => {

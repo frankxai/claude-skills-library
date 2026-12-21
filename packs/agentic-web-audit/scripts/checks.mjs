@@ -641,9 +641,9 @@ export function runChecks(ctx, { mcpUrl = null, mcpProbe = null } = {}) {
   {
     const r = artifacts.securityTxt;
     const body = r.body || '';
-    const contact = body.match(/^\s*contact\s*:\s*(\S.*)$/im)?.[1]?.trim() || '';
+    const contact = body.match(/^[ \t]*contact[ \t]*:[ \t]*(\S.*)$/im)?.[1]?.trim() || '';
     const hasContact = contact.length > 0;
-    const expires = [...body.matchAll(/^\s*expires\s*:\s*(\S.*)$/gim)].map((m) => m[1].trim());
+    const expires = [...body.matchAll(/^[ \t]*expires[ \t]*:[ \t]*(\S.*)$/gim)].map((m) => m[1].trim());
     const RFC3339 = /^\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[Zz]|[+-]\d{2}:\d{2})$/;
     const expiresTime = expires.length === 1 && RFC3339.test(expires[0]) ? Date.parse(expires[0]) : NaN;
     const expiresValid = expires.length === 1 && Number.isFinite(expiresTime);
