@@ -23,7 +23,7 @@ Ask who authorised the review and pass their words to `--authorized`; they are
 printed in the report. Never fill it in for someone else.
 
 Flags: `--out <dir>` (default `.site-review`), `--max-pages <1-8>` (default 5),
-`--budget <seconds>` (default 150; use 300 for five pages of a live site),
+`--budget <seconds>` (default 240, shared by looking at the pages and using them; use 450 for five pages of a live site),
 `--axe <axe.min.js>`. Exit 0 report written, 2 refused or bad usage, 3 could not
 review. Needs Playwright in the project (`PLAYWRIGHT_CHROMIUM_EXECUTABLE` picks a
 Chromium). Contrast, unnamed buttons, links that look like text and the zoom

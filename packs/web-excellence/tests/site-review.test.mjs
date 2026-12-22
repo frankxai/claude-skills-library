@@ -16,7 +16,7 @@ import { CHECKS, skillPath } from '../skills/site-review/catalog.mjs';
 import { makePlan, priority } from '../skills/site-review/plan.mjs';
 import { checkReading, readingFindings, packMarkdown } from '../skills/site-review/reading.mjs';
 import { renderHtml, toJson } from '../skills/site-review/report.mjs';
-import { addressKind, checkTarget, resolveAllowed, startFilterProxy } from '../skills/site-review/guard.mjs';
+import { addressKind, checkTarget, proxyPort, resolveAllowed, startFilterProxy } from '../skills/site-review/guard.mjs';
 import { localAllowed, parseArgs } from '../skills/site-review/review.mjs';
 import { safeToRequest, plain } from '../skills/site-review/collect.mjs';
 import { launch, loadPlaywright } from '../skills/site-review/browser.mjs';
@@ -207,6 +207,16 @@ describe('plan', () => {
       finding({ id: 'dead-control', severity: 4 }),
     ]);
     assert.deepEqual(plan.findings.map((f) => f.id), ['dead-control', 'read-offer-1', 'axe-label-content-name-mismatch']);
+  });
+
+  test('a doubt about the offer comes before text that is hard to read, and both after what stops a visitor', () => {
+    const plan = makePlan([
+      finding({ id: 'contrast', severity: 3, count: 30, pages: ['1', '2', '3'] }),
+      finding({ id: 'mouse-only', severity: 3 }),
+      finding({ id: 'read-contradiction-1', severity: 3, stops: 2, basis: 'read' }),
+      finding({ id: 'dead-control', severity: 4 }),
+    ]);
+    assert.deepEqual(plan.first, ['dead-control', 'read-contradiction-1', 'contrast']);
   });
 
   test('readings of equal weight keep the order the reader gave them', () => {
@@ -783,5 +793,50 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
       assert.deepEqual(tried, []);
       assert.equal(notRun.length, 4);
     } finally { server.closeAllConnections(); server.close(); }
+  });
+
+  test('a control the clock did not let Tab reach is not called unreachable', async () => {
+    const { createServer } = await import('node:http');
+    // Every focus change takes long enough that the time ends before the last link.
+    const html = `<!doctype html><title>x</title>${Array.from({ length: 80 }, (_, i) => `<p><a href="#a${i}">Link ${i}</a></p>`).join('')}<script>document.addEventListener('focusin', () => { const t = performance.now(); while (performance.now() - t < 60); });</script>`;
+    const server = createServer((req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end(html));
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      const { tried } = await tryOut({ launch, url: `http://127.0.0.1:${server.address().port}/`, allowLocal: true, budgetMs: 12_000 });
+      assert.deepEqual(tried.filter((t) => t.fault), []);
+    } finally { server.closeAllConnections(); server.close(); }
+  });
+
+  test('choices moved through with the arrow keys are not called mouse-only, loose ones are', async () => {
+    const { createServer } = await import('node:http');
+    const style = '<style>[role=option],.loose{cursor:pointer;padding:8px}</style>';
+    const pages = {
+      '/list': `${style}<div role="listbox" tabindex="0" aria-activedescendant="a"><div role="option" id="a">Red</div><div role="option" id="b">Blue</div></div><a href="#x">Next</a>`,
+      '/combo': `${style}<input role="combobox" aria-label="Colour" aria-controls="box"><div role="listbox" id="box"><div role="option">Red</div></div><a href="#x">Next</a>`,
+      '/loose': `${style}<div class="loose" onclick="1">Red</div><a href="#x">Next</a>`,
+    };
+    const server = createServer((req, res) => res.writeHead(200, { 'content-type': 'text/html' }).end(`<!doctype html><title>x</title>${pages[req.url] ?? ''}`));
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      const faults = await Promise.all(Object.keys(pages).map(async (path) => (await tryOut({ launch, url: `http://127.0.0.1:${server.address().port}${path}`, allowLocal: true, budgetMs: 25_000 })).tried.filter((t) => t.fault === 'mouse-only').length));
+      assert.deepEqual(faults, [0, 0, 1]);
+    } finally { server.closeAllConnections(); server.close(); }
+  });
+
+  test('using several pages shares one time limit', async () => {
+    const { createServer } = await import('node:http');
+    const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.write('<!doctype html><p>Still loading'); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const snapshot = { pages: Array.from({ length: 5 }, (_, i) => ({ url: `http://127.0.0.1:${server.address().port}/${i}` })), shots: {}, notRun: [] };
+    const from = Date.now();
+    try {
+      await usePages(snapshot, { launch, allowLocal: true, totalMs: 18_000 });
+      assert.ok(Date.now() - from < 28_000, `${Date.now() - from}ms`);
+      assert.equal(snapshot.notRun.length, 20);
+    } finally { server.closeAllConnections(); server.close(); }
+  });
+
+  test('an outgoing proxy on its usual port is found', () => {
+    assert.deepEqual(['http://p.example', 'http://p.example:80', 'https://p.example', 'http://p.example:3128'].map((u) => proxyPort(new URL(u))), [80, 80, 443, 3128]);
   });
 });
