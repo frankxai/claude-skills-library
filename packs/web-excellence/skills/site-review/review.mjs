@@ -7,7 +7,7 @@
 //   node review.mjs merge --out .site-review   (after writing reading/reading.json)
 //
 // Options: --out <dir> (default .site-review)  --max-pages <1-8, default 5>
-//          --budget <seconds, default 150>     --axe <path to axe.min.js>
+//          --budget <seconds, default 240>     --axe <path to axe.min.js>
 // Exit: 0 report written, 2 refused or bad usage, 3 could not review.
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -26,7 +26,7 @@ import { serveHtml } from './use.mjs';
 const USAGE = 'usage: review.mjs (--url <url> [--authorized "<who>"] [--allow-local] | --html <file>) [--out dir] [--max-pages n] [--budget seconds] [--axe path]';
 
 export function parseArgs(argv) {
-  const opts = { out: '.site-review', 'max-pages': '5', budget: '150' };
+  const opts = { out: '.site-review', 'max-pages': '5', budget: '240' };
   const flags = new Set(['allow-local', 'help']);
   const known = new Set(['url', 'html', 'authorized', 'out', 'max-pages', 'budget', 'axe', ...flags]);
   for (let i = 0; i < argv.length; i++) {
@@ -58,7 +58,7 @@ export const localAllowed = ({ allowLocal, targetIsLocal }) => allowLocal && tar
 
 export async function review(opts) {
   const maxPages = Math.min(Math.max(Math.trunc(Number(opts['max-pages'] ?? 5)) || 1, 1), 8);
-  const budgetMs = Math.min(Math.max(Number(opts.budget ?? 150) || 150, 20), 900) * 1000;
+  const budgetMs = Math.min(Math.max(Number(opts.budget ?? 240) || 240, 20), 900) * 1000;
   let axe;
   try { axe = findAxe(opts.axe); } catch (err) { throw Object.assign(new Error(`cannot read axe-core: ${err.message}`), { exit: 2 }); }
 
@@ -73,8 +73,11 @@ export async function review(opts) {
       const target = await checkTarget(startUrl, { allowLocal, authorized: opts.authorized }).catch((err) => { throw Object.assign(err, { exit: 2 }); });
       allowLocal = localAllowed({ allowLocal, targetIsLocal: target.local });
     }
-    const snapshot = await collect({ launch, startUrl, mode, authorized: opts.authorized, allowLocal, maxPages: mode === 'html' ? 1 : maxPages, budgetMs, axe, log: (m) => console.error(m) });
-    await usePages(snapshot, { launch, allowLocal, only: mode === 'html' ? new URL(startUrl).host : undefined });
+    // One budget for both passes: two thirds to look at the pages, the rest to use them.
+    const from = Date.now();
+    const snapshot = await collect({ launch, startUrl, mode, authorized: opts.authorized, allowLocal, maxPages: mode === 'html' ? 1 : maxPages, budgetMs: budgetMs * 0.66, axe, log: (m) => console.error(m) });
+    await usePages(snapshot, { launch, allowLocal, only: mode === 'html' ? new URL(startUrl).host : undefined, totalMs: Math.max(from + budgetMs - Date.now(), 6000) });
+    snapshot.durationMs = Date.now() - from;
     if (mode === 'html') snapshot.source = resolve(opts.html);
     const plan = makePlan(runChecks(snapshot));
     return { snapshot, plan };

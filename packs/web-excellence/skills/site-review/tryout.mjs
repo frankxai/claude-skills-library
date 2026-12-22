@@ -274,25 +274,28 @@ async function sendForms(page, at, add, url, blocked) {
 /** Controls a mouse can use that Tab never reaches. */
 async function walkKeys(page, at, add) {
   const reached = new Set();
-  let last = null;
+  let last = null, toTheEnd = false;
   await page.evaluate(() => { window.__tryKeys = new Set(); document.addEventListener('focusin', (e) => { for (let n = e.target; n; n = n.parentElement) window.__tryKeys.add(n); (e.target.labels ?? []).forEach((l) => window.__tryKeys.add(l)); }, true); document.activeElement?.blur(); });
   for (let i = 0; i < 120 && Date.now() < at; i++) {
     await page.keyboard.press('Tab');
     const id = await page.evaluate(() => { const el = document.activeElement; return !el || el === document.body ? null : window.__try.selector(el); });
-    if (!id && i > 3) break;
+    if (!id && i > 3) { toTheEnd = true; break; }
     // A date field has several Tab stops of its own.
-    if (id && id !== last && reached.has(id)) break;
+    if (id && id !== last && reached.has(id)) { toTheEnd = true; break; }
     last = id;
-    reached.add(id);
+    if (id) reached.add(id);
   }
-  if (reached.size >= 118) return;
+  // Stopped by the clock, or focus never moved: what was not reached yet says nothing.
+  if (!toTheEnd || !reached.size) return;
   const missed = await page.evaluate(() => {
     const { shown, label, selector } = window.__try;
     const keys = window.__tryKeys;
+    // A list or menu keeps one Tab stop and moves through its choices with the arrow keys, sometimes from another element.
+    const arrows = (el) => { const box = el.closest('[role=listbox], [role=menu], [role=menubar], [role=tree], [role=grid], [role=radiogroup], [role=tablist], [role=toolbar]'); return !!box && (keys.has(box) || (!!box.id && [...document.querySelectorAll('[aria-controls], [aria-owns]')].some((c) => keys.has(c) && `${c.getAttribute('aria-controls')} ${c.getAttribute('aria-owns')}`.split(/\s+/).includes(box.id)))); };
     return [...document.querySelectorAll('button, a, [role=button], [role=radio], [role=checkbox], [role=option], [role=tab], [onclick], input, select, textarea, label, div, span, li')]
       .filter((el) => shown(el) && getComputedStyle(el).cursor === 'pointer' && getComputedStyle(el.parentElement).cursor !== 'pointer' && !keys.has(el) && !el.disabled && !el.closest('[inert], [aria-hidden=true]'))
       // A label belongs to its field; a radio group has one Tab stop for all its choices; a card may hold the real link.
-      .filter((el) => !(el.tagName === 'LABEL' && el.control && keys.has(el.control)) && !(el.type === 'radio' || el.closest('label')?.control?.type === 'radio') && !keys.has(el.closest('label')?.control) && ![...el.querySelectorAll('*')].some((c) => keys.has(c)) && !(el.getAttribute('role') === 'tab' && [...el.parentElement.children].some((c) => keys.has(c))))
+      .filter((el) => !arrows(el) && !(el.tagName === 'LABEL' && el.control && keys.has(el.control)) && !(el.type === 'radio' || el.closest('label')?.control?.type === 'radio') && !keys.has(el.closest('label')?.control) && ![...el.querySelectorAll('*')].some((c) => keys.has(c)) && !(el.getAttribute('role') === 'tab' && [...el.parentElement.children].some((c) => keys.has(c))))
       .slice(0, 6).map((el) => ({ selector: selector(el), name: label(el) }));
   });
   if (missed.length) await add({ kind: 'keyboard', fault: 'mouse-only', name: missed[0].name, selector: missed[0].selector, did: 'went through the page with the Tab key only', got: `never reached ${quote(missed.map((m) => m.name))}, although a mouse can press ${missed.length === 1 ? 'it' : 'them'}` });
@@ -334,9 +337,11 @@ export async function tryOut({ launch, url, allowLocal = false, only, budgetMs =
 }
 
 /** Use every reviewed page and keep the results in the snapshot. `atOnce` limits how many browsers run side by side. */
-export async function usePages(snapshot, { launch, allowLocal, only, budgetMs = 40_000, atOnce = 3 }) {
+export async function usePages(snapshot, { launch, allowLocal, only, budgetMs = 40_000, totalMs = Infinity, atOnce = 3 }) {
   const [first, ...others] = snapshot.pages;
   if (!first) return;
+  // The first page goes alone and the others in groups; every turn gets an equal part of what is left.
+  budgetMs = Math.min(budgetMs, totalMs / (1 + Math.ceil(others.length / atOnce)));
   // What the start page remembers, such as a basket, goes along to the other pages.
   const results = [await tryOut({ launch, url: first.url, allowLocal, only, budgetMs })];
   for (let i = 0; i < others.length; i += atOnce) {

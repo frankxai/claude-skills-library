@@ -17,6 +17,9 @@ for (const [net, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], 
 for (const [net, bits] of [['::', 96], ['::1', 128], ['64:ff9b::', 96], ['64:ff9b:1::', 48], ['100::', 64], ['2001::', 32],
   ['2001:db8::', 32], ['2002::', 16], ['fc00::', 7], ['fe80::', 10], ['fec0::', 10], ['ff00::', 8]]) forbidden.addSubnet(net, bits, 'ipv6');
 
+/** `new URL` drops a port that is the protocol's own. */
+export const proxyPort = (via) => Number(via.port) || (via.protocol === 'https:' ? 443 : 80);
+
 export function addressKind(ip) {
   const family = isIP(ip) === 4 ? 'ipv4' : 'ipv6';
   const mapped = ip.match(/^::ffff:(.+)$/i);
@@ -120,7 +123,7 @@ export async function startFilterProxy({ allowLocal = false, upstream, only, res
       };
       if (upstream && !target.loopback) {
         const via = new URL(upstream);
-        const socket = track(connect(Number(via.port), via.hostname, () => {
+        const socket = track(connect(proxyPort(via), via.hostname, () => {
           const auth = via.username ? `Proxy-Authorization: Basic ${Buffer.from(`${decodeURIComponent(via.username)}:${decodeURIComponent(via.password)}`).toString('base64')}\r\n` : '';
           socket.write(`CONNECT ${req.url} HTTP/1.1\r\nHost: ${req.url}\r\n${auth}\r\n`);
           socket.once('data', (chunk) => {

@@ -36,9 +36,15 @@ export function contentProbe() {
     let moving = false;
     for (let n = el; n && n !== document.body; n = n.parentElement) moving ||= ['fixed', 'sticky'].includes(getComputedStyle(n).position);
     if (moving) continue;
+    // Lines cut off by a box around them, such as a text shortened to four lines, are not on screen.
+    let top = -Infinity, bottom = Infinity;
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      if (getComputedStyle(n).overflowY === 'visible') continue;
+      const box = n.getBoundingClientRect(); top = Math.max(top, box.top); bottom = Math.min(bottom, box.bottom);
+    }
     for (const node of texts) {
       const range = document.createRange(); range.selectNodeContents(node);
-      for (const r of range.getClientRects()) if (r.width > 4 && r.height > 4) lines.push({ el, r });
+      for (const r of range.getClientRects()) if (r.width > 4 && r.height > 4 && r.top + r.height / 2 > top && r.top + r.height / 2 < bottom) lines.push({ el, r });
     }
   }
 
