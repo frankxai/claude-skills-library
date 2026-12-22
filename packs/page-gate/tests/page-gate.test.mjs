@@ -58,9 +58,9 @@ test('the report names every rule and fails on a page that breaks them all', () 
   for (const rule of RULES) assert.ok(report.includes(`| ${rule} |`));
 });
 
-test('the living-design-page skill ships a starting point that passes its own gate', () => {
-  const skill = readFileSync(new URL('../skills/living-design-page/SKILL.md', import.meta.url), 'utf8');
-  assert.match(skill, /^---\r?\nname: living-design-page\r?\ndescription: .{80,1024}\r?\n---\r?\n/);
+test('the page-gate skill ships a starting point that passes its own gate', () => {
+  const skill = readFileSync(new URL('../skills/page-gate/SKILL.md', import.meta.url), 'utf8');
+  assert.match(skill, /^---\r?\nname: page-gate\r?\ndescription: .{80,1024}\r?\n---\r?\n/);
   assert.doesNotMatch(skill, /\$\d/, 'the skill loader substitutes positional arguments');
   const css = /```css\r?\n([\s\S]*?)```/.exec(skill)[1];
   assert.deepEqual(html(css, COPY).findings, []);
@@ -364,14 +364,14 @@ test('coverage: CSS written in the browser, an empty shell and shadow markup fai
 
 test('coverage: a selector, condition or at-rule the gate cannot evaluate fails only when it guards a judged property', () => {
   const guarded = {
-    ':has()': 'section:has(img) p { font-size: 12px }',
+    ':lang()': 'section:lang(de) p { font-size: 12px }',
     '@container': '@container (min-width: 400px) { p { font-size: 12px } }',
     'an unknown media feature': '@media (min-resolution: 2dppx) { p { font-size: 12px } }',
     'unbuilt Tailwind': '.btn { @apply uppercase tracking-widest; }',
     ':lang()': 'p:lang(de) { letter-spacing: 1px }',
   };
   for (const [name, css] of Object.entries(guarded)) assert.deepEqual(errorsOf(html(`${SKY} ${css}`, '<p>Copy.</p>')), ['coverage'], name);
-  const harmless = 'section:has(img) { color: red } @container (min-width: 400px) { p { margin: 0 } } @media (min-resolution: 2dppx) { p { color: blue } }';
+  const harmless = 'section:lang(de) { color: red } @container (min-width: 400px) { p { margin: 0 } } @media (min-resolution: 2dppx) { p { color: blue } }';
   assert.deepEqual(html(`${SKY} ${harmless}`, '<p>Copy.</p>').findings, []);
 });
 
@@ -470,7 +470,7 @@ test('selectors: matching follows combinators, structure, attributes and logic',
   const { selectors } = parseSelectorList(tokenize('#m .a p:not(.x)::before, :where(#m) p').tokens);
   assert.deepEqual(selectors.map((s) => s.specificity), [[1, 2, 2], [0, 0, 1]]);
   assert.equal(selectors[0].pseudoElement, 'before');
-  assert.deepEqual(parseSelectorList(tokenize('a:has(b), c:lang(de), d||e').tokens).unsupported.length, 4);
+  assert.deepEqual(parseSelectorList(tokenize('a:has(b), c:lang(de), d||e').tokens).unsupported.length, 3);
 });
 
 test('values: lengths, colours, custom properties and media queries', () => {

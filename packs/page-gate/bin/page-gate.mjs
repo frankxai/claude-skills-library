@@ -30,6 +30,7 @@ import { parseCss, tokenize, lineIndex, trim } from '../lib/page-css.mjs';
 import { parseHtml, allText, wordsOf, describe, linksStylesheet } from '../lib/page-html.mjs';
 import { flatten, computeStyles, VIEWPORTS } from '../lib/page-cascade.mjs';
 import { fetchPage, isWeb } from '../lib/page-fetch.mjs';
+import { readConfig, CONFIG_NAME } from '../lib/page-config.mjs';
 import { checkDeclarations, checkSelectors, checkPage, checkStylesheet } from '../lib/page-rules.mjs';
 
 const PAGE_EXT = new Set(['.html', '.htm']);
@@ -348,10 +349,16 @@ export function main(argv) {
       return 2;
     } else targets.push(argv[i]);
   }
+  try {
+    off.push(...readConfig(process.cwd()).off);
+  } catch (error) {
+    process.stderr.write(`page-gate: ${CONFIG_NAME} could not be used: ${error.message}\n`);
+    return 2;
+  }
   const refused = off.find((rule) => rule === 'coverage' || ![...RULES, ...ADVISORY].includes(rule));
   if (refused) {
     const why = refused === 'coverage' ? 'coverage stays on; it is what makes PASS mean the page was read' : 'no such rule';
-    process.stderr.write(`page-gate: --off ${refused}: ${why}\n`);
+    process.stderr.write(`page-gate: cannot turn off "${refused}": ${why}\n`);
     return 2;
   }
   if (!targets.length) {

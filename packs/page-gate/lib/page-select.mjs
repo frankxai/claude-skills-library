@@ -21,6 +21,10 @@ const STRUCTURAL = new Set(['root', 'scope', 'first-child', 'last-child', 'only-
 
 const emptyCompound = () => ({ tag: null, id: null, classes: [], attrs: [], pseudos: [], nest: false });
 
+// Stands for the element :has() is written on; each argument is matched relative to it.
+const ANCHOR = { parts: [{ comb: null, compound: { ...emptyCompound(), pseudos: [{ name: 'anchor' }] } }], specificity: [0, 0, 0] };
+let anchor = null;
+
 // Collects the tokens of a function or bracket body, leaving the cursor after its closer.
 function body(tokens, start, closer) {
   const out = [];
@@ -116,6 +120,10 @@ function parseComplex(tokens, parents, unsupported) {
       } else if (args && (key === 'host' || key === 'host-context')) {
         // Matches only from inside a shadow root, which the gate reports on its own.
         begin().pseudos.push({ name: 'host' });
+      } else if (args && key === 'has' && !args.some((t) => t.type === 'delim' && t.value === '&')) {
+        const list = parseSelectorList(args, [ANCHOR]);
+        unsupported.push(...list.unsupported);
+        begin().pseudos.push({ name: 'has', list: list.selectors, seen: new WeakMap() });
       } else if (args && LOGICAL.has(key)) {
         const list = parseSelectorList(args, null);
         unsupported.push(...list.unsupported);
@@ -205,8 +213,27 @@ function matchNth({ a, b }, position) {
   return Number.isInteger(steps) && steps >= 0;
 }
 
+const descendants = (el) => elementChildren(el).flatMap((child) => [child, ...descendants(child)]);
+
+// The markup never changes while it is judged, so each element's answer is kept.
+function matchHas(el, pseudo) {
+  if (pseudo.seen.has(el)) return pseudo.seen.get(el);
+  const outer = anchor;
+  anchor = el;
+  const found = pseudo.list.some((selector) => {
+    const inside = [' ', '>'].includes(selector.parts[1].comb);
+    const from = inside ? el : parentElement(el);
+    return Boolean(from) && descendants(from).some((candidate) => matches(candidate, selector));
+  });
+  anchor = outer;
+  pseudo.seen.set(el, found);
+  return found;
+}
+
 function matchPseudo(el, pseudo) {
   const { name } = pseudo;
+  if (name === 'has') return matchHas(el, pseudo);
+  if (name === 'anchor') return el === anchor;
   if (name === 'host') return false; // only matches from inside a shadow root
   if (STATE.has(name)) return true;
   if (name === 'is' || name === 'where') return pseudo.list.some((s) => matches(el, s));
