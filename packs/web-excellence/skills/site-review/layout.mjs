@@ -96,6 +96,9 @@ export async function scrollProbe() {
     if (s.visibility === 'hidden' || ['absolute', 'fixed'].includes(s.position) || box.width < 40 || box.height < 16 || el.innerText.trim().length < 20) continue;
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     await wait(900);
+    // A scene tied to scrolling shows its parts one after another, so look along the whole way past it.
+    const from = scrollY - innerHeight;
+    for (let i = 0; i < 16 && faded(el); i++) { scrollTo({ top: from + i * innerHeight * 0.25, behavior: 'instant' }); await wait(130); }
     if (faded(el)) invisible.push({ el, selector: selector(el), text: el.innerText.trim().slice(0, 100), rect: rect(el) });
   }
 
@@ -133,7 +136,7 @@ export async function scrollProbe() {
   }
   await go(0);
   if (header) { header.rect = rect(header.el); delete header.el; }
-  return { invisible: invisible.map(({ el, ...i }) => i), covered, header };
+  return { invisible: invisible.map(({ selector: at, text, rect: box }) => ({ selector: at, text, rect: box })), covered, header };
 }
 
 /** Links and buttons that may do nothing. Listeners are checked from outside the page. */

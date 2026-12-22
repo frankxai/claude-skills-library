@@ -183,7 +183,8 @@ const AREA = { legibility: 'visual', access: 'accessibility', offer: 'content', 
 export function readingFindings(accepted) {
   return accepted.map((r, i) => {
     const say = (a) => (a.quote ? `"${a.quote}"` : `<${a.found.tag}> ${a.found.text.slice(0, 60)}`);
-    const e = r.anchors[0]?.found ?? { page: r.page ?? '', viewport: 390, selector: 'body' };
+    // Folded text has no place on a screenshot, so show the side of the story that has one.
+    const e = (r.anchors.find((a) => a.found.shot && a.found.rect) ?? r.anchors[0])?.found ?? { page: r.page ?? '', viewport: 390, selector: 'body' };
     const used = r.tried ? `Tried: ${r.tried.did}. Result: ${r.tried.got}` : '';
     const value = [r.anchors.map(say).join(' against '), used].filter(Boolean).join('. ');
     const instances = r.anchors.map((a) => ({ page: a.found.page, selector: a.found.selector, value: say(a), viewports: [a.found.viewport] }));

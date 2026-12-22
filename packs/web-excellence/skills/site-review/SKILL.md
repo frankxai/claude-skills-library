@@ -102,7 +102,7 @@ These measured checks have no external standard; the report says so.
 | Check | Rule |
 |---|---|
 | `overflow` | The page is wider than the window. |
-| `clipped-text` | A box with hidden overflow cuts some lines of its own text, without ellipsis or line clamp. |
+| `clipped-text` | A box with hidden overflow cuts some lines of its own text, without ellipsis or line clamp, or hides columns of a table that cannot be scrolled. |
 | `text-overlap` | Two pieces of text in the page flow cover 30% or more of each other. |
 | `invisible-content` | Text in the flow is still at zero opacity after being scrolled to. |
 | `broken-image` | An image file did not load. |

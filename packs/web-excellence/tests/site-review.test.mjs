@@ -20,7 +20,7 @@ import { addressKind, checkTarget, resolveAllowed, startFilterProxy } from '../s
 import { localAllowed, parseArgs } from '../skills/site-review/review.mjs';
 import { safeToRequest, plain } from '../skills/site-review/collect.mjs';
 import { launch, loadPlaywright } from '../skills/site-review/browser.mjs';
-import { tryOut } from '../skills/site-review/tryout.mjs';
+import { tryOut, usePages } from '../skills/site-review/tryout.mjs';
 import { serve } from '../skills/site-review/bench/serve.mjs';
 import { openSite, serveHtml } from '../skills/site-review/use.mjs';
 
@@ -695,5 +695,50 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
       assert.ok(good.tried.some((t) => /Thank you, Zoë O'Neill/.test(t.got)), JSON.stringify(good.tried));
       assert.deepEqual([...bad.notRun, ...good.notRun], []);
     } finally { server.close(); }
+  });
+
+  test('what the program reports is complete: repeats, removals, long lists, a Sunday, a small phone and a remembered basket', async () => {
+    const page = (body, script) => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title><body>${body}<script>${script}</script>`;
+    const pages = {
+      '/': page(`<button id="menu">Menu</button><nav id="nav" hidden><p>Prices</p></nav><button id="veg">Vegetarian</button><p id="beef">Beef stew</p>
+        <button id="more">Opening times</button><div id="times" hidden>${Array.from({ length: 20 }, (_, i) => `<p>Line ${i}</p>`).join('')}</div>
+        <button id="buy">Add</button><button id="open">Book</button><div id="layer" role="dialog" hidden style="position:fixed;inset:0;background:#fff"><div style="height:700px">Details</div><button>Confirm</button></div>
+        <form id="f"><label>Day <input type="date" required></label><div><button type="button">10:00</button><button type="button">11:00</button></div><button>Send</button></form><p id="ok"></p><footer><p>Prices</p></footer>`,
+      `const $=(i)=>document.getElementById(i);$('menu').onclick=()=>$('nav').hidden=false;$('veg').onclick=()=>$('beef').hidden=true;$('more').onclick=()=>$('times').hidden=false;$('open').onclick=()=>$('layer').hidden=false;$('buy').onclick=()=>localStorage.basket='1';
+       let t='';for(const b of document.querySelectorAll('#f [type=button]'))b.onclick=()=>t=b.textContent;$('f').onsubmit=(e)=>{e.preventDefault();$('ok').textContent=t?'Booked at '+t:'Choose a time'};`),
+      '/basket': page('<p id="line"></p><label>Quantity <input type="number" id="q" min="1" max="4" value="1" hidden></label><p>Total £10</p>', `if(localStorage.basket){q.hidden=false;line.textContent='Tea £10';q.oninput=()=>line.textContent='Tea £'+q.value*10}`),
+    };
+    const { createServer } = await import('node:http');
+    const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(pages[req.url] ?? ''); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const origin = `http://127.0.0.1:${server.address().port}`;
+    const snapshot = { pages: [{ url: `${origin}/` }, { url: `${origin}/basket` }], shots: {}, notRun: [] };
+    try {
+      await usePages(snapshot, { launch, allowLocal: true });
+      const got = (name) => snapshot.tryout.find((t) => t.did.includes(name))?.got ?? JSON.stringify(snapshot.tryout);
+      assert.match(got('"Menu"'), /showed "Prices"/);
+      assert.match(got('"Vegetarian"'), /hid "Beef stew"/);
+      assert.match(got('"Opening times"'), /"Line 13" and 6 more lines/);
+      assert.match(got('"Book"'), /"Confirm" cannot be reached/);
+      assert.match(got('values of "Quantity"'), /2: "Tea £20" \(totals now: "Total £10"\)/);
+      const sent = snapshot.tryout.find((t) => t.did.startsWith('filled in'));
+      assert.match(sent.did, /Day: \d{4}-\d\d-\d\d, a Sunday/);
+      assert.match(sent.got, /Booked at 10:00/);
+    } finally { server.close(); }
+  });
+
+  test('table columns hidden on a phone are found, and a table that scrolls is fine', async () => {
+    const table = '<table style="width:900px"><tr><th>Plan</th><th>Solo</th><th>Team</th></tr><tr><td>Seats</td><td>1</td><td>4</td></tr></table>';
+    const found = (await reviewSite({ '/': page(`<div style="overflow:hidden">${table}</div><div style="overflow-x:auto">${table}</div>`) })).json.findings.filter((f) => f.id === 'clipped-text');
+    assert.equal(found[0]?.count, 1, JSON.stringify(found));
+    assert.match(found[0].evidence.value, /table columns cut off: .*Team/);
+  });
+
+  test('a scene that shows its text while scrolling is not called invisible', async () => {
+    const scene = `<div style="height:3000px"><section id="pin" style="position:sticky;top:0;height:600px"><p class="s" style="opacity:0">First step of the long scene, shown early</p><p class="s" style="opacity:0">Second step of the long scene, shown late</p></section></div><p style="opacity:0">This sentence really never becomes visible to anyone</p>
+      <script>const s=[...document.querySelectorAll('.s')];addEventListener('scroll',()=>{const at=scrollY/1100;s.forEach((e,i)=>e.style.opacity=Math.floor(at)===i?1:0)})</script>`;
+    const found = (await reviewSite({ '/': page(scene) })).json.findings.find((f) => f.id === 'invisible-content');
+    assert.equal(found?.count, 1, JSON.stringify(found?.instances));
+    assert.match(found.evidence.value, /really never/);
   });
 });

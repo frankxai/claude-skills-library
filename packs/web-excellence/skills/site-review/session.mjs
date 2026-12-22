@@ -5,13 +5,13 @@ import { lockWrites, startFilterProxy } from './guard.mjs';
 import { safeToRequest } from './collect.mjs';
 
 /** Returns { page, blocked, messages, close }; `page` is a Playwright page. */
-export async function openPage({ launch, url, width = 390, height = width < 600 ? 844 : 900, allowLocal = false, only }) {
+export async function openPage({ launch, url, width = 390, height = width < 600 ? 844 : 900, allowLocal = false, only, memory }) {
   let proxy, browser;
   const close = async () => { await browser?.close().catch(() => {}); await proxy?.close(); };
   try {
     proxy = await startFilterProxy({ allowLocal, upstream: only ? undefined : process.env.HTTPS_PROXY || process.env.https_proxy, only });
     browser = await launch({ proxy: { server: proxy.url, bypass: '<-loopback>' } });
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: 'block', acceptDownloads: false });
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: 'block', acceptDownloads: false, ...(memory ? { storageState: memory } : {}) });
     const blocked = [];
     const messages = [];
     await lockWrites(context, {

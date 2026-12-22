@@ -128,6 +128,16 @@ function probe(width) {
       }
     }
   }
+  // A table wider than a box that hides the rest and cannot be scrolled: whole columns are gone.
+  for (const table of document.querySelectorAll('table')) {
+    if (!visible(table)) continue;
+    let box = table.parentElement;
+    while (box && box !== document.body && getComputedStyle(box).overflowX === 'visible') box = box.parentElement;
+    if (!box || box === document.body || !['hidden', 'clip'].includes(getComputedStyle(box).overflowX) || flagged.has(box)) continue;
+    const edge = box.getBoundingClientRect().right;
+    const lost = [...(table.rows[0]?.cells ?? [])].filter((c) => c.getBoundingClientRect().right > edge + 8).map((c) => c.innerText.trim()).filter(Boolean);
+    if (lost.length) { flagged.add(box); clipped.push({ selector: selector(box), text: `table columns cut off: ${lost.join(', ')}`, rect: rect(box) }); }
+  }
 
   const textBlocks = [];
   for (const el of document.querySelectorAll('p, li, dd, td, blockquote, div')) {

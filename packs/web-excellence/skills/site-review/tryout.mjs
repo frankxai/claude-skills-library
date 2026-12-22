@@ -6,7 +6,11 @@
 import { openPage } from './session.mjs';
 
 const BROKEN = /\bNaN\b|\bundefined\b|\[object \w+\]|\bInfinity\b|Invalid Date/;
+const TOTAL = '\\b(sub ?total|total|totale|totaal|summe|gesamt|somme|suma)\\b';
 const RISKY = /log ?out|sign ?out|delete|remove account|unsubscribe|\bpay\b|buy now|checkout|place order/i;
+
+// What is left of a phone's screen between the bars of its browser.
+const SMALL_PHONE = 664;
 
 /** Correct details, written the way people write them. */
 const PEOPLE = {
@@ -21,7 +25,24 @@ const PEOPLE = {
 function helpers() {
   const shown = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) && el.getBoundingClientRect().width > 1 && el.getBoundingClientRect().height > 1;
   const label = (el) => (el.getAttribute('aria-label') || (el.getAttribute('aria-labelledby') ?? '').split(/\s+/).map((id) => id && document.getElementById(id)?.innerText).filter(Boolean).join(' ') || [...(el.labels ?? [])].map((l) => l.innerText).join(' ') || el.innerText || el.placeholder || el.closest('tr, li')?.innerText || el.name || el.tagName).replace(/\s+/g, ' ').trim().slice(0, 80);
-  const lines = () => new Set(document.body.innerText.split('\n').map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t.length > 1));
+  /** How often each piece of text is showing, so a menu entry that is also in the footer still counts as new. */
+  const lines = () => {
+    const count = new Map();
+    const add = (raw) => {
+      const t = raw.replace(/\s+/g, ' ').trim().slice(0, 160);
+      if (/[\p{L}\p{N}]/u.test(t)) count.set(t, (count.get(t) ?? 0) + 1);
+    };
+    const visit = (el) => {
+      if (el.matches('script, style, noscript, template, svg, select, textarea') || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
+      // "Total <b>£10</b>" is one piece; a box that also holds fields, buttons or paragraphs is not.
+      if (own.length && !el.querySelector('button, input, select, textarea, p, div, li, td, label, a')) return add(el.innerText);
+      own.forEach((n) => add(n.data));
+      for (const child of el.children) visit(child);
+    };
+    visit(document.body);
+    return count;
+  };
   const selector = (el) => {
     const parts = [];
     for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
@@ -35,9 +56,16 @@ function helpers() {
 }
 
 const before = (page) => page.evaluate(() => { window.__tryLines = window.__try.lines(); });
-/** Lines of text that were not on screen before. */
-const news = (page, max = 6) => page.evaluate((n) => [...window.__try.lines()].filter((t) => !window.__tryLines.has(t)).slice(0, n).map((t) => t.slice(0, 160)), max);
-const quote = (list) => (list.length ? list.map((t) => `"${t}"`).join(', ') : 'nothing changed on the page');
+/** What appeared and what went since `before`. */
+const news = (page) => page.evaluate(() => {
+  const was = window.__tryLines, now = window.__try.lines();
+  const more = (a, b) => [...a].filter(([t, n]) => n > (b.get(t) ?? 0)).map(([t]) => t);
+  return { showed: more(now, was), hid: more(was, now) };
+});
+const NONE = { showed: [], hid: [] };
+/** A cut list says so. Otherwise a reader takes what was left out for missing. */
+const quote = (list, max = 14) => list.slice(0, max).map((t) => `"${t}"`).join(', ') + (list.length > max ? ` and ${list.length - max} more lines` : '');
+const change = ({ showed, hid }) => [showed.length ? `showed ${quote(showed)}` : '', hid.length ? `hid ${quote(hid)}` : ''].filter(Boolean).join('; ') || 'no words appeared or disappeared';
 
 /** Anything that covers most of the window: can its last control be reached? */
 const layerFit = (page) => page.evaluate(async () => {
@@ -86,7 +114,7 @@ async function openThings({ page, messages }, at, add, url) {
     const missing = messages.find((m) => played && m.startsWith('answered') && m.endsWith(`: ${played}`));
     if (missing) await add({ kind: 'media', fault: 'dead-media', name: t.name, selector: t.selector, did: `pressed "${t.name}"`, got: `the site ${missing}, so nothing plays` });
     else if (fit?.cut) await add({ kind: 'layer', fault: 'cut-layer', name: t.name, selector: t.selector, did: `opened "${t.name}" on a phone`, got: `it is taller than the screen and does not scroll, so "${fit.control}" cannot be reached` });
-    else if (changed.length || played === null) await add({ kind: 'open', name: t.name, selector: t.selector, did: `pressed "${t.name}" on a phone`, got: changed.length ? `showed ${quote(changed)}` : 'nothing changed on the page' });
+    else if (changed.showed.length || changed.hid.length || played === null) await add({ kind: 'open', name: t.name, selector: t.selector, did: `pressed "${t.name}" on a phone`, got: change(changed) });
     await page.keyboard.press('Escape');
     if (fit) { await page.goto(url).catch(() => {}); await page.waitForTimeout(300); await page.evaluate(helpers); }
   }
@@ -116,10 +144,13 @@ async function tryOptions(page, at, add) {
       }, { s: f.selector, v: v.value, type: f.type });
       if (!done) break;
       await page.waitForTimeout(120);
-      const changed = await news(page, 3);
-      const broken = changed.find((t) => BROKEN.test(t));
+      const changed = await news(page);
+      const broken = changed.showed.find((t) => BROKEN.test(t));
       if (broken) { await add({ kind: 'option', fault: 'broken-result', name: f.name, selector: f.selector, did: `set "${f.name}" to "${v.text}"`, got: `the page shows "${broken}"` }); break; }
-      if (changed.length) seen.push(`${v.text}: ${quote(changed)}`);
+      if (changed.showed.length || changed.hid.length) {
+        const totals = await page.evaluate((re) => [...window.__try.lines().keys()].filter((t) => new RegExp(re, 'i').test(t) && /\d/.test(t)).slice(0, 4), TOTAL);
+        seen.push(`${v.text}: ${quote(changed.showed, 5) || 'no new words'}${totals.length ? ` (totals now: ${quote(totals)})` : ''}`);
+      }
     }
     // Put it back, so the next field is tried on its own.
     if (f.type === 'select' || f.type === 'number' || f.type === 'range') {
@@ -127,7 +158,7 @@ async function tryOptions(page, at, add) {
       const priced = await page.evaluate(() => /[€$£]\s?\d|\d\s?€/.test(document.querySelector('form, output, [aria-live]')?.innerText ?? '')).catch(() => false);
       if (!seen.length && priced && values.length > 1) await add({ kind: 'option', name: f.name, selector: f.selector, did: `tried ${values.map((v) => `"${v.text}"`).join(', ').slice(0, 200)} in "${f.name}"`, got: 'no price or other text on the page changed' });
     }
-    if (seen.length) await add({ kind: 'option', name: f.name, selector: f.selector, did: `tried the values of "${f.name}"`, got: seen.join('; ').slice(0, 500) });
+    if (seen.length) await add({ kind: 'option', name: f.name, selector: f.selector, did: `tried the values of "${f.name}"`, got: seen.join('; ').slice(0, 900) });
   }
 }
 
@@ -165,7 +196,13 @@ async function sendForms(page, at, add, url, blocked) {
           else if (/post ?code|postal|zip|plz|postleitzahl/.test(hint)) value = me.post;
           else if (/city|town|ort|stadt|plaats/.test(hint)) value = me.city;
           else if (/street|address|adress|straße|straat/.test(hint)) value = me.street;
-          else if (el.type === 'date') value = el.min || new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+          else if (el.type === 'date') {
+            // A Sunday two weeks on: the day a small business is most likely to be closed.
+            const day = new Date(Math.max(Date.now() + 14 * 864e5, Date.parse(el.min) || 0));
+            day.setUTCDate(day.getUTCDate() + ((7 - day.getUTCDay()) % 7));
+            value = day.toISOString().slice(0, 10);
+            if (el.max && value > el.max) value = el.max;
+          }
           else if (el.type === 'time') value = '10:00';
           else if (el.type === 'number' || el.type === 'range') value = String(Math.max(Number(el.min) || 0, 2));
           else if (el.type === 'url' || /website|web ?site/.test(hint)) value = 'example.com';
@@ -176,7 +213,15 @@ async function sendForms(page, at, add, url, blocked) {
           Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, value);
           el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); el.dispatchEvent(new Event('blur', { bubbles: true }));
           (window.__tryTyped ??= []).push({ s: window.__try.selector(el), v: el.value, n: window.__try.label(el) });
-          out.push(`${window.__try.label(el)}: ${el.tagName === 'SELECT' ? el.selectedOptions[0]?.text : value}`);
+          out.push(`${window.__try.label(el)}: ${el.tagName === 'SELECT' ? el.selectedOptions[0]?.text : el.type === 'date' ? `${value}, a ${new Date(value).toLocaleDateString('en', { weekday: 'long', timeZone: 'UTC' })}` : value}`);
+        }
+        // Choices made of buttons or boxes instead of fields: take the first of each group.
+        const groups = new Set();
+        for (const el of root?.querySelectorAll('button[type=button], [role=radio], [role=option], div, span, li') ?? []) {
+          const plain = !el.matches('button, [role]');
+          if (!window.__try.shown(el) || el.disabled || el.closest('label') || groups.has(el.parentElement) || (plain && getComputedStyle(el).cursor !== 'pointer') || el.querySelector('input, button, a')) continue;
+          if ([...el.parentElement.children].filter((c) => c.tagName === el.tagName).length < 2) continue;
+          groups.add(el.parentElement); el.click(); out.push(`${window.__try.label(el)} (chosen)`);
         }
         return out;
       }, { s: form.selector, people: PEOPLE });
@@ -189,12 +234,12 @@ async function sendForms(page, at, add, url, blocked) {
         const wiped = (window.__tryTyped ?? []).filter(({ s: at, v }) => document.querySelector(at)?.value !== v && !document.querySelector(at)?.value).map(({ n }) => n);
         const complaints = [...root.elements].filter((el) => el.willValidate && !root.noValidate && !el.validity.valid).map((el) => `${window.__try.label(el)}: ${el.validationMessage}`);
         button.click();
-        return { name: window.__try.label(button), wiped, complaints: complaints.slice(0, 6), off: button.disabled };
+        return { name: window.__try.label(button), wiped, complaints, off: button.disabled };
       }, form.selector).catch(() => null);
       if (!result?.name) break;
       await page.waitForTimeout(700);
       const moved = page.url().split('#')[0] !== url.split('#')[0];
-      const changed = moved ? [] : await news(page).catch(() => []);
+      const changed = moved ? NONE : await news(page).catch(() => NONE);
       // Some pages answer only by marking a field or moving to it.
       const marked = moved ? null : await page.evaluate((s) => {
         const root = document.querySelector(s);
@@ -206,7 +251,7 @@ async function sendForms(page, at, add, url, blocked) {
         result.wiped.length ? `after everything was filled in, these were empty again: ${quote(result.wiped)}` : '',
         result.off ? 'the button stays switched off' : '',
         result.complaints.length ? `the browser says ${quote(result.complaints)}` : '',
-        changed.length ? `the page shows ${quote(changed)}` : '',
+        changed.showed.length || changed.hid.length ? `the page ${change(changed)}` : '',
         !moved && marked ? `the page marks "${marked}"` : '',
         blocked.length > sentBefore ? 'the form tried to send (stopped here, so an error shown after this is ours, not the site’s)' : '',
       ].filter(Boolean).join('; ') || 'nothing happened and nothing was said';
@@ -244,7 +289,7 @@ async function walkKeys(page, at, add) {
 }
 
 /** Returns { tried, notRun }. Every step stops when the time is up. */
-export async function tryOut({ launch, url, allowLocal = false, only, budgetMs = 40_000 }) {
+export async function tryOut({ launch, url, allowLocal = false, only, budgetMs = 40_000, memory }) {
   const end = Date.now() + budgetMs;
   const tried = [];
   const notRun = [];
@@ -260,24 +305,28 @@ export async function tryOut({ launch, url, allowLocal = false, only, budgetMs =
     if (Date.now() > end - 3000) { notRun.push({ check: name, reason: 'time budget used up' }); return; }
     const at = Math.min(end, Date.now() + budgetMs * share);
     try {
-      s = await openPage({ launch, url, width, allowLocal, only });
+      s = await openPage({ launch, url, width, height: width < 600 ? SMALL_PHONE : 900, allowLocal, only, memory });
       await s.page.evaluate(helpers);
       await run(s, at);
       if (Date.now() > at) notRun.push({ check: `the rest of: ${name}`, reason: 'time budget used up' });
     } catch (err) { notRun.push({ check: name, reason: String(err.message).split('\n')[0].slice(0, 160) }); } finally { await s?.close(); }
   };
-  await part('opening menus, answers and dialogs', 390, 0.35, (s, at) => openThings(s, at, add, url));
+  let left;
+  await part('opening menus, answers and dialogs', 390, 0.35, async (s, at) => { await openThings(s, at, add, url); left = await s.page.context().storageState(); });
   await part('options and calculators', 390, 0.2, (s, at) => tryOptions(s.page, at, add));
   await part('sending forms', 390, 0.35, (s, at) => sendForms(s.page, at, add, url, s.blocked));
   await part('using only the keyboard', 1440, 0.2, (s, at) => walkKeys(s.page, at, add));
-  return { tried, notRun };
+  return { tried, notRun, left };
 }
 
 /** Use every reviewed page and keep the results in the snapshot. `atOnce` limits how many browsers run side by side. */
 export async function usePages(snapshot, { launch, allowLocal, only, budgetMs = 40_000, atOnce = 3 }) {
-  const results = [];
-  for (let i = 0; i < snapshot.pages.length; i += atOnce) {
-    results.push(...await Promise.all(snapshot.pages.slice(i, i + atOnce).map((p) => tryOut({ launch, url: p.url, allowLocal, only, budgetMs }))));
+  const [first, ...others] = snapshot.pages;
+  if (!first) return;
+  // What the start page remembers, such as a basket, goes along to the other pages.
+  const results = [await tryOut({ launch, url: first.url, allowLocal, only, budgetMs })];
+  for (let i = 0; i < others.length; i += atOnce) {
+    results.push(...await Promise.all(others.slice(i, i + atOnce).map((p) => tryOut({ launch, url: p.url, allowLocal, only, budgetMs, memory: results[0].left }))));
   }
   snapshot.tryout = results.flatMap((r, i) => r.tried.map(({ image, ...t }, n) => {
     if (image) snapshot.shots[`tried-${i}-${n}`] = image;
