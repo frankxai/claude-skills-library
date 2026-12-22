@@ -43,7 +43,7 @@ This proves RTK shrinks command output. It does not prove an agent finishes a ta
 
 [microsoft/TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT, [arXiv 2610.22732](https://arxiv.org/abs/2610.22732)) works on a different cost from RTK: facts a repository's sessions keep rediscovering, tools they never use, and turns stuck in a loop. Its authors report 18.4–30.9% lower mean cost on SWE-Bench tasks. That is their measurement; this pack has none yet.
 
-`scripts/economizer.mjs` installs it at one reviewed commit and writes these settings before the plugin first runs. It does not vendor the code. It builds a self-contained copy with only the `SessionStart` and `SessionEnd` hooks, so nothing runs per tool call.
+`scripts/economizer.mjs` installs it at one reviewed commit and writes these settings before the plugin first runs. It does not vendor the code. It builds a self-contained copy that runs only when a session starts: one hook adds the facts already learned, one learns from earlier sessions in the background. Nothing runs per tool call. The full plan, evidence and limits are in [TOKENECONOMIZER.md](TOKENECONOMIZER.md).
 
 Expect a small effect in this setup: repository facts are capped at 4 facts and 150 tokens per repository, and tool pruning only reports.
 
@@ -61,12 +61,7 @@ node scripts/economizer.mjs status
 node scripts/economizer.mjs uninstall --repo <dir> --apply
 ```
 
-Start with two or three repositories and launch sessions inside them. To measure, run the same task, commit, model and effort in paired fresh sessions, with the plugin absent in one arm, and compare billed tokens with `ledger compare`. Use at least 20 pairs.
-
-- Widen with `--everywhere`: at least 5% lower weighted cost, no drop in pass rate, no false fact.
-- Remove: an unexplained model call, outbound send or settings write, a false fact that causes a failure, or no saving after 20 pairs.
-
-Read the learned facts with `/tokeneconomizer:microskills` before trusting them. Upstream tested Claude Code up to 2.1.329, so check `/tokeneconomizer:status` after each Claude Code update. Do not install it on Codex from this pack. Grok Build also loads Claude Code plugins and is untested with this setup.
+Start with two or three repositories, read every learned fact before trusting it, and widen only on a measured saving. Run `status` after each Claude Code update: upstream tested up to 2.1.329. Do not install it on Codex from this pack.
 
 ## Context
 

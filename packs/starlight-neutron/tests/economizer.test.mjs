@@ -1,9 +1,11 @@
 import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { PIN, SAFE_SETTINGS, main, parseArgs, paths, writeSafeSettings } from '../scripts/economizer.mjs';
+import { PIN, SAFE_SETTINGS, main, parseArgs, paths, resolvePython, writeSafeSettings } from '../scripts/economizer.mjs';
 
 function sandbox(t) {
   const home = mkdtempSync(join(tmpdir(), 'economizer-'));
@@ -18,9 +20,11 @@ function fakeExec(calls, { head = PIN, dirty = '', source, home } = {}) {
   return (argv) => {
     calls.push({ argv, settingsWritten: home ? existsSync(paths({}, home).config) : false });
     if (argv[1] === 'clone') mkdirSync(join(source, '.git'), { recursive: true });
-    if (argv[0] === 'python') {
+    if (argv.includes('-c')) return PYTHON;
+    if (argv.some((a) => a.endsWith('build_plugin.py'))) {
       const hooks = join(argv.at(-1), 'tokeneconomizer', 'hooks');
       mkdirSync(hooks, { recursive: true });
+      mkdirSync(join(hooks, '..', 'scripts'), { recursive: true });
       const events = ['SessionStart', 'UserPromptSubmit', 'PostToolUse', 'Stop', 'SessionEnd'];
       const commands = join(argv.at(-1), 'tokeneconomizer', 'slash-commands');
       mkdirSync(commands, { recursive: true });
@@ -34,6 +38,7 @@ function fakeExec(calls, { head = PIN, dirty = '', source, home } = {}) {
 }
 
 const quiet = () => {};
+const PYTHON = process.platform === 'win32' ? 'C:\\Python\\python.exe' : '/usr/bin/python3';
 
 test('install needs exactly one target', () => {
   assert.equal(parseArgs(['install']), null);
@@ -61,7 +66,16 @@ test('install writes the safe settings before the plugin is enabled, in one repo
   const bundle = paths({}, home).bundle;
   assert.equal(plugin.argv[plugin.argv.indexOf('--marketplace') + 1], bundle);
   const manifest = JSON.parse(readFileSync(join(bundle, 'tokeneconomizer', 'hooks', 'hooks.json'), 'utf8'));
-  assert.deepEqual(Object.keys(manifest.hooks), ['SessionStart', 'SessionEnd']);
+  // No SessionEnd: Claude Code would cancel it after 1.5 s. Learning must not hold up the session either.
+  assert.deepEqual(Object.keys(manifest.hooks), ['SessionStart']);
+  const [inject, learn] = manifest.hooks.SessionStart.map((group) => group.hooks[0]);
+  assert.equal(inject.async, undefined);
+  assert.equal(learn.async, true);
+  for (const hook of [inject, learn]) {
+    assert.equal(hook.command, PYTHON);
+    for (const [key, value] of Object.entries(SAFE_SETTINGS)) assert.ok(hook.args.includes(`${key}=${value}`));
+  }
+  assert.ok(existsSync(join(bundle, 'tokeneconomizer', 'scripts', 'economizer_hook.py')));
   assert.match(readFileSync(join(bundle, 'tokeneconomizer', 'slash-commands', 'status.md'), 'utf8'), /^---\ndisable-model-invocation: true\n/);
 });
 
@@ -101,4 +115,19 @@ test('an unreadable settings file is left alone', (t) => {
   writeFileSync(file, '{ broken');
   assert.throws(() => writeSafeSettings(file));
   assert.equal(readFileSync(file, 'utf8'), '{ broken');
+});
+
+test('the Microsoft Store Python and an old Python are refused', () => {
+  const answers = { python: 'C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe', python3: '' };
+  assert.throws(() => resolvePython(([name]) => answers[name]), /no Python 3.10/);
+});
+
+// Grok loads Claude Code plugins too. The hook must stop before it imports the plugin, which is absent here.
+test('the hook does nothing when Grok starts it', (t) => {
+  const python = ['python3', 'python'].find((name) => spawnSync(name, ['-c', '']).status === 0);
+  if (!python) return t.skip('no Python');
+  const script = fileURLToPath(new URL('../scripts/economizer_hook.py', import.meta.url));
+  const res = spawnSync(python, ['-I', script, 'inject'], { env: { ...process.env, GROK_SESSION_ID: 'x' }, input: '{}', encoding: 'utf8' });
+  assert.equal(res.status, 0, res.stderr);
+  assert.equal(res.stdout.trim(), '{}');
 });

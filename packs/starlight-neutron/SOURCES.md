@@ -9,6 +9,7 @@ Nothing from these projects is vendored. They are dependencies you install yours
 | [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) | Terse output voice, memory-file compression, proxy | Apache-2.0 (3.0.0 and later) | 2026-10-12 | not installed |
 | [ccusage/ccusage](https://github.com/ccusage/ccusage) | Session token and cost reporting | MIT (LICENSE file; GitHub shows "other") | 2026-10-12 | 20.0.20 |
 | [mksglu/context-mode](https://github.com/mksglu/context-mode) | Sandboxed tool output (optional) | Elastic License 2.0 | 2026-10-12 | not installed |
+| [microsoft/TokenEconomizer](https://github.com/microsoft/TokenEconomizer) | Repository facts at session start (optional, `scripts/economizer.mjs`) | MIT | 2026-12-22 | commit 7cdeb26 |
 
 ## Ideas borrowed, with credit
 
