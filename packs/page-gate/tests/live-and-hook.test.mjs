@@ -100,7 +100,7 @@ test('selectors: :has() matches relative to its own element', () => {
   assert.equal(hits('section:has(~ section p)'), 'a');
   assert.equal(hits('section:not(:has(img))'), 'b');
   assert.equal(hits('section:has(main p)'), '', 'an ancestor outside the element does not count');
-  assert.equal(hits('main:has(section:has(img))'), 'm');
+  assert.equal(hits('main:has(section img)'), 'm');
   assert.equal(hits(':host'), '');
   assert.deepEqual(parseSelectorList(tokenize('a:has(#x .y, b)').tokens).selectors[0].specificity, [1, 1, 1]);
 });

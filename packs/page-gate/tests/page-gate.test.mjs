@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { runGate, renderMarkdown, main, RULES } from '../bin/page-gate.mjs';
 import { tokenize, parseCss, stringify } from '../lib/page-css.mjs';
 import { parseHtml, ownText, allText } from '../lib/page-html.mjs';
-import { parseSelectorList, matches } from '../lib/page-select.mjs';
+import { parseSelectorList, matches, withStates } from '../lib/page-select.mjs';
 import { evalLength, evalMedia, alphaOf, substituteVars, readBackground } from '../lib/page-values.mjs';
 
 const GATE = fileURLToPath(new URL('../bin/page-gate.mjs', import.meta.url));
@@ -465,7 +465,8 @@ test('selectors: matching follows combinators, structure, attributes and logic',
   assert.equal(find('p:not(.x):not(:first-of-type)'), '3');
   assert.equal(find(':is(section, aside) > p:first-of-type'), '1,4');
   assert.equal(find('[data-kind^="lead"], [lang|=en], [class~=x]'), 'T,2,3');
-  assert.equal(find('p:hover'), '1,2,3,4');
+  assert.equal(find('p:hover'), '', 'at rest nothing is hovered');
+  assert.equal(withStates(true, () => find('p:hover')), '1,2,3,4');
   assert.equal(find('main p:where(.x)'), '2');
   const { selectors } = parseSelectorList(tokenize('#m .a p:not(.x)::before, :where(#m) p').tokens);
   assert.deepEqual(selectors.map((s) => s.specificity), [[1, 2, 2], [0, 0, 1]]);

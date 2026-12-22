@@ -55,6 +55,9 @@ node bin/page-gate.mjs dist/ --root dist
 | `glass-nothing-behind` | a `backdrop-filter` pane is opaque, or has only flat colour behind it |
 | `coverage` | the gate could not read a stylesheet or resolve a value it had to judge |
 
+The page is judged at rest and again with every hover, focus, checked and open state on, so a rule
+that only applies on hover can neither hide a failure nor slip through.
+
 `coverage` is why a pass means something. A linter that skips what it cannot parse reports the
 broken page as clean; this one fails it and says what it could not read.
 
@@ -75,6 +78,12 @@ you work from:
 Set `"hook": false` to keep the command and drop the automatic check. `coverage` cannot be turned
 off.
 
+## Live sites
+
+It sends plain requests for the page and its stylesheets and nothing else. A page cannot point it at
+your own network: private and local addresses are refused, on redirects too, unless they are on the
+site you named. `node bin/page-gate.mjs http://localhost:3000` works.
+
 ## In CI
 
 The command exits 0 on pass, 1 on any error and 2 on a wrong call, and `--json` prints the findings
@@ -88,6 +97,7 @@ with file, line, viewport and fix.
 
 - It does not run scripts. Markup and styles they add are outside the check, and a page that is
   empty until a script runs fails `coverage`.
+- It takes `@supports` conditions as met unless they open with `not`.
 - It does not compute layout. "Behind" a pane means a painted ancestor, an earlier positioned
   layer, a shared grid cell, or a pinned pane.
 - It cannot tell you the page looks good. A page can pass every rule and still be dull.
@@ -104,7 +114,8 @@ node --test packs/page-gate/tests/*.test.mjs
 ```
 
 The suite covers the CSS tokenizer, the HTML tree, selector matching, the cascade and each rule,
-and reads a real site served on localhost for the live path.
+and reads a real site served on localhost for the live path. `false-pass.test.mjs` holds the pages
+that once passed and should not have.
 
 ## Paid packs
 
