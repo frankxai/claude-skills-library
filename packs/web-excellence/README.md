@@ -9,9 +9,9 @@ It is four things:
 1. **Eleven vendored skills** from the best public sources (Vercel, Emil Kowalski,
    nextlevelbuilder, arvindrk, Leonxlnx) — pinned to commits, re-syncable, MIT.
    See [SOURCES.md](SOURCES.md) for provenance and the assessment of each.
-2. **Ten native skills** that fill what none of them do: sequencing
+2. **Eleven native skills** that fill what none of them do: sequencing
    (`web-release-gate`), measurement (`core-web-vitals`), evidence
-   (`visual-proof`), dependency upkeep with a peer check (`web-steward`), and
+   (`visual-proof`), a measured and read review of a rendered site (`site-review`), dependency upkeep with a peer check (`web-steward`), and
    the GPU surface set: one governed shader or 3D surface per page with a
    probe that checks it (`gpu-surface`), a recipe per engine (`liquid-logo`,
    `shader-backdrop`, `liquid-glass`, `r3f-scene`), and one material and
@@ -254,9 +254,9 @@ packs/web-excellence/
 ├── claude-md-gpu.snippet.md   the GPU-only block, added beside a hand-written gate section
 ├── ci/                    the model-free linter + its workflow
 ├── hooks/                 the three hooks
-├── tests/                 test_hooks.py, peer-check.test.mjs, install-agents.test.mjs, gpu-scripts.test.mjs
+├── tests/                 test_hooks.py, peer-check.test.mjs, install-agents.test.mjs, gpu-scripts.test.mjs, site-review.test.mjs
 ├── agents/                3 agents — compiled in agentic-creator-os, never edited here
-└── skills/                21 skills — 11 vendored, 10 native
+└── skills/                22 skills — 11 vendored, 11 native
 ```
 
 Vendored skills are verbatim copies. Never hand-edit one — `sync-upstream.sh`

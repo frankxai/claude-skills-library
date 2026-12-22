@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kestrel Books does monthly bookkeeping for freelance designers for 120 EUR.">
+<title>Bookkeeping for freelance designers | Kestrel Books</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light; }
+  body { font: 17px/1.55 system-ui, sans-serif; margin: 0; padding: 20px; color: #17202a; background: #fff; }
+  main { max-width: 62ch; }
+  a { color: #0b4fa8; }
+  nav a { display: inline-block; padding: 8px 10px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 8px; top: 8px; background: #fff; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .cta { display: inline-block; padding: 14px 24px; background: #0b4fa8; color: #fff; border-radius: 6px; }
+  .rail { overflow-x: auto; display: flex; gap: 12px; }
+  .rail div { flex: 0 0 260px; border: 1px solid #ccd; padding: 12px; }
+  .ellipsis { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  img { max-width: 100%; height: auto; }
+  label { display: block; margin-top: 12px; }
+  input { font-size: 16px; padding: 10px; width: 100%; max-width: 320px; box-sizing: border-box; }
+  button { font-size: 16px; padding: 12px 20px; margin-top: 16px; background: #fff; color: #0b4fa8; border: 2px solid #0b4fa8; border-radius: 6px; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid #e08a00; outline-offset: 2px; }
+  small { font-size: 14px; }
+  header { position: sticky; top: 0; background: #fff; border-bottom: 1px solid #ccd; }
+  .card { position: relative; border: 1px solid #ccd; border-radius: 8px; padding: 14px; margin: 12px 0; }
+  .card a::after { content: ""; position: absolute; inset: 0; }
+  .card a:focus-visible { outline: none; }
+  .card:focus-within { outline: 3px solid #e08a00; }
+  .dot { width: 12px; height: 12px; border-radius: 6px; background: #0b4fa8; }
+  @media (prefers-reduced-motion: no-preference) {
+    .dot { animation: nudge 1.4s ease-in-out infinite alternate; }
+  }
+  @keyframes nudge { to { transform: translateX(20px) } }
+</style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header><nav aria-label="Main"><a href="#price">Pricing</a> <a href="#about">About Dana Ferrer</a> <a href="#proof">Client results</a> <a href="#contact">Contact</a></nav></header>
+  <main id="main">
+    <h1>Monthly bookkeeping for freelance designers</h1>
+    <p>Send your receipts once a month and get a finished set of books within five working days.</p>
+    <p><a class="cta" href="#contact">Book a 20 minute call</a></p>
+    <div class="dot" aria-hidden="true"></div>
+    <img src="/img/640x360.png" width="640" height="360" alt="A month of sorted receipts">
+    <h2 id="price">Pricing</h2>
+    <p>120 EUR per month. Cancel at any time. The terms are on <a href="#terms">this short page</a> and you can read them before you pay.</p>
+    <h2 id="proof">Client results</h2>
+    <div class="rail" tabindex="0" role="region" aria-label="Client examples">
+      <div>A type designer cut quarterly filing from two days to two hours.</div>
+      <div>An illustrator recovered four missed deductions.</div>
+      <div>A studio of two closed its year in January.</div>
+    </div>
+    <div class="card"><h3><a href="#about">How the monthly close works</a></h3><p>Three steps, written out, with the dates each one happens on.</p></div>
+    <h2 id="about">About Dana Ferrer</h2>
+    <p>Dana has kept books for small creative businesses since 2016.</p>
+    <p class="ellipsis" title="Registered office: 14 Long Lane, Ghent">Registered office: 14 Long Lane, Ghent, Belgium</p>
+    <h2 id="contact">Contact</h2>
+    <form action="/thanks" method="get">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email">
+      <button type="submit">Ask for a call</button>
+    </form>
+    <p id="terms"><small>Kestrel Books is a fictional company used as a test page.</small></p>
+    <span class="sr">Page ends here. This sentence is only for screen readers.</span>
+  </main>
+</body>
+</html>

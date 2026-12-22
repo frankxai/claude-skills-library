@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A small design studio that builds booking pages for yoga teachers.">
+<title>Northfield Studio</title>
+<style>
+  body { font-family: sans-serif; margin: 0; padding: 16px; color: #1a1a1a; background: #fff; }
+  p { font-size: 12px; max-width: 60ch; }
+  .promo { width: 720px; background: #eef; padding: 8px; }
+  .muted { color: #b8b8b8; font-size: 18px; }
+  .icons a { display: inline-block; width: 14px; height: 14px; background: #246; margin-right: 2px; font-size: 0; }
+  .nofocus { outline: none; box-shadow: none; }
+  .nofocus:focus, .nofocus:focus-visible { outline: none; }
+  .spin { width: 40px; height: 40px; background: #c33; animation: slide 2s linear infinite; }
+  @keyframes slide { from { transform: translateX(0) } to { transform: translateX(200px) } }
+  .cta { display: inline-block; padding: 14px 22px; background: #135; color: #fff; }
+  img { max-width: 100%; height: auto; }
+</style>
+</head>
+<body>
+  <p style="font-size:22px"><strong>Booking pages for yoga teachers</strong></p>
+  <a class="cta" href="#contact">Book a call</a>
+  <div class="promo" id="promo">Autumn offer: we set up your class calendar, payment link and reminder mails in one week.</div>
+  <p class="muted" id="muted">Trusted by teachers who would rather teach than fight with calendar software.</p>
+  <img id="hero" src="/img/600x300.png" width="600" height="300">
+  <p>We build one page that shows your classes, takes bookings and sends reminders. You keep your own domain and your own client list. Setup takes about a week and needs one short call with you.</p>
+  <p class="icons"><a id="ico1" href="#a">Instagram</a><a id="ico2" href="#b">Mail</a><a id="ico3" href="#c">Feed</a></p>
+  <p><button class="nofocus" id="nofocus" type="button">Show sample page</button></p>
+  <div class="spin" id="spin"></div>
+  <p><a id="generic1" href="/clean.html">Click here</a> to see a sample. <a id="generic2" href="/clean.html#proof">Read more</a></p>
+  <p><a id="dead" href="/prices-2019.html">Our old price list</a></p>
+  <p id="contact">Write to <a href="mailto:hello@northfield.example">hello@northfield.example</a>. About us: run by Mara Ilic since 2019. Pricing starts on request.</p>
+</body>
+</html>

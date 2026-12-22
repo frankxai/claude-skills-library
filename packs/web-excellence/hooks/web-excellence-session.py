@@ -43,6 +43,7 @@ PACK_SKILLS = [
     "liquid-glass",
     "r3f-scene",
     "material-system",
+    "site-review",
 ]
 
 # Repo-level design contracts, in precedence order. These beat the pack.

@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="Field recordings of rivers and forests, sold as downloads.">
+<title>River Tapes</title>
+<link rel="stylesheet" href="/blocking.css?delay=1800">
+<style>
+  img { max-width: 100%; height: auto; display: block; }
+  .clip { width: 200px; height: 20px; overflow: hidden; font-size: 16px; line-height: 20px; }
+  #late { min-height: 0; }
+</style>
+<script>
+  // Deliberate long task on the main thread.
+  addEventListener('DOMContentLoaded', () => setTimeout(() => { const end = Date.now() + 700; while (Date.now() < end); }, 50));
+  addEventListener('load', () => setTimeout(() => {
+    document.getElementById('late').innerHTML = '<div style="height:320px;background:#fd8">Late banner</div>';
+  }, 600));
+</script>
+</head>
+<body>
+  <div id="late"></div>
+  <h1>Field recordings of rivers and forests</h1>
+  <p>Forty recordings made by Jon Varga. Each download costs 9 EUR. <a href="mailto:jon@rivertapes.example">Contact Jon</a>.</p>
+  <img id="slowhero" src="/img/800x500.png?delay=3200" width="800" height="500" alt="A river between birch trees">
+  <div class="clip" id="clip">This description of the Danube recording is cut off after the first line and nobody can read the rest of it.</div>
+  <img id="heavy" src="/img/1200x900.png?noise=1" alt="Forest floor" style="width:240px">
+  <p><button id="noname" type="button" style="width:40px;height:40px"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="8"/></svg></button></p>
+  <script>console.error('player failed to initialise'); </script>
+</body>
+</html>
