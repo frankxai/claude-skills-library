@@ -172,6 +172,9 @@ describe('checks', () => {
     ];
     const found = runChecks(s);
     assert.deepEqual(found.map((f) => [f.id, f.severity]).sort(), [['axe-button-name', 4], ['contrast', 3]]);
+    // The owner of the site reads these, so they are not the rule's own wording.
+    assert.equal(found.find((f) => f.id === 'axe-button-name').title, 'Some buttons have no name');
+    assert.ok(found.every((f) => !/axe-core/.test(f.fix)));
     assert.equal(found[0].source.package, 'axe-core@4.14.1');
   });
 });

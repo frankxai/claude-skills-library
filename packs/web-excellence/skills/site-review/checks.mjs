@@ -164,16 +164,29 @@ export function runChecks(snapshot) {
   return group(hits, snapshot.axeVersion);
 }
 
+// The accessibility rules most sites break, in words the owner of the site can act on: title, why, fix.
+const AXE_PLAIN = {
+  'color-contrast': ['Text is hard to read against its background', 'Low contrast text disappears on a phone outdoors and for people with low vision.', 'Darken the text or lighten the background to at least 4.5:1 (3:1 for large text).'],
+  'label-content-name-mismatch': ['Some buttons or links are announced differently from what they show', 'People who control a site by voice say the words they see. When the hidden label (aria-label) differs, nothing happens.', 'Remove the aria-label, or start it with the words shown on the button or link.'],
+  'button-name': ['Some buttons have no name', 'A screen reader only says "button", so blind visitors cannot tell what it does.', 'Put text in the button, or add an aria-label that says what it does.'],
+  'link-name': ['Some links have no name', 'A screen reader only says "link", so blind visitors cannot tell where it goes.', 'Put text in the link, add an aria-label, or give the image inside it alternative text.'],
+  'link-in-text-block': ['Links inside text can only be told apart by colour', 'People who do not see the colour difference miss the link.', 'Underline links that sit inside a paragraph.'],
+  'html-has-lang': ['The page does not say which language it is in', 'Screen readers may read it with the wrong pronunciation.', 'Add the language to the html tag, for example lang="en".'],
+  'document-title': ['The page has no title', 'The browser tab and search results have nothing to show.', 'Add a title that names the page and the business.'],
+  'meta-viewport': ['Visitors cannot zoom in on a phone', 'People who need larger text cannot read the page.', 'Remove user-scalable=no and maximum-scale from the viewport tag.'],
+  'frame-title': ['Embedded content has no title', 'A screen reader cannot say what the embedded video, map or form is.', 'Add a title to each iframe that says what it contains.'],
+};
+
 function axeMeta(hit, axeVersion) {
-  const contrast = hit.check === 'contrast';
+  const [title, why, fix] = AXE_PLAIN[hit.axe.id] ?? [hit.axe.help, 'This makes the page harder to use with a screen reader, a keyboard or a voice.', `Give your developer this rule name, which explains the repair: "${hit.axe.id}" (axe-core).`];
   return {
     category: 'accessibility',
-    title: contrast ? 'Text is hard to read against its background' : hit.axe.help,
+    title,
     effort: 'S',
     slug: 'web-design-guidelines',
     source: axeSource(axeVersion ?? 'unknown', hit.axe.help),
-    why: contrast ? 'Low contrast text disappears on a phone outdoors and for people with low vision.' : hit.axe.description,
-    fix: contrast ? 'Darken the text or lighten the background to at least 4.5:1 (3:1 for large text).' : `Follow the axe-core rule "${hit.axe.id}" for each element listed.`,
+    why,
+    fix,
   };
 }
 
