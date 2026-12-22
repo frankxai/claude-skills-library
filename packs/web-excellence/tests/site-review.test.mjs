@@ -768,4 +768,17 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
       assert.match(all, /anna\.maria\+site@example\.com.*Thank you/);
     } finally { server.close(); }
   });
+
+  test('using a page that never finishes loading keeps to the time budget', async () => {
+    const { createServer } = await import('node:http');
+    const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.write('<!doctype html><p>Still loading'); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const from = Date.now();
+    try {
+      const { tried, notRun } = await tryOut({ launch, url: `http://127.0.0.1:${server.address().port}/`, allowLocal: true, budgetMs: 8000 });
+      assert.ok(Date.now() - from < 20_000, `${Date.now() - from}ms`);
+      assert.deepEqual(tried, []);
+      assert.equal(notRun.length, 4);
+    } finally { server.closeAllConnections(); server.close(); }
+  });
 });

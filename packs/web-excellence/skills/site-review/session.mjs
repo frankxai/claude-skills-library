@@ -5,7 +5,7 @@ import { lockWrites, startFilterProxy } from './guard.mjs';
 import { safeToRequest } from './collect.mjs';
 
 /** Returns { page, blocked, messages, close }; `page` is a Playwright page. */
-export async function openPage({ launch, url, width = 390, height = width < 600 ? 844 : 900, allowLocal = false, only, memory }) {
+export async function openPage({ launch, url, width = 390, height = width < 600 ? 844 : 900, allowLocal = false, only, memory, limitMs = 30_000 }) {
   let proxy, browser;
   const close = async () => { await browser?.close().catch(() => {}); await proxy?.close(); };
   try {
@@ -24,13 +24,14 @@ export async function openPage({ launch, url, width = 390, height = width < 600 
     page.on('pageerror', (e) => messages.push(`script error: ${e.message.split('\n')[0]}`));
     page.on('response', (r) => { if (r.status() >= 400) messages.push(`answered ${r.status()}: ${r.url()}`); });
     page.setDefaultTimeout(8000);
+    page.setDefaultNavigationTimeout(limitMs);
     // Sound is often played by an element that is never put in the page.
     await page.addInitScript(() => {
       window.__played = [];
       const play = HTMLMediaElement.prototype.play;
       HTMLMediaElement.prototype.play = function (...a) { if (!window.__played.includes(this)) window.__played.push(this); return play.apply(this, a); };
     });
-    const response = await page.goto(url, { waitUntil: 'load', timeout: 30_000 });
+    const response = await page.goto(url, { waitUntil: 'load', timeout: limitMs });
     if (response?.status() >= 400) throw new Error(`the site answered ${response.status()}`);
     // Buttons of script-built pages work only once their code has arrived.
     await page.waitForLoadState('networkidle', { timeout: 4000 }).catch(() => {});

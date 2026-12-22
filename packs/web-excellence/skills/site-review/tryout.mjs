@@ -300,7 +300,7 @@ async function walkKeys(page, at, add) {
 
 /** Returns { tried, notRun }. Every step stops when the time is up. */
 export async function tryOut({ launch, url, allowLocal = false, only, budgetMs = 40_000, memory }) {
-  const end = Date.now() + budgetMs;
+  let end = Date.now() + budgetMs;
   const tried = [];
   const notRun = [];
   let s;
@@ -312,14 +312,18 @@ export async function tryOut({ launch, url, allowLocal = false, only, budgetMs =
     if (image) t.image = { ...s.page.viewportSize(), data: image.toString('base64') };
   };
   const part = async (name, width, share, run) => {
-    if (Date.now() > end - 3000) { notRun.push({ check: name, reason: 'time budget used up' }); return; }
+    if (Date.now() > end - 3000) { notRun.push({ check: name, reason: end ? 'time budget used up' : 'the page did not open' }); return; }
     const at = Math.min(end, Date.now() + budgetMs * share);
     try {
-      s = await openPage({ launch, url, width, height: width < 600 ? SMALL_PHONE : 900, allowLocal, only, memory });
+      s = await openPage({ launch, url, width, height: width < 600 ? SMALL_PHONE : 900, allowLocal, only, memory, limitMs: Math.min(15_000, Math.max(end - Date.now(), 3000)) });
       await s.page.evaluate(helpers);
       await run(s, at);
       if (Date.now() > at) notRun.push({ check: `the rest of: ${name}`, reason: 'time budget used up' });
-    } catch (err) { notRun.push({ check: name, reason: String(err.message).split('\n')[0].slice(0, 160) }); } finally { await s?.close(); }
+    } catch (err) {
+      // A page that does not open once will not open for the other parts either.
+      if (!s) end = 0;
+      notRun.push({ check: name, reason: String(err.message).split('\n')[0].slice(0, 160) });
+    } finally { await s?.close(); s = undefined; }
   };
   let left;
   await part('opening menus, answers and dialogs', 390, 0.35, async (s, at) => { await openThings(s, at, add, url); left = await s.page.context().storageState(); });

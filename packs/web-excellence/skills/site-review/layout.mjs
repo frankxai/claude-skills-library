@@ -182,8 +182,10 @@ export async function withoutHandlers(cdp, candidates) {
   const CLICK = /^(click|mousedown|mouseup|pointerdown|pointerup|touchstart|touchend)$/;
   const out = [];
   for (const c of candidates) {
-    const { result } = await cdp.send('Runtime.evaluate', {
-      expression: `(() => { const chain = []; for (let n = document.querySelector(${JSON.stringify(c.selector)}); n; n = n.parentNode) chain.push(n); chain.push(window); return chain.some((n) => n.onclick) ? [] : chain; })()`,
+    const { result: page } = await cdp.send('Runtime.evaluate', { expression: 'document' });
+    const { result } = await cdp.send('Runtime.callFunctionOn', {
+      objectId: page.objectId, arguments: [{ value: c.selector }],
+      functionDeclaration: 'function (selector) { const chain = []; for (let n = this.querySelector(selector); n; n = n.parentNode) chain.push(n); chain.push(window); return chain.some((n) => n.onclick) ? [] : chain; }',
     });
     const { result: props } = await cdp.send('Runtime.getProperties', { objectId: result.objectId, ownProperties: true });
     const nodes = props.filter((p) => /^\d+$/.test(p.name) && p.value?.objectId);
