@@ -22,6 +22,7 @@ const TABLE_SCOPE = new Set(['table', 'template', 'html']);
 const ROW_SCOPE = new Set(['tr', 'table', 'template', 'html']);
 const SELECT_SCOPE = new Set(['select', 'datalist', 'template', 'html']);
 const SECTIONS = ['thead', 'tbody', 'tfoot'];
+const HEAD_CONTENT = new Set(['base', 'link', 'meta', 'title', 'style', 'script', 'noscript', 'template']);
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', mdash: '—', ndash: '–',
   hellip: '…', copy: '©', rarr: '→', larr: '←', middot: '·', bull: '•', times: '×' };
@@ -90,7 +91,17 @@ export function parseHtml(text) {
 
   const top = () => stack[stack.length - 1];
   const inForeign = () => stack.some((e) => FOREIGN.has(e.tag));
-  const addText = (value, pos) => { if (value) top().children.push({ text: value, parent: top(), pos }); };
+  // </head> is optional: the first thing that cannot live in the head ends it.
+  function endHead(tag) {
+    const at = stack.findIndex((e) => e.tag === 'head');
+    if (at < 0 || stack.some((e) => e.tag === 'template')) return;
+    if (tag === 'body' || (at === stack.length - 1 && !HEAD_CONTENT.has(tag))) stack.length = at;
+  }
+  const addText = (value, pos) => {
+    if (!value) return;
+    if (value.trim()) endHead('#text');
+    top().children.push({ text: value, parent: top(), pos });
+  };
   // Pops up to and including the nearest open `tag`, unless a scope boundary is met first.
   function closeTo(tag, scope) {
     for (let k = stack.length - 1; k > 0; k -= 1) {
@@ -111,7 +122,7 @@ export function parseHtml(text) {
   }
   function open(tag, attrs, pos, selfClosing) {
     const foreign = inForeign();
-    if (!foreign) impliedEnds(tag);
+    if (!foreign) { endHead(tag); impliedEnds(tag); }
     const el = { tag, attrs, children: [], parent: top(), pos };
     top().children.push(el);
     const leaf = foreign || FOREIGN.has(tag) ? selfClosing : VOID.has(tag);
@@ -222,9 +233,11 @@ export function allText(el) {
 export const wordsOf = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
 
 // The element just before `el` among its siblings, or null when text stands between them.
-export function previousElement(el) {
+// Siblings for which `skip` is true are looked past.
+export function previousElement(el, skip = () => false) {
   const siblings = el.parent?.children ?? [];
   for (let k = siblings.indexOf(el) - 1; k >= 0; k -= 1) {
+    if (siblings[k].tag && skip(siblings[k])) continue;
     if (siblings[k].tag) return siblings[k];
     if (siblings[k].text.trim()) return null;
   }

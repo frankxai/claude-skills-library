@@ -24,11 +24,13 @@
 // a shared grid cell, or a pinned or top-layer pane.
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { join, resolve, dirname, relative, extname } from 'node:path';
-import { parseCss, tokenize, lineIndex, trim } from '../lib/page-css.mjs';
+import { parseCss, tokenize, lineIndex, stringify, trim } from '../lib/page-css.mjs';
 import { parseHtml, allText, wordsOf, describe, linksStylesheet } from '../lib/page-html.mjs';
-import { flatten, computeStyles, VIEWPORTS } from '../lib/page-cascade.mjs';
+import { flatten, computeStyles, layerName, VIEWPORTS } from '../lib/page-cascade.mjs';
+import { withStates } from '../lib/page-select.mjs';
+import { decodeText } from '../lib/page-text.mjs';
+import { isMain } from '../lib/page-main.mjs';
 import { fetchPage, isWeb } from '../lib/page-fetch.mjs';
 import { readConfig, CONFIG_NAME } from '../lib/page-config.mjs';
 import { checkDeclarations, checkSelectors, checkPage, checkStylesheet } from '../lib/page-rules.mjs';
@@ -40,6 +42,7 @@ const SKIP_DIRS = new Set(['node_modules', 'dist-ssr', 'coverage']);
 const FONT_HOSTS = new Set(['fonts.googleapis.com', 'fonts.bunny.net', 'use.typekit.net', 'api.fontshare.com', 'rsms.me']);
 const CSS_AT_RUNTIME = /cdn\.tailwindcss\.com|@tailwindcss\/browser|@unocss\/runtime|\btwind\b/i;
 const IMPORT_DEPTH = 8;
+const WHEN_ENGAGED = ' (once something is hovered, focused, checked or open)';
 export const RULES = ['no-uppercase', 'caps-text', 'tracked-label', 'label-above-heading', 'body-text-16', 'glass-nothing-behind', 'coverage'];
 const ADVISORY = ['tracked-text', 'small-text'];
 export const FIXES = {
@@ -57,10 +60,14 @@ const key = (file) => (isWeb(file) ? file : process.platform === 'win32' ? resol
 
 function collector() {
   const found = new Map();
-  const add = (finding, viewport) => {
-    const id = [finding.rule, finding.level, finding.file, finding.line, finding.detail].join('\u0001');
-    if (!found.has(id)) found.set(id, { ...finding, at: [] });
-    if (viewport && !found.get(id).at.includes(viewport)) found.get(id).at.push(viewport);
+  // `engaged` marks a finding from the pass with every state on. One the page also has at rest is
+  // already listed; one it only has then says so.
+  const add = ({ by, ...finding }, viewport, engaged = false) => {
+    const id = [finding.rule, finding.level, finding.file, finding.line, by ?? finding.detail].join('\u0001');
+    if (engaged && found.has(id)) return;
+    const entry = engaged ? `${id}\u0001engaged` : id;
+    if (!found.has(entry)) found.set(entry, { ...finding, detail: finding.detail + (engaged ? WHEN_ENGAGED : ''), at: [] });
+    if (viewport && !found.get(entry).at.includes(viewport)) found.get(entry).at.push(viewport);
   };
   return { add, list: () => [...found.values()] };
 }
@@ -94,7 +101,7 @@ function resolveReference(ctx, href, fromFile) {
   return { path };
 }
 
-// The target and media query of an @import prelude; layer() and supports() are dropped.
+// The target of an @import prelude, and what it puts the sheet under: a layer, conditions, or both.
 function importTarget(prelude) {
   const items = trim(prelude);
   const first = items[0];
@@ -106,18 +113,28 @@ function importTarget(prelude) {
     rest = items.slice(items.findIndex((t) => t.type === ')') + 1);
   }
   const media = [];
+  const parts = {};
+  let into = null;
   let depth = 0;
   for (const t of rest) {
-    const skipped = depth > 0 || (t.type === 'function' && ['layer', 'supports'].includes(t.value))
-      || (t.type === 'ident' && t.value.toLowerCase() === 'layer');
-    if (t.type === 'function' && (depth > 0 || ['layer', 'supports'].includes(t.value))) depth += 1;
-    else if (t.type === ')' && depth > 0) depth -= 1;
-    if (!skipped) media.push(t);
+    if (into) {
+      depth += t.type === 'function' || t.type === '(' ? 1 : t.type === ')' ? -1 : 0;
+      if (depth) into.push(t); else into = null;
+    } else if (t.type === 'function' && ['layer', 'supports'].includes(t.value.toLowerCase())) {
+      into = [];
+      parts[t.value.toLowerCase()] = into;
+      depth = 1;
+    } else if (t.type === 'ident' && t.value.toLowerCase() === 'layer') parts.layer = [];
+    else media.push(t);
   }
-  return { href, media: trim(media) };
+  const under = [];
+  if (trim(media).length) under.push({ kind: 'media', tokens: trim(media) });
+  if (parts.supports) under.push({ kind: 'supports', tokens: parts.supports });
+  if (parts.layer) under.push({ kind: 'layer', name: layerName(stringify(parts.layer)) });
+  return { href, under };
 }
 
-function loadSheet(ctx, { file, text, lineBase = 0, media = [], depth = 0 }) {
+function loadSheet(ctx, { file, text, lineBase = 0, context = [], depth = 0 }) {
   const parsed = parseCss(text);
   const lineOf = lineIndex(text);
   const line = (pos) => lineBase + lineOf(pos);
@@ -127,25 +144,36 @@ function loadSheet(ctx, { file, text, lineBase = 0, media = [], depth = 0 }) {
   }
   const sheets = [];
   for (const node of parsed.rules) {
-    if (node.type !== 'at' || node.name !== 'import') continue;
+    // Names layers ahead of the imports that fill them, so it has to keep its place.
+    if (node.type === 'at' && node.name === 'layer' && !node.block) { sheets.push({ file: name, rules: [node], line, context }); continue; }
+    if (node.type === 'at' && node.name === 'charset') continue;
+    // A browser ignores an @import that follows any other rule.
+    if (node.type !== 'at' || node.name !== 'import') break;
     const target = importTarget(node.prelude);
     const fail = (why) => ctx.add({ rule: 'coverage', level: 'error', file: name, line: line(node.pos), detail: `@import ${target.href ?? ''} ${why}` });
     if (!target.href) { fail('has no readable target'); continue; }
     const ref = resolveReference(ctx, target.href, file);
     if (ref.font) ctx.notes.add(`font stylesheet from ${ref.font} noted, not read`);
     else if (ref.blocked) fail(ref.blocked);
-    else sheets.push(...loadFile(ctx, ref.path, target.media.length ? [...media, target.media] : media, depth + 1, fail));
+    else sheets.push(...loadFile(ctx, ref.path, [...context, ...target.under], depth + 1, fail));
   }
-  sheets.push({ file: name, rules: parsed.rules, line, media });
+  sheets.push({ file: name, rules: parsed.rules, line, context });
   return sheets;
 }
 
-function loadFile(ctx, path, media, depth, fail) {
+// The text of a file, or null after `fail` has said why it cannot be read.
+function readText(ctx, path, fail) {
+  try { return ctx.io.read(path); } catch (error) { fail(error.message); return null; }
+}
+
+function loadFile(ctx, path, context, depth, fail) {
   if (ctx.importing.has(key(path))) return [];
   if (depth > IMPORT_DEPTH) { fail(`is nested more than ${IMPORT_DEPTH} imports deep`); return []; }
   ctx.loaded.add(key(path));
+  const text = readText(ctx, path, fail);
+  if (text === null) return [];
   ctx.importing.add(key(path));
-  const sheets = loadSheet(ctx, { file: path, text: ctx.io.read(path), media, depth });
+  const sheets = loadSheet(ctx, { file: path, text, context, depth });
   ctx.importing.delete(key(path));
   return sheets;
 }
@@ -156,7 +184,7 @@ function readPageSources(ctx, page, text) {
   const declarations = [];
   const scripts = { count: 0, generator: null };
   const coverage = (el, detail) => ctx.add({ rule: 'coverage', level: 'error', file: page.file, line: page.line(el.pos), detail });
-  const mediaOf = (el) => (el.attrs.media?.trim() ? [tokenize(el.attrs.media).tokens] : []);
+  const contextOf = (el) => (el.attrs.media?.trim() ? [{ kind: 'media', tokens: tokenize(el.attrs.media).tokens }] : []);
 
   for (const el of page.elements) {
     if (el.inert) continue;
@@ -164,14 +192,14 @@ function readPageSources(ctx, page, text) {
     if (el.tag === 'template' && (el.attrs.shadowrootmode ?? el.attrs.shadowroot) !== undefined) coverage(el, 'a declarative shadow root renders markup the gate does not read');
     if (el.tag === 'style' && ['', 'text/css'].includes((el.attrs.type ?? '').trim().toLowerCase()) && el.children[0]) {
       const body = el.children[0];
-      sheets.push(...loadSheet(ctx, { file: page.path, text: body.text, lineBase: page.line(body.pos) - 1, media: mediaOf(el) }));
+      sheets.push(...loadSheet(ctx, { file: page.path, text: body.text, lineBase: page.line(body.pos) - 1, context: contextOf(el) }));
     }
     if (linksStylesheet(el)) {
       const ref = resolveReference(ctx, el.attrs.href, page.path);
       const fail = (why) => coverage(el, `stylesheet ${el.attrs.href} ${why}`);
       if (ref.font) ctx.notes.add(`font stylesheet from ${ref.font} noted, not read`);
       else if (ref.blocked) fail(ref.blocked);
-      else sheets.push(...loadFile(ctx, ref.path, mediaOf(el), 0, fail));
+      else sheets.push(...loadFile(ctx, ref.path, contextOf(el), 0, fail));
     }
     if (el.tag === 'iframe' && el.attrs.src) ctx.notes.add(`${page.file}: <iframe src="${el.attrs.src}"> is a separate page; gate it on its own`);
     if (el.tag === 'script') {
@@ -191,7 +219,8 @@ function readPageSources(ctx, page, text) {
 }
 
 function gatePage(ctx, path) {
-  const text = ctx.io.read(path);
+  const text = readText(ctx, path, (why) => ctx.add({ rule: 'coverage', level: 'error', file: shown(path), line: 1, detail: `the page ${why}` }));
+  if (text === null) return;
   const { elements, issues } = parseHtml(text);
   const page = { path, file: shown(path), elements, line: lineIndex(text) };
   for (const issue of issues) {
@@ -217,9 +246,13 @@ function gatePage(ctx, path) {
     ctx.add({ rule: 'coverage', level: 'error', file: page.file, line: page.line(body.pos), detail: 'the body holds no text until a script runs; gate the rendered or prerendered HTML instead' });
   } else if (count) ctx.notes.add(`${page.file}: ${count} script(s) not run; markup and styles they add are outside the gate`);
 
-  for (const vp of VIEWPORTS) {
-    const computed = computeStyles(elements, flat, vp, (el) => sources.inline.get(el) ?? []);
-    checkPage(page, computed, (finding) => ctx.add(finding, vp.name));
+  for (const engaged of [false, true]) {
+    withStates(engaged, () => {
+      for (const vp of VIEWPORTS) {
+        const computed = computeStyles(elements, flat, vp, (el) => sources.inline.get(el) ?? []);
+        checkPage(page, computed, (finding) => ctx.add(finding, vp.name, engaged));
+      }
+    });
   }
 }
 
@@ -243,7 +276,7 @@ function walk(io, dir, out) {
 
 const stat = (path) => { try { return statSync(path); } catch { return null; } };
 const DISK = {
-  read: (path) => readFileSync(path, 'utf8'),
+  read: (path) => decodeText(readFileSync(path), { kind: SHEET_EXT.has(extname(path).toLowerCase()) ? 'css' : 'html' }).text,
   isFile: (path) => Boolean(stat(path)?.isFile()),
   isDir: (path) => Boolean(stat(path)?.isDirectory()),
   list: (dir) => readdirSync(dir),
@@ -297,7 +330,6 @@ export async function gate(targets, options = {}) {
   for (const target of urls) {
     try {
       const got = await fetchPage(target, {
-        fetchImpl: options.fetchImpl,
         isFont: (host) => FONT_HOSTS.has(host),
         importsOf: (parsed) => parsed.rules.filter((n) => n.type === 'at' && n.name === 'import')
           .map((n) => importTarget(n.prelude).href).filter(Boolean),
@@ -305,7 +337,7 @@ export async function gate(targets, options = {}) {
       for (const part of ['files', 'failed', 'finalOf']) for (const [k, v] of got[part]) web[part].set(k, v);
       web.finalOf.set(target, got.page);
     } catch (error) {
-      web.failed.set(target, `could not be read: ${error.cause?.code ?? error.message}`);
+      web.failed.set(target, `could not be read: ${error.message}`);
     }
   }
   return runGate(targets, { ...options, web: urls.length ? web : null });
@@ -376,7 +408,7 @@ export function main(argv) {
   return targets.some(isWeb) ? gate(targets, { root, off }).then(report) : report(runGate(targets, { root, off }));
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   // exitCode, not exit(): a long report on a pipe must finish writing.
   process.exitCode = await main(process.argv.slice(2));
 }

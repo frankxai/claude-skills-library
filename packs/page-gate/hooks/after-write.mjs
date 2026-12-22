@@ -4,10 +4,10 @@
 // Fails open: a crash, an odd payload or a broken config never gets in the way of the edit.
 
 import { existsSync } from 'node:fs';
-import { isAbsolute, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { isAbsolute, join } from 'node:path';
 import { runGate } from '../bin/page-gate.mjs';
 import { readConfig, CONFIG_NAME } from '../lib/page-config.mjs';
+import { isMain } from '../lib/page-main.mjs';
 
 const SHOWN = 12;
 
@@ -31,7 +31,7 @@ export function review(payload) {
   ].join('\n');
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   try {
     let input = '';
     for await (const chunk of process.stdin) input += chunk;

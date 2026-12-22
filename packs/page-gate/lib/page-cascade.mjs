@@ -3,8 +3,8 @@
 //
 // Honest limits, each reported instead of guessed: a media or container condition it cannot
 // evaluate, a selector it cannot match and a value it cannot resolve all surface as coverage
-// errors through the `unknown` fields. `!important` inside @layer is ordered like a normal
-// declaration; the reversed layer order for important declarations is not modelled.
+// errors through the `unknown` fields. An @supports condition is taken as met unless it opens
+// with `not`.
 
 import { stringify, trim } from './page-css.mjs';
 import { parseSelectorList, matches, compareSpecificity } from './page-select.mjs';
@@ -27,19 +27,34 @@ const GROUPING = new Set(['media', 'supports', 'layer', 'container', 'scope', 's
 const DESCRIPTOR = new Set(['font-face', 'keyframes', '-webkit-keyframes', '-moz-keyframes', 'property', 'page',
   'counter-style', 'font-feature-values', 'font-palette-values', 'view-transition', 'position-try', 'namespace',
   'charset', 'import', 'color-profile']);
-const UNLAYERED = Number.MAX_SAFE_INTEGER;
+// A layer's place is its path in the layer tree, closed by OWN for styles written straight in it:
+// they come after every layer nested inside. Styles in no layer sit at [OWN], after all layers.
+const OWN = Infinity;
+const UNLAYERED = [OWN];
+function compareLayers(a, b) {
+  const k = a.findIndex((place, i) => place !== b[i]);
+  return k < 0 ? 0 : a[k] - b[k];
+}
 
-// sheets: [{ file, rules, line(pos), media: [tokens] }]. Returns flat rules in cascade order, every
+// sheets: [{ file, rules, line(pos), context }]. `context` holds the conditions and layers the sheet
+// was imported under, outermost first. Returns flat rules in cascade order, every
 // declaration with its context (for checks that need no element), and structural issues.
 export function flatten(sheets) {
   const flat = [];
   const declarations = [];
   const issues = [];
-  const layers = new Map();
-  let anonymous = 0;
-  const layerIndex = (name) => {
-    if (!layers.has(name)) layers.set(name, layers.size);
-    return layers.get(name);
+  const layerTree = new Map();
+  // The path of the layer `names` below the layer `from`; layers are ordered by first mention.
+  const layerPath = (from, names) => {
+    const path = from.slice(0, -1);
+    let level = layerTree;
+    for (const place of path) level = [...level.values()][place].inner;
+    for (const name of names) {
+      if (!level.has(name)) level.set(name, { place: level.size, inner: new Map() });
+      path.push(level.get(name).place);
+      level = level.get(name).inner;
+    }
+    return [...path, OWN];
   };
 
   function record(sheet, decls, selectorText, ctx) {
@@ -81,10 +96,9 @@ export function flatten(sheets) {
         next.conds = [...ctx.conds, { kind: 'unreadable', name: node.name }];
       } else if (node.name === 'starting-style') next.conds = [...ctx.conds, { kind: 'never' }];
       else if (node.name === 'layer') {
-        const names = stringify(node.prelude).split(',').map((s) => s.trim()).filter(Boolean);
-        if (!node.block) { names.forEach(layerIndex); continue; }
-        anonymous += names.length ? 0 : 1;
-        next.layer = layerIndex(names[0] ?? `(anonymous ${anonymous})`);
+        const names = stringify(node.prelude).split(',').map(layerName).filter((name) => name.length);
+        if (!node.block) { for (const name of names) layerPath(ctx.layer, name); continue; }
+        next.layer = layerPath(ctx.layer, names[0] ?? [node]);
       }
       // Declarations written straight inside a grouping rule belong to the enclosing style rule.
       const judged = record(sheet,node.decls, ctx.parentText ?? `@${node.name}`, next);
@@ -97,11 +111,17 @@ export function flatten(sheets) {
   }
 
   for (const sheet of sheets) {
-    const conds = (sheet.media ?? []).map((tokens) => ({ kind: 'media', tokens }));
-    walk(sheet, sheet.rules, { conds, at: [], layer: UNLAYERED, parents: null, parentText: null, descriptor: false });
+    const context = sheet.context ?? [];
+    const conds = context.filter((item) => item.kind !== 'layer');
+    let layer = UNLAYERED;
+    // An unnamed layer is its own layer each time it is written, so the item itself is its name.
+    for (const item of context) if (item.kind === 'layer') layer = layerPath(layer, item.name.length ? item.name : [item]);
+    walk(sheet, sheet.rules, { conds, at: [], layer, parents: null, parentText: null, descriptor: false });
   }
   return { flat, declarations, issues };
 }
+
+export const layerName = (text) => text.trim().split('.').map((part) => part.trim()).filter(Boolean);
 
 // true, false, or a string naming why the rule's condition cannot be decided.
 export function applies(rule, vp) {
@@ -230,10 +250,37 @@ const SHORTHANDS = { font: ['font-size'], background: ['background-image', 'back
 function outranks(a, b) {
   if (a.important !== b.important) return a.important;
   if (a.inline !== b.inline) return a.inline;
-  if (a.layer !== b.layer) return a.layer > b.layer;
+  const layer = compareLayers(a.layer, b.layer);
+  // For important declarations the layer order runs backwards.
+  if (layer) return a.important ? layer < 0 : layer > 0;
   const spec = compareSpecificity(a.specificity, b.specificity);
   // Candidates are offered in source order, so on a full tie the later declaration wins.
   return spec !== 0 ? spec > 0 : a.order >= b.order;
+}
+
+// Custom properties as their element computes them: var() is replaced where the property is set, so
+// a child that redefines an inner property does not change what it inherits. Properties that refer
+// to each other in a loop are all invalid, which reads as null.
+function computeVars(inherited, declared) {
+  const vars = Object.create(inherited);
+  const open = [];
+  const looped = new Set();
+  const read = (name) => {
+    if (!(name in declared) || Object.hasOwn(vars, name)) return vars[name] ?? null;
+    if (open.includes(name)) {
+      for (const each of open.slice(open.indexOf(name))) looped.add(each);
+      return null;
+    }
+    open.push(name);
+    const word = keywordOf(declared[name]);
+    const value = word && INHERITING.has(word) ? inherited[name] ?? null
+      : word === 'initial' ? null : substituteVars(declared[name], read);
+    open.pop();
+    vars[name] = looped.has(name) ? null : value;
+    return vars[name];
+  };
+  for (const name of Object.keys(declared)) read(name);
+  return vars;
 }
 
 // Computes the judged properties for every element at one viewport.
@@ -276,8 +323,9 @@ export function computeStyles(elements, flat, vp, inlineDecls) {
       consider(decl, { inline: true, layer: UNLAYERED, specificity: [0, 0, 0], order: 0, source });
     }
 
-    const vars = Object.create(parent.vars);
-    for (const prop of Object.keys(winners)) if (prop.startsWith('--')) vars[prop] = winners[prop].decl.value;
+    const declared = Object.create(null);
+    for (const prop of Object.keys(winners)) if (prop.startsWith('--')) declared[prop] = winners[prop].decl.value;
+    const vars = computeVars(parent.vars, declared);
     const lookup = (name) => vars[name] ?? null;
     const size = fontSize(el, winners['font-size'], parent, env, lookup);
     if (!parentEl) { env.rem = size.px; env.remKnown = size.known; }
@@ -294,6 +342,7 @@ export function computeStyles(elements, flat, vp, inlineDecls) {
       background: background(winners['background-image'], winners['background-color'], lookup),
       backgroundSource: (winners['background-color'] ?? winners['background-image'])?.source ?? null,
       position: keyword('position') ?? 'static',
+      display: keyword('display'),
       gridArea: keyword('grid-area'),
       hidden: parent.hidden || el.inert || UA_HIDDEN.has(el.tag) || keyword('display') === 'none'
         || visibility === 'hidden' || visibility === 'collapse'

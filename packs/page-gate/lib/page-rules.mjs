@@ -1,6 +1,7 @@
 // The living design rules the page gate judges. Each check reads the element tree and the
 // computed styles and reports through `add(finding)`. A finding is
-// { rule, level: 'error' | 'warn', file, line, detail }.
+// { rule, level: 'error' | 'warn', file, line, detail, by }; `by` names the cause, so one cause seen
+// at three widths is one finding.
 //
 // Rules: no-uppercase, caps-text, tracked-label (warn: tracked-text), label-above-heading,
 // body-text-16 (warn: small-text), glass-nothing-behind, coverage.
@@ -158,9 +159,10 @@ function checkBodyText(page, styles, add) {
         detail: `the font size of ${describe(el)} cannot be resolved (set by ${sourceText(style.fontSizeSource)})` });
     } else if (style.fontSize < BODY_TEXT_MIN_PX - PX_TOLERANCE) small.push({ el, style });
   }
-  for (const group of groupBy(small, ({ style }) => `${sourceKey(style.fontSizeSource)}|${px(style.fontSize)}`)) {
+  const cause = ({ style }) => `${sourceKey(style.fontSizeSource)}|${px(style.fontSize)}`;
+  for (const group of groupBy(small, cause)) {
     const { el, style } = group[0];
-    add({ rule: 'body-text-16', level: 'error', ...placeOf(page, el, style.fontSizeSource),
+    add({ rule: 'body-text-16', level: 'error', by: cause(group[0]), ...placeOf(page, el, style.fontSizeSource),
       detail: `${group.length} body text element(s) compute to ${px(style.fontSize)}, under the ${BODY_TEXT_MIN_PX}px floor: ${describe(el)} ${quote(ownText(el))}; size set by ${sourceText(style.fontSizeSource)}` });
   }
 }
@@ -177,7 +179,7 @@ function checkTracking(page, styles, add) {
   }
   for (const group of groupBy(tracked, ({ style, label }) => `${sourceKey(style.letterSpacingSource)}|${label}`)) {
     const { el, style, label } = group[0];
-    const base = { ...placeOf(page, el, style.letterSpacingSource) };
+    const base = { ...placeOf(page, el, style.letterSpacingSource), by: sourceKey(style.letterSpacingSource) };
     const what = `${describe(el)} ${quote(allText(el))}; set by ${sourceText(style.letterSpacingSource)}`;
     if (label) add({ rule: 'tracked-label', level: 'error', ...base, detail: `positive letter-spacing (${px(style.letterSpacing)}) on ${group.length} label(s): ${what}` });
     else add({ rule: 'tracked-text', level: 'warn', ...base, detail: `positive letter-spacing (${px(style.letterSpacing)}) on ${group.length} element(s): ${what}` });
@@ -190,29 +192,32 @@ const SECTION_ROOTS = new Set(['body', 'html', 'main', 'section', 'article']);
 
 // The element a reader sees directly above the heading. When the heading opens its wrapper, the
 // wrapper's own predecessor is what sits above it; single-child wrappers are looked through.
-function elementAbove(heading) {
+function elementAbove(heading, isHidden) {
   let node = heading;
-  let above = previousElement(node);
-  const opensParent = (el) => !el.parent.children.slice(0, el.parent.children.indexOf(el)).some((c) => c.tag || c.text.trim());
+  let above = previousElement(node, isHidden);
+  const shows = (c) => (c.tag ? !isHidden(c) : Boolean(c.text.trim()));
+  const visible = (el) => elementChildren(el).filter(shows);
+  const opensParent = (el) => !el.parent.children.slice(0, el.parent.children.indexOf(el)).some(shows);
   while (!above && opensParent(node) && parentElement(node) && !SECTION_ROOTS.has(node.parent.tag)) {
     node = node.parent;
-    above = previousElement(node);
+    above = previousElement(node, isHidden);
   }
-  while (above && !ownText(above) && elementChildren(above).length === 1) [above] = elementChildren(above);
+  while (above && !ownText(above) && visible(above).length === 1) [above] = visible(above);
   return above;
 }
 
 function checkLabelAboveHeading(page, styles, active, add) {
   for (const heading of page.elements) {
     if (!isHeading(heading) || styles.get(heading).hidden) continue;
-    const above = elementAbove(heading);
+    const isHidden = (el) => styles.get(el).hidden;
+    const above = elementAbove(heading, isHidden);
     const title = quote(allText(heading));
     if (above && !isHeading(above) && !styles.get(above).hidden && allText(above)
       && (above.tag === 'small' || namedLabel(above) || shortLine(above))) {
       add({ rule: 'label-above-heading', level: 'error', file: page.file, line: page.line(above.pos),
         detail: `${describe(above)} ${quote(allText(above))} sits directly above ${describe(heading)} ${title}; let the heading open the section` });
     }
-    const first = heading.children.find((child) => child.tag || child.text.trim());
+    const first = heading.children.find((child) => (child.tag ? !isHidden(child) : child.text.trim()));
     if (first?.tag && (first.tag === 'small' || namedLabel(first)) && allText(first) && allText(first) !== allText(heading)) {
       add({ rule: 'label-above-heading', level: 'error', file: page.file, line: page.line(first.pos),
         detail: `${describe(first)} ${quote(allText(first))} opens ${describe(heading)} ${title} as a label inside the heading` });
@@ -309,12 +314,46 @@ function checkGlass(page, styles, add) {
   }
 }
 
+const NEW_LINE = new Set(['br', 'hr']);
+// An element that carries on its parent's line of text, so a sentence can run through it.
+function runsInline(el, styles) {
+  const { display } = styles.get(el);
+  const around = parentElement(el) && styles.get(parentElement(el)).display;
+  return (PROSE_INLINE.has(el.tag) || el.tag === 'small') && (!display || display === 'inline' || display === 'contents')
+    && !/flex|grid/.test(around ?? '');
+}
+
+// The lines of copy that start in `block`, each read straight through its inline elements.
+function linesOf(block, styles) {
+  const lines = [{ text: '', from: new Set() }];
+  (function read(el) {
+    for (const child of el.children) {
+      const line = lines[lines.length - 1];
+      if (!child.tag) { line.text += child.text; line.from.add(el); continue; }
+      if (styles.get(child).hidden || NOT_COPY.has(child.tag)) continue;
+      if (runsInline(child, styles)) read(child);
+      else if (NEW_LINE.has(child.tag) || allText(child)) lines.push({ text: '', from: new Set() });
+    }
+  }(block));
+  return lines;
+}
+
 function checkCapsText(page, styles, add) {
+  const reported = new Set();
+  const report = (el, text) => {
+    reported.add(el);
+    add({ rule: 'caps-text', level: 'error', file: page.file, line: page.line(el.pos), detail: `${describe(el)} is typed in capitals: ${quote(text)}; write it in sentence case` });
+  };
   for (const el of page.elements) {
     if (styles.get(el).hidden || within(el, NOT_COPY)) continue;
     const text = ownText(el);
-    if (typedInCapitals(text)) {
-      add({ rule: 'caps-text', level: 'error', file: page.file, line: page.line(el.pos), detail: `${describe(el)} is typed in capitals: ${quote(text)}; write it in sentence case` });
+    if (typedInCapitals(text)) report(el, text);
+  }
+  for (const el of page.elements) {
+    if (styles.get(el).hidden || within(el, NOT_COPY) || runsInline(el, styles)) continue;
+    for (const { text, from } of linesOf(el, styles)) {
+      const line = text.replace(/\s+/g, ' ').trim();
+      if (typedInCapitals(line) && ![...from].some((part) => reported.has(part))) report(el, line);
     }
   }
 }

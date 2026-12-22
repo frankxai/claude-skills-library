@@ -2,8 +2,8 @@
 //
 // Reads Selectors Level 4 as far as static pages need: type, universal, class, id, attribute,
 // the four combinators, structural pseudo-classes, :is / :where / :not, and CSS nesting (`&`).
-// State pseudo-classes such as :hover are treated as "may match": a rule that applies on hover
-// still applies to the page. Anything else is listed in `unsupported`, and the gate reports a
+// State pseudo-classes such as :hover depend on what the reader does, so the page is judged twice:
+// at rest, and with every state taken as true (see withStates). Anything else is listed in `unsupported`, and the gate reports a
 // coverage error when such a selector guards a property it checks.
 
 import { splitTop, stringify, trim } from './page-css.mjs';
@@ -13,6 +13,38 @@ const STATE = new Set(['hover', 'active', 'focus', 'focus-visible', 'focus-withi
   'checked', 'indeterminate', 'default', 'valid', 'invalid', 'required', 'optional', 'read-only', 'read-write',
   'placeholder-shown', 'disabled', 'enabled', 'open', 'popover-open', 'modal', 'fullscreen', 'autofill', 'user-valid',
   'user-invalid', 'playing', 'paused', 'current', 'in-range', 'out-of-range', 'defined']);
+const CONTROLS = new Set(['input', 'select', 'textarea', 'button']);
+const has = (el, name) => el.attrs[name] !== undefined;
+const isControl = (el) => CONTROLS.has(el.tag);
+const isBlank = (el) => !el.attrs.value && !el.children.some((c) => c.tag || c.text.trim());
+const isInvalid = (el) => isControl(el) && el.tag !== 'button' && has(el, 'required') && !has(el, 'checked') && isBlank(el);
+const isEditable = (el) => (['input', 'textarea'].includes(el.tag) && !has(el, 'readonly') && !has(el, 'disabled'))
+  || (has(el, 'contenteditable') && el.attrs.contenteditable !== 'false');
+// What each state is on a page nobody has touched yet. A state that is not listed is off.
+const AT_REST = {
+  checked: (el) => has(el, 'checked') || has(el, 'selected'),
+  default: (el) => has(el, 'checked') || has(el, 'selected'),
+  disabled: (el) => has(el, 'disabled'),
+  enabled: (el) => isControl(el) && !has(el, 'disabled'),
+  required: (el) => isControl(el) && has(el, 'required'),
+  optional: (el) => isControl(el) && el.tag !== 'button' && !has(el, 'required'),
+  'read-write': isEditable,
+  'read-only': (el) => !isEditable(el),
+  'placeholder-shown': (el) => has(el, 'placeholder') && isBlank(el),
+  open: (el) => has(el, 'open'),
+  invalid: isInvalid,
+  valid: (el) => isControl(el) && !isInvalid(el),
+  'in-range': (el) => el.tag === 'input' && (has(el, 'min') || has(el, 'max')),
+  paused: (el) => el.tag === 'video' || el.tag === 'audio',
+  defined: () => true,
+};
+let engaged = false;
+
+// Runs `work` with the state pseudo-classes read at rest, or all taken as true.
+export function withStates(allOn, work) {
+  engaged = allOn;
+  try { return work(); } finally { engaged = false; }
+}
 const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
 const LOGICAL = new Set(['is', 'where', 'not', 'matches', '-webkit-any', '-moz-any']);
 const NTH = new Set(['nth-child', 'nth-last-child', 'nth-of-type', 'nth-last-of-type']);
@@ -67,7 +99,7 @@ function parseAttribute(tokens) {
   return attr;
 }
 
-function parseComplex(tokens, parents, unsupported) {
+function parseComplex(tokens, parents, unsupported, insideHas) {
   const parts = [];
   let cur = null;
   let curComb = null;
@@ -121,11 +153,12 @@ function parseComplex(tokens, parents, unsupported) {
         // Matches only from inside a shadow root, which the gate reports on its own.
         begin().pseudos.push({ name: 'host' });
       } else if (args && key === 'has' && !args.some((t) => t.type === 'delim' && t.value === '&')) {
-        const list = parseSelectorList(args, [ANCHOR]);
+        if (insideHas) unsupported.push(':has() inside :has()');
+        const list = parseSelectorList(args, [ANCHOR], true);
         unsupported.push(...list.unsupported);
-        begin().pseudos.push({ name: 'has', list: list.selectors, seen: new WeakMap() });
+        begin().pseudos.push({ name: 'has', list: list.selectors, seen: { rest: new WeakMap(), engaged: new WeakMap() } });
       } else if (args && LOGICAL.has(key)) {
-        const list = parseSelectorList(args, null);
+        const list = parseSelectorList(args, null, insideHas);
         unsupported.push(...list.unsupported);
         begin().pseudos.push({ name: key === 'not' ? 'not' : key === 'where' ? 'where' : 'is', list: list.selectors });
       } else if (args && NTH.has(key) && parseNth(args)) {
@@ -157,10 +190,10 @@ function parseComplex(tokens, parents, unsupported) {
 }
 
 // `parents` is the selector list of the enclosing rule when the selector is nested.
-export function parseSelectorList(tokens, parents = null) {
+export function parseSelectorList(tokens, parents = null, insideHas = false) {
   const unsupported = [];
   const selectors = splitTop(tokens, 'comma')
-    .map((part) => parseComplex(trim(part), parents, unsupported))
+    .map((part) => parseComplex(trim(part), parents, unsupported, insideHas))
     .filter(Boolean);
   return { selectors, unsupported };
 }
@@ -217,7 +250,8 @@ const descendants = (el) => elementChildren(el).flatMap((child) => [child, ...de
 
 // The markup never changes while it is judged, so each element's answer is kept.
 function matchHas(el, pseudo) {
-  if (pseudo.seen.has(el)) return pseudo.seen.get(el);
+  const seen = engaged ? pseudo.seen.engaged : pseudo.seen.rest;
+  if (seen.has(el)) return seen.get(el);
   const outer = anchor;
   anchor = el;
   const found = pseudo.list.some((selector) => {
@@ -226,7 +260,7 @@ function matchHas(el, pseudo) {
     return Boolean(from) && descendants(from).some((candidate) => matches(candidate, selector));
   });
   anchor = outer;
-  pseudo.seen.set(el, found);
+  seen.set(el, found);
   return found;
 }
 
@@ -235,7 +269,7 @@ function matchPseudo(el, pseudo) {
   if (name === 'has') return matchHas(el, pseudo);
   if (name === 'anchor') return el === anchor;
   if (name === 'host') return false; // only matches from inside a shadow root
-  if (STATE.has(name)) return true;
+  if (STATE.has(name)) return engaged || Boolean(AT_REST[name]?.(el));
   if (name === 'is' || name === 'where') return pseudo.list.some((s) => matches(el, s));
   if (name === 'not') return !pseudo.list.some((s) => matches(el, s));
   if (name === 'root' || name === 'scope') return el.tag === 'html' && !parentElement(el);
