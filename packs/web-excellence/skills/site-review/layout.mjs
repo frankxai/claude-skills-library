@@ -87,20 +87,30 @@ export async function scrollProbe() {
 
   // In the normal flow, takes up room, has text, and is still fully transparent after being scrolled to.
   const faded = (el) => Number(getComputedStyle(el).opacity) === 0;
-  const invisible = [];
+  let suspects = [];
   for (const el of [...document.body.querySelectorAll('*')].slice(0, 6000)) {
-    if (invisible.length >= 8) break;
-    if (!faded(el) || invisible.some((i) => i.el.contains(el)) || el.closest('[aria-hidden="true"], [inert], dialog, [popover]')) continue;
+    if (!faded(el) || suspects.some((s) => s.contains(el)) || el.closest('[aria-hidden="true"], [inert], dialog, [popover]')) continue;
     const s = getComputedStyle(el);
     const box = el.getBoundingClientRect();
     if (s.visibility === 'hidden' || ['absolute', 'fixed'].includes(s.position) || box.width < 40 || box.height < 16 || el.innerText.trim().length < 20) continue;
     el.scrollIntoView({ block: 'center', behavior: 'instant' });
     await wait(900);
-    // A scene tied to scrolling shows its parts one after another, so look along the whole way past it.
-    const from = scrollY - innerHeight;
-    for (let i = 0; i < 16 && faded(el); i++) { scrollTo({ top: from + i * innerHeight * 0.25, behavior: 'instant' }); await wait(130); }
-    if (faded(el)) invisible.push({ el, selector: selector(el), text: el.innerText.trim().slice(0, 100), rect: rect(el) });
+    if (faded(el)) suspects.push(el);
+    if (suspects.length >= 8) break;
   }
+  // A scene tied to scrolling shows its parts one after another, so go down the whole page once more and watch.
+  const kin = new Map(suspects.map((el) => [el, [...el.parentElement.children].filter((o) => o !== el && o.className === el.className && o.tagName === el.tagName)]));
+  const hidden = new Set(), shown = new Set();
+  const step = Math.max(innerHeight * 0.25, document.documentElement.scrollHeight / 80);
+  for (let y = 0; suspects.length && y < document.documentElement.scrollHeight; y += step) {
+    scrollTo({ top: y, behavior: 'instant' });
+    await wait(130);
+    for (const o of new Set([...kin.values()].flat())) (faded(o) ? hidden : shown).add(o);
+    suspects = suspects.filter(faded);
+  }
+  // Fades can lag behind the jumps above. When siblings of the same kind come and go, this one is part of their scene.
+  suspects = suspects.filter((el) => !kin.get(el).some((o) => hidden.has(o) && shown.has(o)));
+  const invisible = suspects.map((el) => ({ selector: selector(el), text: el.innerText.trim().slice(0, 100), rect: rect(el) }));
 
   // A control under a fixed layer that scrolling cannot move out of the way.
   const covered = [];
@@ -136,7 +146,7 @@ export async function scrollProbe() {
   }
   await go(0);
   if (header) { header.rect = rect(header.el); delete header.el; }
-  return { invisible: invisible.map(({ selector: at, text, rect: box }) => ({ selector: at, text, rect: box })), covered, header };
+  return { invisible, covered, header };
 }
 
 /** Links and buttons that may do nothing. Listeners are checked from outside the page. */

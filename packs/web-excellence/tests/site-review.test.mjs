@@ -101,6 +101,13 @@ const BREAK = {
 // ---------------------------------------------------------------------- checks
 
 describe('checks', () => {
+  test('"Start" on a German page is not a vague link', () => {
+    const s = good();
+    at(s).lang = 'de';
+    at(s).links = [{ selector: 'a', name: 'Start', href: 'https://x.test/', visible: true, rect }];
+    assert.deepEqual(runChecks(s).map((f) => f.id), []);
+  });
+
   test('a page with nothing wrong produces no findings', () => {
     assert.deepEqual(runChecks(good()).map((f) => f.id), []);
   });
@@ -735,10 +742,30 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
   });
 
   test('a scene that shows its text while scrolling is not called invisible', async () => {
-    const scene = `<div style="height:3000px"><section id="pin" style="position:sticky;top:0;height:600px"><p class="s" style="opacity:0">First step of the long scene, shown early</p><p class="s" style="opacity:0">Second step of the long scene, shown late</p></section></div><p style="opacity:0">This sentence really never becomes visible to anyone</p>
-      <script>const s=[...document.querySelectorAll('.s')];addEventListener('scroll',()=>{const at=scrollY/1100;s.forEach((e,i)=>e.style.opacity=Math.floor(at)===i?1:0)})</script>`;
+    const scene = `<div style="height:6000px"><section id="pin" style="position:sticky;top:0;height:600px"><p class="s" style="opacity:0">First step of the long scene, shown early</p><p class="s" style="opacity:0">Second step of the long scene, shown late</p></section></div><p style="opacity:0">This sentence really never becomes visible to anyone</p>
+      <script>const s=[...document.querySelectorAll('.s')];addEventListener('scroll',()=>{const at=scrollY/2000;s.forEach((e,i)=>e.style.opacity=Math.floor(at)===i?1:0)})</script>`;
     const found = (await reviewSite({ '/': page(scene) })).json.findings.find((f) => f.id === 'invisible-content');
     assert.equal(found?.count, 1, JSON.stringify(found?.instances));
     assert.match(found.evidence.value, /really never/);
+  });
+
+  test('choices that depend on another field, a box that is unticked, and a form that forgets after a mistake are all told', async () => {
+    const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title><body>
+      <label>Class <select id="c"><option>Wheel</option><option>Slab</option></select></label><label>Day <select id="d"><option>Saturday 9</option></select></label>
+      <label><input type="checkbox" id="x"> Express</label><p id="t">Total £10</p>
+      <form id="f"><label>Name <input id="n"></label><label>Email <input id="e"></label><button>Send</button></form><p id="ok"></p>
+      <script>const $=(i)=>document.getElementById(i);$('c').onchange=()=>$('d').innerHTML='<option>Thursday 7</option>';$('x').onchange=()=>$('t').textContent='Total £'+(parseInt($('t').textContent.slice(7))+5);
+      $('f').onsubmit=(ev)=>{ev.preventDefault();if(!/@/.test($('e').value)){$('ok').textContent='Check your email';$('n').value=''}else $('ok').textContent='Thank you'}</script>`;
+    const { createServer } = await import('node:http');
+    const server = createServer((req, res) => { res.writeHead(200, { 'content-type': 'text/html' }); res.end(page); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    try {
+      const { tried } = await tryOut({ launch, url: `http://127.0.0.1:${server.address().port}/`, allowLocal: true });
+      const all = tried.map((t) => `${t.did} => ${t.got}`).join('\n');
+      assert.match(all, /values of "Class.*choices in "Day[^"]*": Thursday 7/);
+      assert.match(all, /pressed once: "Total £15".*pressed again: "Total £20"/);
+      assert.match(all, /typed the email address wrongly.*fields were empty again: "Name"/);
+      assert.match(all, /anna\.maria\+site@example\.com.*Thank you/);
+    } finally { server.close(); }
   });
 });

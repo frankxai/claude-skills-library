@@ -33,7 +33,9 @@ function helpers() {
       if (/[\p{L}\p{N}]/u.test(t)) count.set(t, (count.get(t) ?? 0) + 1);
     };
     const visit = (el) => {
-      if (el.matches('script, style, noscript, template, svg, select, textarea') || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return;
+      if (el.matches('script, style, noscript, template, svg, textarea') || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return;
+      // The choices in a list are words a visitor can read, and they may change with another field.
+      if (el.matches('select')) return add(`choices in "${label(el)}": ${[...el.options].slice(0, 12).map((o) => o.text.trim()).join(' / ')}`);
       const own = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim());
       // "Total <b>£10</b>" is one piece; a box that also holds fields, buttons or paragraphs is not.
       if (own.length && !el.querySelector('button, input, select, textarea, p, div, li, td, label, a')) return add(el.innerText);
@@ -79,6 +81,8 @@ const layerFit = (page) => page.evaluate(async () => {
   const controls = [...layer.querySelectorAll('button, a[href], input, select, textarea')].filter(shown);
   const last = controls.reduce((a, b) => (!a || b.getBoundingClientRect().bottom > a.getBoundingClientRect().bottom ? b : a), null);
   if (!last || last.getBoundingClientRect().bottom <= innerHeight) return { cut: false };
+  const places = [];
+  for (let n = last; n; n = n.parentElement) places.push([n, n.scrollTop]);
   last.scrollIntoView({ block: 'center', behavior: 'instant' });
   await new Promise((r) => setTimeout(r, 150));
   const r = last.getBoundingClientRect();
@@ -88,6 +92,8 @@ const layerFit = (page) => page.evaluate(async () => {
     const s = getComputedStyle(n);
     if (n.scrollHeight > n.clientHeight + 2 && (['auto', 'scroll'].includes(s.overflowY) || (n === document.documentElement && s.overflowY === 'visible' && getComputedStyle(document.body).overflowY === 'visible' && getComputedStyle(layer).position !== 'fixed'))) scrolls = true;
   }
+  // Back to what the visitor saw, for the picture.
+  for (const [n, top] of places) n.scrollTop = top;
   return { cut: !scrolls || r.top > innerHeight, control: label(last) };
 });
 
@@ -127,7 +133,7 @@ async function tryOptions(page, at, add) {
       .map((el) => ({ selector: selector(el), name: label(el), type: el.tagName === 'SELECT' ? 'select' : el.type, options: el.tagName === 'SELECT' ? [...el.options].slice(0, 8).map((o) => ({ value: o.value, text: o.text.trim() })) : null, min: el.min, max: el.max }));
   });
   for (const f of fields) {
-    const values = f.type === 'select' ? f.options : f.type === 'number' || f.type === 'range' ? [...new Set([f.min || '1', '2', '3', f.max || '10'])].map((v) => ({ value: v, text: v })) : [{ value: 'on', text: 'chosen' }];
+    const values = f.type === 'select' ? f.options : f.type === 'number' || f.type === 'range' ? [...new Set([f.min || '1', '2', '3', f.max || '10'])].map((v) => ({ value: v, text: v })) : f.type === 'checkbox' ? [{ value: 'on', text: 'pressed once' }, { value: 'off', text: 'pressed again' }] : [{ value: 'on', text: 'chosen' }];
     const seen = [];
     const was = await page.evaluate((s) => document.querySelector(s)?.value, f.selector);
     for (const v of values) {
@@ -150,7 +156,7 @@ async function tryOptions(page, at, add) {
       if (changed.showed.length || changed.hid.length) {
         const totals = await page.evaluate((re) => [...window.__try.lines().keys()].filter((t) => new RegExp(re, 'i').test(t) && /\d/.test(t)).slice(0, 4), TOTAL);
         seen.push(`${v.text}: ${quote(changed.showed, 5) || 'no new words'}${totals.length ? ` (totals now: ${quote(totals)})` : ''}`);
-      }
+      } else if (v.value === 'off' && seen.length) seen.push(`${v.text}: no words appeared or disappeared`);
     }
     // Put it back, so the next field is tried on its own.
     if (f.type === 'select' || f.type === 'number' || f.type === 'range') {
@@ -166,11 +172,12 @@ async function sendForms(page, at, add, url, blocked) {
   const forms = await page.evaluate(() => [...document.forms].filter((f) => [...f.elements].some((el) => window.__try.shown(el) && el.matches('input:not([type=hidden]), textarea, select'))).slice(0, 3).map((f) => ({ selector: window.__try.selector(f), search: !!f.querySelector('[type=search], [role=search]') || f.role === 'search', login: !!f.querySelector('[type=password]') })));
   for (const form of forms) {
     if (Date.now() > at || form.search || form.login) continue;
-    for (const empty of [true, false]) {
+    for (const attempt of ['empty', 'mistake', 'correct']) {
+      const empty = attempt === 'empty';
       await page.goto(url).catch(() => {});
       await page.waitForTimeout(400);
       await page.evaluate(helpers);
-      const typed = empty ? [] : await page.evaluate(({ s, people }) => {
+      const typed = empty ? [] : await page.evaluate(({ s, people, mistake }) => {
         const root = document.querySelector(s);
         const me = { ...(people[document.documentElement.lang.slice(0, 2).toLowerCase()] ?? people.en) };
         // A local business may only take its own area, so use an area the page names.
@@ -190,8 +197,8 @@ async function sendForms(page, at, add, url, blocked) {
           // A field no visitor sees is a spam trap; filling it in makes the site drop the message.
           const box = el.getBoundingClientRect();
           if (!window.__try.shown(el) || el.tabIndex < 0 || el.closest('[aria-hidden=true]') || box.right < 0 || box.bottom + scrollY < 0) continue;
-          if (el.tagName === 'SELECT') value = [...el.options].find((o) => o.value && !o.disabled)?.value;
-          else if (el.type === 'email' || /mail/.test(hint)) value = 'anna.maria+site@example.com';
+          if (el.tagName === 'SELECT') value = [...el.options].findLast((o) => o.value && !o.disabled)?.value; // the first is often the only one its maker tried
+          else if (el.type === 'email' || /mail/.test(hint)) value = mistake ? 'anna.maria' : 'anna.maria+site@example.com';
           else if (el.type === 'tel' || /phone|tel|mobil|handy|rufnummer/.test(hint)) value = me.tel;
           else if (/post ?code|postal|zip|plz|postleitzahl/.test(hint)) value = me.post;
           else if (/city|town|ort|stadt|plaats/.test(hint)) value = me.city;
@@ -224,7 +231,8 @@ async function sendForms(page, at, add, url, blocked) {
           groups.add(el.parentElement); el.click(); out.push(`${window.__try.label(el)} (chosen)`);
         }
         return out;
-      }, { s: form.selector, people: PEOPLE });
+      }, { s: form.selector, people: PEOPLE, mistake: attempt === 'mistake' });
+      if (attempt === 'mistake' && !typed.some((t) => t.endsWith(': anna.maria'))) continue;
       await before(page);
       const sentBefore = blocked.length;
       const result = await page.evaluate((s) => {
@@ -246,6 +254,7 @@ async function sendForms(page, at, add, url, blocked) {
         const el = root?.querySelector('[aria-invalid=true], .error, .invalid') ?? (root?.contains(document.activeElement) && document.activeElement.matches('input, select, textarea') ? document.activeElement : null);
         return el && window.__try.label(el);
       }, form.selector).catch(() => null);
+      const emptied = attempt !== 'mistake' || moved ? [] : await page.evaluate(() => (window.__tryTyped ?? []).filter(({ s, v }) => { const el = document.querySelector(s); return el && window.__try.shown(el) && v && !el.value; }).map(({ n }) => n)).catch(() => []);
       const got = [
         moved ? `the browser went to ${page.url()}` : '',
         result.wiped.length ? `after everything was filled in, these were empty again: ${quote(result.wiped)}` : '',
@@ -253,10 +262,11 @@ async function sendForms(page, at, add, url, blocked) {
         result.complaints.length ? `the browser says ${quote(result.complaints)}` : '',
         changed.showed.length || changed.hid.length ? `the page ${change(changed)}` : '',
         !moved && marked ? `the page marks "${marked}"` : '',
+        emptied.length ? `after that these fields were empty again: ${quote(emptied)}` : '',
         blocked.length > sentBefore ? 'the form tried to send (stopped here, so an error shown after this is ours, not the site’s)' : '',
       ].filter(Boolean).join('; ') || 'nothing happened and nothing was said';
-      const silent = !empty && got.startsWith('nothing happened');
-      await add({ kind: 'form', ...(result.wiped.length ? { fault: 'form-wiped' } : silent ? { fault: 'form-silent' } : {}), name: result.name, selector: form.selector, did: empty ? `pressed "${result.name}" with the form empty` : `filled in the form (${typed.join('; ').slice(0, 400)}) and pressed "${result.name}"`, got });
+      const silent = attempt === 'correct' && got.startsWith('nothing happened');
+      await add({ kind: 'form', ...(result.wiped.length ? { fault: 'form-wiped' } : silent ? { fault: 'form-silent' } : {}), name: result.name, selector: form.selector, did: empty ? `pressed "${result.name}" with the form empty` : attempt === 'mistake' ? `filled in the form but typed the email address wrongly ("anna.maria") and pressed "${result.name}"` : `filled in the form (${typed.join('; ').slice(0, 400)}) and pressed "${result.name}"`, got });
     }
   }
 }

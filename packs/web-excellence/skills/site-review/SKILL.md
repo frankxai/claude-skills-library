@@ -77,18 +77,23 @@ A small lead on a small test. What the skill reliably adds is the measuring, a
 browser that cannot send anything, and a report with evidence. An earlier version
 that only looked at screenshots and never used the page did **worse** than no
 skill (11 and 11 of 20 against 19 and 18, on another set), so do not cut step 2
-short. The program that tries the page first was added after this test and has not
-been compared. It was built against those six sites and the six before them, where
-it reports 5 of the planted faults by itself and nothing false. Nobody found two gaps in what a customer needs to know (cancellation terms,
-a certificate). Lighthouse is still the better tool for speed scores and SEO
+short. The program that tries the page first came after this test. Nobody found
+two gaps in what a customer needs to know (cancellation terms, a certificate). Lighthouse is still the better tool for speed scores and SEO
 basics; run both. The fixtures in `bench/` are a regression check only.
+
+The same engine also runs without an agent: the program uses the page, and one AI
+call reads the pages, the pictures and what happened. Blind, on two more sets by
+other authors, two runs each: 26 of 38 planted problems with 10 false statements,
+and after fixing the program 27 of 36 with 7 false among 81. Nearly all came
+from the program, which left something out of its report or applied a rule too
+widely. The causes of the last 7 are fixed, but that was not blind tested again.
 
 ## Network safety
 
 - Same-origin pages only, at most 8, and at most 40 link checks, with GET.
   The measuring pass never clicks or types. A program and then the agent do use the
-  page, with made-up details, but the browser stops everything that would send data (all but GET) and every link
-  that looks like logout, delete, unsubscribe or checkout. It never logs in.
+  page, with made-up details, but the browser stops everything that would send
+  data (all but GET) and every link that looks like logout, delete, unsubscribe or checkout. It never logs in.
 - Private and reserved addresses are refused, also after a redirect. Loopback
   needs `--allow-local`. A redirect to another host is refused (`www.` is fine).
 - Third-party files load as in a normal visit. `--html` loads the file and the

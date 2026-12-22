@@ -221,7 +221,7 @@ function probe(width) {
   };
   const ctas = [];
   for (const el of controls) {
-    if (!el.matches('a[href], button, input[type=submit], input[type=button], [role=button]')) continue;
+    if (!el.matches('a[href], button, input[type=submit], input[type=button], [role=button]') || el.matches('[aria-pressed], [aria-selected], [role=tab]')) continue;
     const r = el.getBoundingClientRect();
     const label = name(el);
     if (r.top + scrollY >= innerHeight || r.height < 28 || r.height > 90 || r.width < 56 || label.length < 2 || label.length > 48) continue;

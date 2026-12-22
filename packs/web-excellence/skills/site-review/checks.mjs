@@ -73,7 +73,7 @@ function viewHits(view, width, start) {
     if (i && h.level > headings[i - 1].level + 1) add('heading-order', 2, 'measured', h.selector, `h${headings[i - 1].level} is followed by h${h.level} "${clean(h.text).slice(0, 60)}"`, h.rect);
   });
   for (const l of view.links ?? []) {
-    if (GENERIC_LINKS.has(linkName(l.name))) add('generic-link', 2, 'measured', l.selector, `"${clean(l.name)}" goes to ${l.href}`, l.rect);
+    if (/^(en|$)/i.test(view.lang ?? '') && GENERIC_LINKS.has(linkName(l.name))) add('generic-link', 2, 'measured', l.selector, `"${clean(l.name)}" goes to ${l.href}`, l.rect);
   }
   if (view.ctas) {
     const filled = view.ctas.filter((b) => b.style === 'filled');
