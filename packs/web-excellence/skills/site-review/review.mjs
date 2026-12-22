@@ -14,7 +14,9 @@ import { createRequire } from 'node:module';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkTarget } from './guard.mjs';
+import { launch } from './browser.mjs';
 import { collect, plain } from './collect.mjs';
+import { usePages } from './tryout.mjs';
 import { runChecks } from './checks.mjs';
 import { makePlan } from './plan.mjs';
 import { toJson, renderHtml } from './report.mjs';
@@ -71,7 +73,8 @@ export async function review(opts) {
       const target = await checkTarget(startUrl, { allowLocal, authorized: opts.authorized }).catch((err) => { throw Object.assign(err, { exit: 2 }); });
       allowLocal = localAllowed({ allowLocal, targetIsLocal: target.local });
     }
-    const snapshot = await collect({ startUrl, mode, authorized: opts.authorized, allowLocal, maxPages: mode === 'html' ? 1 : maxPages, budgetMs, axe, log: (m) => console.error(m) });
+    const snapshot = await collect({ launch, startUrl, mode, authorized: opts.authorized, allowLocal, maxPages: mode === 'html' ? 1 : maxPages, budgetMs, axe, log: (m) => console.error(m) });
+    await usePages(snapshot, { launch, allowLocal, only: mode === 'html' ? new URL(startUrl).host : undefined });
     if (mode === 'html') snapshot.source = resolve(opts.html);
     const plan = makePlan(runChecks(snapshot));
     return { snapshot, plan };

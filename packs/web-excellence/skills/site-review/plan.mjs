@@ -5,6 +5,7 @@ export const FORMULA = 'First by whether it stops a visitor from acting (stops t
 // 3: stops a visitor from acting. 2: slows them or makes them doubt. 1: the rest.
 const STOPS = {
   'dead-control': 3, 'covered-control': 3, 'dead-link': 3, 'invisible-content': 3, overflow: 3, 'axe-meta-viewport': 2,
+  'cut-layer': 3, 'broken-result': 3, 'dead-media': 3, 'form-silent': 3, 'form-wiped': 2, 'mouse-only': 2,
   contrast: 2, 'text-overlap': 3, 'broken-image': 2, 'placeholder-text': 2, 'field-label': 2, 'focus-visible': 2,
   'clipped-text': 2, 'small-text': 2, 'tall-header': 2, lcp: 2, cls: 2, 'unsized-image': 2, 'script-error': 2,
   'axe-button-name': 2, 'axe-link-name': 2, 'axe-link-in-text-block': 2, 'input-font': 2,

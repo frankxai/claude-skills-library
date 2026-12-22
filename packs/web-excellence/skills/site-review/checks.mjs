@@ -156,6 +156,11 @@ export function runChecks(snapshot) {
       hits.push({ check: 'dead-link', severity: 3, basis: 'measured', selector: link.selector, value: `${link.url} answered ${link.status}`, page: link.from, viewport: link.viewport, rect: link.rect, shot: snapshot.pages.find((p) => p.url === link.from)?.views?.[link.viewport]?.shot });
     }
   }
+  for (const t of snapshot.tryout ?? []) {
+    if (!t.fault) continue;
+    const viewport = t.kind === 'keyboard' ? 1440 : 390;
+    hits.push({ check: t.fault, severity: t.fault === 'form-wiped' || t.fault === 'mouse-only' ? 3 : 4, basis: 'measured', selector: t.selector, value: `${t.did}: ${t.got}`, page: t.page, viewport, shot: t.shot ?? snapshot.pages.find((p) => p.url === t.page)?.views?.[viewport]?.shot });
+  }
   return group(hits, snapshot.axeVersion);
 }
 

@@ -51,7 +51,7 @@ export function elementsOf(snapshot) {
 export function packMarkdown(snapshot, plan, images, { out = '.site-review', use = './use.mjs' } = {}) {
   const elements = elementsOf(snapshot);
   // One element per line, so text from the page cannot start a heading or a fence of its own.
-  const row = (e) => `${e.id} <${e.tag}>${e.folded ? ' (not showing at first)' : ''} ${JSON.stringify(e.text)}`;
+  const row = (e) => `${e.id} <${e.tag}>${e.folded ? ' (not showing at first)' : ''} ${JSON.stringify(e.text)}${e.href ? ` links to ${JSON.stringify(e.href)}` : ''}`;
   const pages = (snapshot.pages ?? []).map((p, i) => {
     const own = elements.filter((e) => e.page === p.url);
     const limit = i ? 80 : 400;
@@ -122,7 +122,13 @@ if you took a picture; with both, \`element\` and \`quote\` may be left out.
 ## Measured already
 ${plan.findings.map((f) => `- \`${f.id}\` ${f.title}: ${JSON.stringify(f.evidence.value)}`).join('\n') || '- nothing'}
 
-## Page text
+${snapshot.tryout?.length ? `## What happened when the page was used
+
+A program pressed buttons, tried options and sent forms with correct details; nothing was really sent. These are facts, not faults. Judge them: a refused form may be a fault, or the tool may have typed something the business rightly refuses. Repeat what looks wrong in the browser before you report it.
+
+${snapshot.tryout.map((t) => `- ${JSON.stringify(t.page)}: ${t.did} => ${t.got}`.replace(/\s+/g, ' ')).join('\n')}
+
+` : ''}## Page text
 ${pages.join('\n\n')}
 `;
 }

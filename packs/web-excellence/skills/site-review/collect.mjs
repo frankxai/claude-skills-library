@@ -22,19 +22,6 @@ export function plain(err) {
   return text.replace(/^[\w.]+: /, '');
 }
 
-export async function loadPlaywright() {
-  for (const name of ['playwright', '@playwright/test', 'playwright-core']) {
-    try { const m = await import(name); return m.chromium ?? m.default.chromium; } catch { /* try the next */ }
-  }
-  // NODE_PATH and global installs are invisible to import(); require() sees them.
-  const { createRequire } = await import('node:module');
-  const require = createRequire(`${process.cwd()}/x.js`);
-  for (const name of ['playwright', '@playwright/test', 'playwright-core']) {
-    try { return require(name).chromium; } catch { /* try the next */ }
-  }
-  throw new Error('Cannot review: Playwright is not available in this project (npm i -D playwright).');
-}
-
 /** Runs in the page before any of its own scripts. */
 function observePerformance() {
   const seen = (window.__review = { lcp: 0, lcpEl: null, shifts: [], tasks: [] });
@@ -337,8 +324,7 @@ async function reveal(page) {
   }).catch(() => {});
 }
 
-export async function collect({ startUrl, mode, authorized, allowLocal = false, maxPages = 5, budgetMs = 150_000, axe, log = () => {} }) {
-  const chromium = await loadPlaywright();
+export async function collect({ launch, startUrl, mode, authorized, allowLocal = false, maxPages = 5, budgetMs = 150_000, axe, log = () => {} }) {
   const deadline = Date.now() + budgetMs;
   const startedAt = new Date().toISOString();
   const start = new URL(startUrl);
@@ -347,13 +333,12 @@ export async function collect({ startUrl, mode, authorized, allowLocal = false, 
     allowLocal, upstream: supplied ? undefined : process.env.HTTPS_PROXY || process.env.https_proxy,
     only: supplied ? `${start.hostname}:${start.port}` : undefined,
   });
-  const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
   let browser;
   const notRun = [];
   const snapshot = { mode, startUrl, authorized: authorized ?? null, startedAt, widths: WIDTHS, axeVersion: axe?.version ?? null, pages: [], shots: {}, linkChecks: [], notRun };
   const watchdog = setTimeout(() => browser?.close(), budgetMs + 20_000);
   try {
-    browser = await chromium.launch({ headless: true, proxy: { server: proxy.url, bypass: '<-loopback>' }, ...(executablePath ? { executablePath } : {}) });
+    browser = await launch({ proxy: { server: proxy.url, bypass: '<-loopback>' } });
     const sameHost = (a, b) => a.replace(/^www\./, '') === b.replace(/^www\./, '');
     let origin = start.origin;
 
@@ -400,10 +385,12 @@ export async function collect({ startUrl, mode, authorized, allowLocal = false, 
 
     const queue = [start.href];
     const visited = new Set();
+    // "/" and "/index.html" are one page.
+    const same = (url) => url.replace(/\/index\.html?$/i, '/');
     while (queue.length && snapshot.pages.length < maxPages) {
       const url = queue.shift();
-      if (visited.has(url)) continue;
-      visited.add(url);
+      if (visited.has(same(url))) continue;
+      visited.add(same(url));
       if (Date.now() > deadline - 8000) { notRun.push({ check: `page ${url}`, reason: 'time budget used up' }); continue; }
       const index = snapshot.pages.length;
       const record = { url, views: {}, focus: [], motion: [], axe: [], perf: null };
@@ -421,7 +408,7 @@ export async function collect({ startUrl, mode, authorized, allowLocal = false, 
           }
           record.url = final.href;
           record.status = tab.status;
-          visited.add(final.href);
+          visited.add(same(final.href));
           if (width === WIDTHS[0] && !supplied) {
             record.perf = { viewport: width, ...(await tab.page.evaluate(() => {
               const seen = window.__review;
@@ -523,7 +510,7 @@ export async function collect({ startUrl, mode, authorized, allowLocal = false, 
         queue.push(...candidates.sort((a, b) => rank(a) - rank(b)));
       }
     }
-    for (const url of queue) if (!visited.has(url)) { visited.add(url); (snapshot.unvisited ??= []).push(url); }
+    for (const url of queue) if (!visited.has(same(url))) { visited.add(same(url)); (snapshot.unvisited ??= []).push(url); }
 
     if (supplied) {
       notRun.push({ check: 'performance (LCP, CLS, blocking time, weight)', reason: 'supplied HTML is not loaded the way a visitor would load it' });

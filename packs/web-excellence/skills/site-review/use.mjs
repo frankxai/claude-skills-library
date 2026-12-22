@@ -1,11 +1,10 @@
-// A browser to use the reviewed page in, the way a visitor would. Clicking,
-// typing and sending are fine here: requests that would send something are
-// stopped in the browser and listed in `blocked`.
+// A browser to use the reviewed page in, the way a visitor would (see session.mjs).
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join, resolve, sep } from 'node:path';
-import { checkTarget, lockWrites, startFilterProxy } from './guard.mjs';
-import { loadPlaywright, safeToRequest } from './collect.mjs';
+import { checkTarget } from './guard.mjs';
+import { launch } from './browser.mjs';
+import { openPage } from './session.mjs';
 
 const TYPES = {
   '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -47,33 +46,14 @@ export async function openSite(out = '.site-review', { width = 390, height = wid
   const html = snapshot.mode === 'html' ? await serveHtml(snapshot.source) : null;
   const start = new URL(path, html?.url ?? snapshot.pages[0].url);
   const home = new URL(html?.url ?? snapshot.pages[0].url);
-  let proxy, browser;
-  const close = async () => { await browser?.close().catch(() => {}); await proxy?.close(); html?.close(); };
+  let session;
+  const close = async () => { await session?.close(); html?.close(); };
   try {
     if (start.origin !== home.origin) throw new Error('refused: only the reviewed site can be opened');
     const local = ['127.0.0.1', 'localhost', '[::1]'].includes(home.hostname);
     if (!html) await checkTarget(start.href, { allowLocal: local, authorized: snapshot.authorized ?? undefined });
-    proxy = await startFilterProxy({
-      allowLocal: local, upstream: html ? undefined : process.env.HTTPS_PROXY || process.env.https_proxy,
-      only: html ? home.host : undefined,
-    });
-    const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
-    browser = await (await loadPlaywright()).launch({ headless: true, proxy: { server: proxy.url, bypass: '<-loopback>' }, ...(executablePath ? { executablePath } : {}) });
-    const context = await browser.newContext({ viewport: { width, height }, isMobile: width < 600, hasTouch: width < 600, serviceWorkers: 'block', acceptDownloads: false });
-    const blocked = [];
-    const messages = [];
-    await lockWrites(context, {
-      refuse: (request) => request.url() !== start.href && (request.isNavigationRequest() || ['fetch', 'xhr'].includes(request.resourceType())) && !safeToRequest(new URL(request.url())),
-      note: (request) => blocked.push({ method: request.method(), url: request.url(), data: request.postData()?.slice(0, 500) ?? null }),
-    });
-    const page = await context.newPage();
-    context.on('page', (other) => { if (other !== page) { messages.push(`opened a new tab: ${other.url()}`); other.close().catch(() => {}); } });
-    page.on('dialog', (d) => { messages.push(`${d.type()}: ${d.message()}`); d.dismiss().catch(() => {}); });
-    page.on('pageerror', (e) => messages.push(`script error: ${e.message.split('\n')[0]}`));
-    page.on('response', (r) => { if (r.status() >= 400) messages.push(`answered ${r.status()}: ${r.url()}`); });
-    page.setDefaultTimeout(8000);
-    await page.goto(start.href, { waitUntil: 'load', timeout: 30_000 });
-    await page.waitForTimeout(800);
+    session = await openPage({ launch, url: start.href, width, height, allowLocal: local, only: html ? home.host : undefined });
+    const { page, blocked, messages } = session;
     let n = 0;
     /** Save what the window shows now next to the pack, for the `shot` field of a finding. */
     const shoot = async (name = `try-${width}-${++n}`) => {

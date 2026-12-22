@@ -18,7 +18,9 @@ import { checkReading, readingFindings, packMarkdown } from '../skills/site-revi
 import { renderHtml, toJson } from '../skills/site-review/report.mjs';
 import { addressKind, checkTarget, resolveAllowed, startFilterProxy } from '../skills/site-review/guard.mjs';
 import { localAllowed, parseArgs } from '../skills/site-review/review.mjs';
-import { loadPlaywright, safeToRequest, plain } from '../skills/site-review/collect.mjs';
+import { safeToRequest, plain } from '../skills/site-review/collect.mjs';
+import { launch, loadPlaywright } from '../skills/site-review/browser.mjs';
+import { tryOut } from '../skills/site-review/tryout.mjs';
 import { serve } from '../skills/site-review/bench/serve.mjs';
 import { openSite, serveHtml } from '../skills/site-review/use.mjs';
 
@@ -77,6 +79,12 @@ const BREAK = {
   'unsized-image': (s) => { s.pages[0].perf.cls = 0.05; s.pages[0].perf.unsized = [{ selector: 'img', rect }]; },
   'heading-order': (s) => { at(s).headings[1].level = 4; },
   'generic-link': (s) => { at(s).links = [link('Read more →')]; },
+  'cut-layer': (s) => { s.tryout = [{ kind: 'layer', fault: 'cut-layer', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
+  'broken-result': (s) => { s.tryout = [{ kind: 'option', fault: 'broken-result', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
+  'dead-media': (s) => { s.tryout = [{ kind: 'media', fault: 'dead-media', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
+  'form-wiped': (s) => { s.tryout = [{ kind: 'form', fault: 'form-wiped', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
+  'form-silent': (s) => { s.tryout = [{ kind: 'form', fault: 'form-silent', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
+  'mouse-only': (s) => { s.tryout = [{ kind: 'keyboard', fault: 'mouse-only', page: 'https://x.test/', selector: '#t', did: 'pressed it', got: 'it broke' }]; },
   'dead-link': (s) => { s.linkChecks = [{ url: 'https://x.test/gone', status: 404, from: 'https://x.test/', selector: 'a', viewport: 390 }]; },
   'no-primary-action': (s) => { at(s).ctas = []; },
   'competing-cta': (s) => { at(s).ctas = [cta('One', '#1'), cta('Two', '#2'), cta('Three', '#3')]; },
@@ -656,5 +664,36 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  test('the program that uses the page reports planted faults and leaves working parts alone', async () => {
+    const page = (body, script = '') => `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>t</title><body>${body}<script>${script}</script>`;
+    const pages = {
+      '/bad': page(`<button id="play">Play the song</button>
+        <button id="open">Book a visit</button>
+        <div id="layer" role="dialog" hidden style="position:fixed;inset:0;background:#fff"><div style="height:1500px">long</div><button>Confirm</button></div>
+        <label>Cats <select id="cats"><option value="1">One</option><option value="x">Two</option></select></label><p id="sum">£12</p>
+        <div id="pick" style="cursor:pointer">Piano</div>
+        <form id="f"><label>Name <input id="n" required></label><label>Kind <select id="k"><option>A</option><option>B</option></select></label><button>Send</button></form>`,
+      `play.onclick=()=>new Audio('/gone.wav').play().catch(()=>{});open_=document.getElementById('open');open_.onclick=()=>layer.hidden=false;
+       cats.onchange=()=>sum.textContent='£'+(cats.value*12);pick.onclick=()=>pick.textContent='Piano chosen';
+       k.onchange=()=>n.value='';f.onsubmit=(e)=>e.preventDefault();`),
+      '/good': page(`<button id="open">Book a visit</button>
+        <div id="layer" role="dialog" hidden style="position:fixed;inset:0;background:#fff;overflow:auto"><div style="height:1500px">long</div><button>Confirm</button></div>
+        <fieldset><label style="cursor:pointer"><input type="radio" name="r" checked> Manual</label><label style="cursor:pointer"><input type="radio" name="r"> Automatic</label></fieldset>
+        <form id="f"><input name="website" tabindex="-1" style="position:absolute;left:-9999px"><label>Name <input id="n" required></label><label>Day <input type="date"></label><button>Send</button></form><p id="ok"></p>`,
+      `document.getElementById('open').onclick=()=>layer.hidden=false;f.onsubmit=(e)=>{e.preventDefault();if(!f.website.value)ok.textContent='Thank you, '+n.value};`),
+    };
+    const { createServer } = await import('node:http');
+    const server = createServer((req, res) => { res.writeHead(pages[req.url] ? 200 : 404, { 'content-type': 'text/html' }); res.end(pages[req.url] ?? ''); });
+    await new Promise((r) => server.listen(0, '127.0.0.1', r));
+    const at = (path) => tryOut({ launch, url: `http://127.0.0.1:${server.address().port}${path}`, allowLocal: true });
+    try {
+      const [bad, good] = await Promise.all([at('/bad'), at('/good')]);
+      assert.deepEqual(new Set(bad.tried.map((t) => t.fault).filter(Boolean)), new Set(['dead-media', 'cut-layer', 'broken-result', 'mouse-only', 'form-wiped']), JSON.stringify(bad.tried));
+      assert.deepEqual(good.tried.filter((t) => t.fault), []);
+      assert.ok(good.tried.some((t) => /Thank you, Zoë O'Neill/.test(t.got)), JSON.stringify(good.tried));
+      assert.deepEqual([...bad.notRun, ...good.notRun], []);
+    } finally { server.close(); }
   });
 });

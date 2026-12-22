@@ -28,7 +28,7 @@ export function contentProbe() {
     }
     if (!(texts.length || control) || !visible(el)) continue;
     const text = (el.tagName === 'IMG' ? el.alt : el.innerText || el.value || el.getAttribute('placeholder') || name(el)).replace(/\s+/g, ' ').trim().slice(0, 400);
-    if (elements.length < 500) elements.push({ selector: selector(el), tag: el.tagName.toLowerCase(), text, rect: rect(el) });
+    if (elements.length < 500) elements.push({ selector: selector(el), tag: el.tagName.toLowerCase(), text, rect: rect(el), ...(/^(tel|mailto):/.test(el.closest('a')?.href ?? '') ? { href: el.closest('a').href } : {}) });
     if (!texts.length) continue;
     if (!el.closest('pre, code') && PLACEHOLDER.test(text)) placeholders.push({ selector: selector(el), text: text.match(PLACEHOLDER)[0], rect: rect(el) });
     const s = getComputedStyle(el);

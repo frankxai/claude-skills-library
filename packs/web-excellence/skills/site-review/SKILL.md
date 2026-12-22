@@ -77,15 +77,17 @@ A small lead on a small test. What the skill reliably adds is the measuring, a
 browser that cannot send anything, and a report with evidence. An earlier version
 that only looked at screenshots and never used the page did **worse** than no
 skill (11 and 11 of 20 against 19 and 18, on another set), so do not cut step 2
-short. Nobody found two gaps in what a customer needs to know (cancellation terms,
+short. The program that tries the page first was added after this test and has not
+been compared. It was built against those six sites and the six before them, where
+it reports 5 of the planted faults by itself and nothing false. Nobody found two gaps in what a customer needs to know (cancellation terms,
 a certificate). Lighthouse is still the better tool for speed scores and SEO
 basics; run both. The fixtures in `bench/` are a regression check only.
 
 ## Network safety
 
 - Same-origin pages only, at most 8, and at most 40 link checks, with GET.
-  The measuring pass never clicks or types. In the using pass the agent does, but
-  the browser stops everything that would send data (all but GET) and every link
+  The measuring pass never clicks or types. A program and then the agent do use the
+  page, with made-up details, but the browser stops everything that would send data (all but GET) and every link
   that looks like logout, delete, unsubscribe or checkout. It never logs in.
 - Private and reserved addresses are refused, also after a redirect. Loopback
   needs `--allow-local`. A redirect to another host is refused (`www.` is fine).
@@ -105,6 +107,12 @@ These measured checks have no external standard; the report says so.
 | `invisible-content` | Text in the flow is still at zero opacity after being scrolled to. |
 | `broken-image` | An image file did not load. |
 | `dead-control` | An empty, `#` or missing-target link, or a button outside a form, with no handler up to `window`. Sites that delegate clicks are left out. |
+| `cut-layer` | Phone: an opened window is taller than the screen and neither it nor the page scrolls. |
+| `broken-result` | After choosing an option the page shows NaN, undefined, Infinity or `[object …]`. |
+| `dead-media` | A play button asks for a file and the site answers 4xx or 5xx. |
+| `form-wiped` | After the form was filled in, earlier answers are empty again. |
+| `form-silent` | A filled-in form is sent and nothing is sent, shown or marked. |
+| `mouse-only` | Tab never reaches something that has a pointer cursor and no focusable part. Radio groups count once. |
 | `dead-link` | A same-origin link answers 404, 410 or 5xx. |
 | `placeholder-text` | Lorem ipsum, `{{…}}` or `[your …]` is visible. |
 | `covered-control` | A fixed bar hides a control that scrolling cannot free. |
