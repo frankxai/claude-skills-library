@@ -6,7 +6,7 @@
 //   node economizer.mjs status
 // Dry run unless --apply. Claude Code only. Learned data in ~/.tokeneconomizer is never deleted.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -99,10 +99,22 @@ export function trimHooks(file) {
   writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 }
 
+// Each command's description is otherwise loaded into every session, about 250 tokens: more than the facts
+// the plugin may inject. They stay available when the person types them.
+export function userOnlyCommands(dir) {
+  for (const name of readdirSync(dir).filter((n) => n.endsWith('.md'))) {
+    const file = join(dir, name);
+    const text = readFileSync(file, 'utf8');
+    if (!/^---\r?\n/.test(text)) throw new Error(`${file} has no frontmatter`);
+    if (!/^disable-model-invocation:/m.test(text)) writeFileSync(file, text.replace(/^---\r?\n/, '---\ndisable-model-invocation: true\n'));
+  }
+}
+
 // A self-contained copy: nothing that later happens to the checkout changes the code that runs.
 export function buildBundle({ source, bundle }, exec = run) {
   exec(['python', '-I', join(source, 'scripts', 'build_plugin.py'), '--out', bundle]);
   trimHooks(join(bundle, 'tokeneconomizer', 'hooks', 'hooks.json'));
+  userOnlyCommands(join(bundle, 'tokeneconomizer', 'slash-commands'));
 }
 
 export function parseArgs(argv) {
@@ -122,7 +134,12 @@ export function parseArgs(argv) {
 
 export function pluginSteps({ command, everywhere }, source) {
   const scope = everywhere ? 'user' : 'local';
-  if (command === 'uninstall') return [['claude', 'plugin', 'uninstall', PLUGIN, '--scope', scope]];
+  if (command === 'uninstall') {
+    const steps = [['claude', 'plugin', 'uninstall', PLUGIN, '--scope', scope]];
+    // The marketplace entry is shared by every repository, so only a full removal drops it.
+    if (everywhere) steps.push(['claude', 'plugin', 'marketplace', 'remove', 'tokeneconomizer']);
+    return steps;
+  }
   // With --marketplace the CLI takes the bare plugin name and registers the marketplace itself.
   return [['claude', 'plugin', 'install', 'tokeneconomizer', '--scope', scope, '--marketplace', source]];
 }

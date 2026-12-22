@@ -22,6 +22,9 @@ function fakeExec(calls, { head = PIN, dirty = '', source, home } = {}) {
       const hooks = join(argv.at(-1), 'tokeneconomizer', 'hooks');
       mkdirSync(hooks, { recursive: true });
       const events = ['SessionStart', 'UserPromptSubmit', 'PostToolUse', 'Stop', 'SessionEnd'];
+      const commands = join(argv.at(-1), 'tokeneconomizer', 'slash-commands');
+      mkdirSync(commands, { recursive: true });
+      writeFileSync(join(commands, 'status.md'), '---\ndescription: x\n---\nbody\n');
       writeFileSync(join(hooks, 'hooks.json'), JSON.stringify({ hooks: Object.fromEntries(events.map((e) => [e, []])) }));
     }
     if (argv.includes('rev-parse')) return head;
@@ -59,6 +62,7 @@ test('install writes the safe settings before the plugin is enabled, in one repo
   assert.equal(plugin.argv[plugin.argv.indexOf('--marketplace') + 1], bundle);
   const manifest = JSON.parse(readFileSync(join(bundle, 'tokeneconomizer', 'hooks', 'hooks.json'), 'utf8'));
   assert.deepEqual(Object.keys(manifest.hooks), ['SessionStart', 'SessionEnd']);
+  assert.match(readFileSync(join(bundle, 'tokeneconomizer', 'slash-commands', 'status.md'), 'utf8'), /^---\ndisable-model-invocation: true\n/);
 });
 
 test('a checkout at another commit stops the install before anything changes', (t) => {
