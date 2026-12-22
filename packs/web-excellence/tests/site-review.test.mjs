@@ -839,4 +839,10 @@ describe('browser run on the bench fixtures', { skip: browserReason, concurrency
   test('an outgoing proxy on its usual port is found', () => {
     assert.deepEqual(['http://p.example', 'http://p.example:80', 'https://p.example', 'http://p.example:3128'].map((u) => proxyPort(new URL(u))), [80, 80, 443, 3128]);
   });
+
+  test('text shortened to a few lines is not called drawn over what follows', async () => {
+    const long = 'Most creators do not need more isolated tools, they need one place. '.repeat(6);
+    const { json } = await reviewSite({ '/': page(`<div style="width:260px"><p style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${long}</p><p>Proof to add</p><p>And the next line of the card</p></div>`) });
+    assert.ok(!json.findings.some((f) => f.id === 'text-overlap'), JSON.stringify(json.findings.map((f) => f.id)));
+  });
 });
