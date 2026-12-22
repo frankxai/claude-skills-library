@@ -88,7 +88,7 @@ drift whatever it points at.
 | `image-to-code` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) `skills/image-to-code-skill` | MIT | `e988add20dab` | 2026-07-27 |
 | `brandkit` | [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) `skills/brandkit` | MIT | `e988add20dab` | 2026-07-27 |
 
-Native to this pack (not vendored): `web-release-gate` `core-web-vitals` `visual-proof` `gpu-surface` `web-steward` `liquid-logo` `shader-backdrop` `liquid-glass` `r3f-scene` `material-system` 
+Native to this pack (not vendored): `web-release-gate` `core-web-vitals` `visual-proof` `gpu-surface` `web-steward` `liquid-logo` `shader-backdrop` `liquid-glass` `r3f-scene` `material-system` `site-review` 
 
 <!-- PINS:END -->
 
