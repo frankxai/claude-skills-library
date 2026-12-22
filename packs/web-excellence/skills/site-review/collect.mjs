@@ -334,7 +334,7 @@ async function reveal(page) {
   }).catch(() => {});
 }
 
-export async function collect({ launch, startUrl, mode, authorized, allowLocal = false, maxPages = 5, budgetMs = 150_000, axe, log = () => {} }) {
+export async function collect({ launch, startUrl, mode, authorized, allowLocal = false, maxPages = 5, budgetMs = 150_000, widths = WIDTHS, axe, log = () => {} }) {
   const deadline = Date.now() + budgetMs;
   const startedAt = new Date().toISOString();
   const start = new URL(startUrl);
@@ -345,7 +345,7 @@ export async function collect({ launch, startUrl, mode, authorized, allowLocal =
   });
   let browser;
   const notRun = [];
-  const snapshot = { mode, startUrl, authorized: authorized ?? null, startedAt, widths: WIDTHS, axeVersion: axe?.version ?? null, pages: [], shots: {}, linkChecks: [], notRun };
+  const snapshot = { mode, startUrl, authorized: authorized ?? null, startedAt, widths, axeVersion: axe?.version ?? null, pages: [], shots: {}, linkChecks: [], notRun };
   const watchdog = setTimeout(() => browser?.close(), budgetMs + 20_000);
   try {
     browser = await launch({ proxy: { server: proxy.url, bypass: '<-loopback>' } });
@@ -404,7 +404,7 @@ export async function collect({ launch, startUrl, mode, authorized, allowLocal =
       if (Date.now() > deadline - 8000) { notRun.push({ check: `page ${url}`, reason: 'time budget used up' }); continue; }
       const index = snapshot.pages.length;
       const record = { url, views: {}, focus: [], motion: [], axe: [], perf: null };
-      for (const width of WIDTHS) {
+      for (const width of widths) {
         if (index && Date.now() > deadline - 6000) { notRun.push({ check: `${url} at ${width}px`, reason: 'time budget used up' }); continue; }
         log(`  ${url} at ${width}px`);
         let tab;
@@ -419,7 +419,7 @@ export async function collect({ launch, startUrl, mode, authorized, allowLocal =
           record.url = final.href;
           record.status = tab.status;
           visited.add(same(final.href));
-          if (width === WIDTHS[0] && !supplied) {
+          if (width === widths[0] && !supplied) {
             record.perf = { viewport: width, ...(await tab.page.evaluate(() => {
               const seen = window.__review;
               const { selector, rect } = window.__rv;
