@@ -178,7 +178,8 @@ export function stringify(tokens) {
 
 // Parses a stylesheet, or with `inline` the contents of a style attribute.
 // Returns { rules, decls, issues }. A style rule is { type: 'style', selector, decls, rules, pos };
-// an at-rule is { type: 'at', name, prelude, decls, rules, block, pos }.
+// an at-rule is { type: 'at', name, prelude, decls, rules, block, pos }. Declarations written after a
+// nested rule keep their place as { type: 'more', decls, pos } among `rules`.
 export function parseCss(text, { inline = false } = {}) {
   const { tokens, issues } = tokenize(text);
   let i = 0;
@@ -256,7 +257,10 @@ export function parseCss(text, { inline = false } = {}) {
       const stop = custom ? 'semi' : nextStop();
       if (stop === '{') { rules.push(styleRule()); continue; }
       const d = declaration();
-      if (d) decls.push(d);
+      if (!d) continue;
+      if (top || !rules.length) { decls.push(d); continue; }
+      if (rules[rules.length - 1].type !== 'more') rules.push({ type: 'more', decls: [], pos: d.pos });
+      rules[rules.length - 1].decls.push(d);
     }
     return { decls, rules };
   }

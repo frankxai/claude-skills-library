@@ -8,9 +8,9 @@
 
 import { stringify } from './page-css.mjs';
 import { HEADINGS, ownText, allText, wordsOf, elementChildren, parentElement, previousElement, describe } from './page-html.mjs';
-import { matches, subjectOf } from './page-select.mjs';
+import { subjectOf } from './page-select.mjs';
 import { substituteVars, evalLength, alphaOf, readBackground } from './page-values.mjs';
-import { applies, readFontSize, ROOT_FONT_PX } from './page-cascade.mjs';
+import { applies, generatedContent, readFontSize, ROOT_FONT_PX } from './page-cascade.mjs';
 
 export const BODY_TEXT_MIN_PX = 16;
 const PX_TOLERANCE = 0.05;
@@ -222,24 +222,22 @@ function checkLabelAboveHeading(page, styles, active, add) {
       add({ rule: 'label-above-heading', level: 'error', file: page.file, line: page.line(first.pos),
         detail: `${describe(first)} ${quote(allText(first))} opens ${describe(heading)} ${title} as a label inside the heading` });
     }
-    for (const rule of active) {
-      const text = generatedLabel(rule, (selector) => matches(heading, selector), (name) => styles.get(heading).vars[name] ?? null);
-      if (text) {
-        add({ rule: 'label-above-heading', level: 'error', file: rule.file, line: rule.line,
-          detail: `${rule.selectorText} writes "${text}" in front of ${describe(heading)} ${title} from CSS` });
-      }
+    const before = generatedContent(heading, active, styles.get(heading), 'before');
+    const text = before && writtenText(before.tokens);
+    if (text) {
+      add({ rule: 'label-above-heading', level: 'error', file: before.source.file, line: before.source.line,
+        detail: `${before.source.selector} writes "${text}" in front of ${describe(heading)} ${title} from CSS` });
     }
   }
 }
 
-// Text a `::before` rule generates, when one of its selectors passes `accepts`.
-function generatedLabel(rule, accepts, lookup) {
-  const content = rule.decls.find((d) => d.prop === 'content');
-  if (!content || !rule.selectors.some((s) => s.pseudoElement === 'before' && accepts(s))) return null;
-  const tokens = substituteVars(content.value, lookup) ?? [];
+// The words in a `content` value, or null when it holds none.
+function writtenText(tokens) {
   const text = tokens.filter((t) => t.type === 'string').map((t) => t.value).join(' ').trim();
   return /\p{L}/u.test(text) ? text : null;
 }
+
+const contentDecl = (rule) => rule.decls.findLast((d) => d.prop === 'content' || d.prop === 'all');
 
 const paints = (el, style) => MEDIA_TAGS.has(el.tag) || style.background.image === true;
 const isAncestor = (maybe, el) => {
@@ -395,7 +393,7 @@ const subjectKind = (c) => {
   if (c.tag === 'body') return 'body';
   return c.tag === null || PROSE_TAGS.has(c.tag) ? 'prose' : null;
 };
-const sizeDecl = (rule) => rule.decls.findLast((d) => d.prop === 'font-size' || d.prop === 'font');
+const sizeDecl = (rule) => rule.decls.findLast((d) => d.prop === 'font-size' || d.prop === 'font' || d.prop === 'all');
 
 export function checkStylesheet(flat, vp, add) {
   const live = [];
@@ -436,7 +434,10 @@ export function checkStylesheet(flat, vp, add) {
       if (decl === sizeDecl(rule)) stylesheetFontSize(decl, subjects, shown, place, sizeOf, base, add);
       if (decl.prop === 'backdrop-filter' || decl.prop === '-webkit-backdrop-filter') stylesheetGlass(rule, decl, shown, place, lookup, add);
     }
-    const text = generatedLabel(rule, (s) => HEADINGS.has(subjectOf(s).tag), lookup);
+    // Without a page, only a later rule with the same selector is known to replace this one.
+    const last = live.findLast((other) => other.selectorText === rule.selectorText && contentDecl(other)) === rule;
+    const writes = last && rule.selectors.some((s) => s.pseudoElement === 'before' && HEADINGS.has(subjectOf(s).tag));
+    const text = writes && writtenText(substituteVars(contentDecl(rule).value, lookup) ?? []);
     if (text) add({ rule: 'label-above-heading', level: 'error', ...place, detail: `${rule.selectorText} writes "${text}" in front of the heading text from CSS` });
   }
 }

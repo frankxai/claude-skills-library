@@ -1,5 +1,5 @@
 // Pages a browser would show as failing, each written so that a shortcut in the reader would call
-// them clean. The first eleven groups come from the review on pull request 164.
+// them clean. Most come from the reviews on pull request 164.
 
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,6 +31,8 @@ test('custom properties are computed where they are set', () => {
   assert.equal(rules(':root { --a: var(--b); --b: 18px } p { --b: 12px; font-size: var(--a) }'), '');
   assert.equal(rules(':root { --b: 12px } p { --b: inherit; font-size: var(--b) }'), 'body-text-16');
   assert.equal(rules('p { --a: var(--b); --b: var(--a, 20px); font-size: var(--a) }'), 'coverage', 'a loop has no value');
+  assert.equal(rules('p { --a: var(--b, var(--a)); --b: 18px; font-size: var(--a, 12px) }'), 'body-text-16', 'an unused fallback still loops');
+  assert.equal(rules('p { --a: var(--b, var(--c)); --b: 12px; --c: 18px; font-size: var(--a, 18px) }'), 'body-text-16');
 });
 
 test('layers are ordered as a browser orders them', () => {
@@ -71,6 +73,33 @@ test('a state nobody has triggered cannot hide a failure, and one that adds a fa
 test('a selector no browser accepts does not count as an override', () => {
   assert.equal(rules('p { font-size: 12px } p:has(span:has(em)) { font-size: 18px }', '<p><span><em>More copy.</em></span></p>'), 'coverage');
   assert.match(rules('p { font-size: 12px } p:has(:is(b:has(i))) { font-size: 18px }'), /coverage/);
+});
+
+test('declarations after a nested rule come after it', () => {
+  assert.equal(rules('p { font-size: 12px; @media (min-width: 0px) { font-size: 18px } font-size: 12px }'), 'body-text-16');
+  assert.equal(rules('p { font-size: 12px; & { font-size: 12px } font-size: 18px }'), '');
+  assert.equal(rules('@media screen { p { @media (min-width: 0px) { font-size: 18px } font-size: 12px; } }'), 'body-text-16');
+});
+
+test('the all shorthand resets what the gate judges', () => {
+  assert.equal(rules('body { font-size: 12px } p { font-size: 18px; all: inherit }'), 'body-text-16');
+  assert.equal(rules('body { font-size: 12px } p { all: unset; font-size: 18px }'), '');
+  assert.equal(rules('p { font-size: 12px } p { all: initial }'), '');
+  assert.equal(rules('p { all: revert }'), 'coverage', 'the browser default is not guessed');
+  assert.equal(rules('.kicker { letter-spacing: 2px } .kicker { all: unset }', '<h1>Hello there</h1><p class="kicker">Short words</p>'), '');
+});
+
+test('a label from CSS counts only when it is really written', () => {
+  const news = 'h1::before { content: "News" }';
+  assert.equal(rules(news), 'label-above-heading');
+  assert.equal(rules(`${news} h1::before { content: none }`), '');
+  assert.equal(rules(`h1::before { content: none } ${news}`), 'label-above-heading');
+  assert.equal(rules(`h1::before { content: "News" !important } h1::before { content: none }`), 'label-above-heading');
+  assert.equal(rules(`${news} h1::before { display: none }`), '');
+  assert.equal(rules('h1::before { --word: "News"; content: var(--word) }'), 'label-above-heading');
+  const alone = (css) => failing(judge({ 'site.css': css }));
+  assert.equal(alone(news), 'label-above-heading');
+  assert.equal(alone(`${news} h1::before { content: none }`), '');
 });
 
 test('a head that is never closed ends where the body starts', () => {

@@ -8,7 +8,7 @@
 
 import { stringify, trim } from './page-css.mjs';
 import { parseSelectorList, matches, compareSpecificity } from './page-select.mjs';
-import { substituteVars, evalLength, evalMedia, alphaOf, readBackground, nest } from './page-values.mjs';
+import { substituteVars, varNames, evalLength, evalMedia, alphaOf, readBackground, nest } from './page-values.mjs';
 import { parentElement } from './page-html.mjs';
 
 export const VIEWPORTS = [
@@ -19,7 +19,7 @@ export const VIEWPORTS = [
 export const ROOT_FONT_PX = 16;
 
 const JUDGED = new Set(['font-size', 'font', 'letter-spacing', 'backdrop-filter', '-webkit-backdrop-filter',
-  'background', 'background-image', 'background-color', 'position', 'display', 'visibility', 'content', 'grid-area']);
+  'background', 'background-image', 'background-color', 'position', 'display', 'visibility', 'content', 'grid-area', 'all']);
 export const isJudged = (prop) => JUDGED.has(prop) || prop.startsWith('--');
 
 const GROUPING = new Set(['media', 'supports', 'layer', 'container', 'scope', 'starting-style', 'document', '-moz-document']);
@@ -66,6 +66,14 @@ export function flatten(sheets) {
 
   function walk(sheet, rules, ctx) {
     for (const node of rules) {
+      if (node.type === 'more') {
+        const judged = record(sheet, node.decls, ctx.parentText ?? 'a nested rule', ctx);
+        if (judged.length && ctx.parents && !ctx.descriptor) {
+          flat.push({ selectors: ctx.parents, unsupported: [], selectorText: ctx.parentText, decls: judged,
+            file: sheet.file, line: sheet.line(node.pos), conds: ctx.conds, layer: ctx.layer, order: flat.length });
+        }
+        continue;
+      }
       if (node.type === 'style') {
         const selectorText = stringify(node.selector);
         if (ctx.descriptor) { record(sheet,node.decls, selectorText, ctx); continue; }
@@ -211,7 +219,7 @@ function letterSpacing(win, parent, own, env, lookup) {
   const tokens = substituteVars(win.decl.value, lookup);
   if (!tokens) return { px: 0, known: false, source };
   const word = keywordOf(tokens);
-  if (word && INHERITING.has(word)) return { px: parent.letterSpacing, known: parent.letterSpacingKnown, source: parent.letterSpacingSource };
+  if (word && (INHERITING.has(word) || word === 'revert')) return { px: parent.letterSpacing, known: parent.letterSpacingKnown, source: parent.letterSpacingSource };
   if (word === 'normal' || word === 'initial') return { px: 0, known: true, source };
   // Only the sign is judged, so an unknown font size still gives a usable answer for em values.
   const em = Math.max(own.px, 1);
@@ -240,12 +248,14 @@ function background(winImage, winColour, lookup) {
     const tokens = substituteVars(winColour.decl.value, lookup);
     if (!tokens) alpha = null;
     else if (winColour.decl.prop === 'background') alpha = readBackground(tokens, true).alpha;
-    else alpha = ['initial', 'unset'].includes(keywordOf(tokens)) ? 0 : alphaOf(tokens);
+    else alpha = ['initial', 'unset', 'revert'].includes(keywordOf(tokens)) ? 0 : alphaOf(tokens);
   }
   return { image, alpha };
 }
 
-const SHORTHANDS = { font: ['font-size'], background: ['background-image', 'background-color'] };
+// `all` resets every property but the custom ones.
+const SHORTHANDS = { font: ['font-size'], background: ['background-image', 'background-color'],
+  all: [...JUDGED].filter((prop) => !['font', 'background', 'all'].includes(prop)) };
 
 function outranks(a, b) {
   if (a.important !== b.important) return a.important;
@@ -260,27 +270,72 @@ function outranks(a, b) {
 
 // Custom properties as their element computes them: var() is replaced where the property is set, so
 // a child that redefines an inner property does not change what it inherits. Properties that refer
-// to each other in a loop are all invalid, which reads as null.
+// to each other in a loop are all invalid, which reads as null; a reference inside a fallback counts
+// even when the fallback is not used.
 function computeVars(inherited, declared) {
   const vars = Object.create(inherited);
-  const open = [];
-  const looped = new Set();
+  const loops = (name) => {
+    const seen = new Set();
+    const next = [name];
+    while (next.length) {
+      for (const ref of varNames(declared[next.pop()])) {
+        if (ref === name) return true;
+        if (ref in declared && !seen.has(ref)) { seen.add(ref); next.push(ref); }
+      }
+    }
+    return false;
+  };
   const read = (name) => {
     if (!(name in declared) || Object.hasOwn(vars, name)) return vars[name] ?? null;
-    if (open.includes(name)) {
-      for (const each of open.slice(open.indexOf(name))) looped.add(each);
-      return null;
-    }
-    open.push(name);
     const word = keywordOf(declared[name]);
-    const value = word && INHERITING.has(word) ? inherited[name] ?? null
-      : word === 'initial' ? null : substituteVars(declared[name], read);
-    open.pop();
-    vars[name] = looped.has(name) ? null : value;
+    vars[name] = word && INHERITING.has(word) ? inherited[name] ?? null
+      : word === 'initial' || loops(name) ? null : substituteVars(declared[name], read);
     return vars[name];
   };
   for (const name of Object.keys(declared)) read(name);
   return vars;
+}
+
+const declaredVars = (winners) => {
+  const declared = Object.create(null);
+  for (const prop of Object.keys(winners)) if (prop.startsWith('--')) declared[prop] = winners[prop].decl.value;
+  return declared;
+};
+
+// The winning declaration of each judged property on an element, or on one of its pseudo-elements.
+function cascade(el, active, inline, pseudoElement = null) {
+  const winners = Object.create(null);
+  const consider = (decl, meta) => {
+    const candidate = { decl, ...meta, important: decl.important };
+    for (const prop of SHORTHANDS[decl.prop] ?? [decl.prop]) {
+      if (!winners[prop] || outranks(candidate, winners[prop])) winners[prop] = candidate;
+    }
+  };
+  for (const rule of active) {
+    let best = null;
+    for (const selector of rule.selectors) {
+      if (selector.pseudoElement !== pseudoElement || !matches(el, selector)) continue;
+      if (!best || compareSpecificity(selector.specificity, best) > 0) best = selector.specificity;
+    }
+    if (!best) continue;
+    const source = { file: rule.file, line: rule.line, selector: rule.selectorText };
+    for (const decl of rule.decls) consider(decl, { inline: false, layer: rule.layer, specificity: best, order: rule.order, source });
+  }
+  for (const { decl, source } of inline) {
+    consider(decl, { inline: true, layer: UNLAYERED, specificity: [0, 0, 0], order: 0, source });
+  }
+  return winners;
+}
+
+// What a pseudo-element writes: { tokens, source }, or null when it is not there.
+export function generatedContent(el, active, style, pseudoElement) {
+  const winners = cascade(el, active, [], pseudoElement);
+  if (!winners.content) return null;
+  const vars = computeVars(style.vars, declaredVars(winners));
+  const read = (prop) => winners[prop] && substituteVars(winners[prop].decl.value, (name) => vars[name] ?? null);
+  if (read('display') && keywordOf(read('display')) === 'none') return null;
+  const tokens = read('content');
+  return tokens ? { tokens, source: winners.content.source } : null;
 }
 
 // Computes the judged properties for every element at one viewport.
@@ -301,31 +356,8 @@ export function computeStyles(elements, flat, vp, inlineDecls) {
   for (const el of elements) {
     const parentEl = parentElement(el);
     const parent = parentEl ? styles.get(parentEl) : rootDefaults;
-    const winners = Object.create(null);
-    const offer = (prop, candidate) => {
-      if (!winners[prop] || outranks(candidate, winners[prop])) winners[prop] = candidate;
-    };
-    const consider = (decl, meta) => {
-      const candidate = { decl, ...meta, important: decl.important };
-      for (const prop of SHORTHANDS[decl.prop] ?? [decl.prop]) offer(prop, candidate);
-    };
-    for (const rule of active) {
-      let best = null;
-      for (const selector of rule.selectors) {
-        if (selector.pseudoElement || !matches(el, selector)) continue;
-        if (!best || compareSpecificity(selector.specificity, best) > 0) best = selector.specificity;
-      }
-      if (!best) continue;
-      const source = { file: rule.file, line: rule.line, selector: rule.selectorText };
-      for (const decl of rule.decls) consider(decl, { inline: false, layer: rule.layer, specificity: best, order: rule.order, source });
-    }
-    for (const { decl, source } of inlineDecls(el)) {
-      consider(decl, { inline: true, layer: UNLAYERED, specificity: [0, 0, 0], order: 0, source });
-    }
-
-    const declared = Object.create(null);
-    for (const prop of Object.keys(winners)) if (prop.startsWith('--')) declared[prop] = winners[prop].decl.value;
-    const vars = computeVars(parent.vars, declared);
+    const winners = cascade(el, active, inlineDecls(el));
+    const vars = computeVars(parent.vars, declaredVars(winners));
     const lookup = (name) => vars[name] ?? null;
     const size = fontSize(el, winners['font-size'], parent, env, lookup);
     if (!parentEl) { env.rem = size.px; env.remKnown = size.known; }

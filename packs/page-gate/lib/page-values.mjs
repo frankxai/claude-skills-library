@@ -60,6 +60,13 @@ export function substituteVars(tokens, lookup, depth = 0) {
   return out;
 }
 
+// Every custom property a value refers to, fallbacks included.
+export const varNames = (tokens) => tokens.flatMap((t, i) => {
+  if (t.type !== 'function' || t.value !== 'var') return [];
+  const name = tokens.slice(i + 1).find((u) => u.type !== 'ws');
+  return name?.type === 'ident' ? [name.value] : [];
+});
+
 export const hasVar = (tokens) => tokens.some((t) => t.type === 'function' && t.value === 'var');
 
 // ctx: { em, rem, vw, vh, pct } in px. `pct` is left undefined where a percentage is not a length.
