@@ -317,6 +317,20 @@ test('coverage: linked and imported stylesheets are followed and judged', () => 
   assert.deepEqual(result.stylesheets, []);
 });
 
+test('coverage: a page cannot make the gate touch a network share or another drive', () => {
+  const touched = [];
+  for (const href of ['\\\\evil.example\\share\\x.css', '%5C%5Cevil.example%5Cshare%5Cx.css', '/\\evil.example/x.css', '%2F%2Fevil.example/share/x.css', 'C%3A/other/x.css']) {
+    for (const via of [`<link rel="stylesheet" href="${href}">`, `<style>@import url("${href.replaceAll('\\', '\\\\')}");</style>`]) {
+      const io = memory({ 'index.html': page(`${SKY} ${PANE}`, COPY, via) });
+      const isFile = io.isFile;
+      io.isFile = (path) => { touched.push(path); return isFile(path); };
+      const result = runGate([resolve(SITE, 'index.html')], { io, root: SITE });
+      assert.match(details(result, 'coverage'), /network or drive path/, `${href} via ${via}`);
+    }
+  }
+  assert.deepEqual(touched.filter((p) => /evil|other/.test(p)), []);
+});
+
 test('coverage: --root resolves root-relative stylesheets', () => {
   const files = { 'out/blog/index.html': page(SKY, '<p>Copy.</p>', '<link rel="stylesheet" href="/_next/static/css/app.css">'),
     'out/_next/static/css/app.css': 'p { font-size: 12px }' };

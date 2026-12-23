@@ -64,6 +64,8 @@ function resolveReference(ctx, href, fromFile) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(clean)) return { blocked: `uses a ${clean.split(':')[0]}: URL the gate does not read` };
   let path = clean.split(/[?#]/)[0];
   try { path = decodeURIComponent(path); } catch { /* keep the raw path */ }
+  // On Windows `\\host\share\x.css` is a network path: touching it sends the user's sign-in to that host.
+  if (/\\|^\/\/|^[a-z]:/i.test(path)) return { blocked: 'is a network or drive path the gate will not open' };
   if (path.startsWith('/')) {
     if (!ctx.root) return { blocked: 'is root-relative; pass --root <site root> so the gate can find it' };
     path = join(ctx.root, path);
