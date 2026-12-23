@@ -76,13 +76,39 @@ const MAX_SCAN_BYTES = 1024 * 1024;
 const LINK_RE = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 const BUNDLED_RE = /(?<![\w./-])((?:references|scripts|assets|templates|examples)\/[A-Za-z0-9_][\w./-]*\.[A-Za-z0-9]{1,6})(?![\w/-])/g;
 
+/**
+ * CommonMark fence tracking: a fence closes only on the same character, at least
+ * as long as the opener, with nothing after it. So a ``` example inside a ````
+ * block stays inside. Returns, per line, whether it is fence or fenced content,
+ * and whether a fence is still open at the end of the file.
+ */
+export function fenceMap(lines) {
+  let open = null;
+  const fenced = lines.map((ln) => {
+    const m = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(ln);
+    if (!open) {
+      if (m && !(m[1][0] === '`' && m[2].includes('`'))) { open = m[1]; return true; }
+      return false;
+    }
+    if (m && m[1][0] === open[0] && m[1].length >= open.length && m[2].trim() === '') open = null;
+    return true;
+  });
+  return { fenced, unclosed: open !== null };
+}
+
 /** Replace fenced code blocks with blank lines so line numbers survive. */
 function proseOnly(text) {
-  let inFence = false;
-  return text.split('\n').map((ln) => {
-    if (/^\s*(```|~~~)/.test(ln)) { inFence = !inFence; return ''; }
-    return inFence ? '' : ln.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
-  }).join('\n');
+  const lines = text.split('\n');
+  const { fenced } = fenceMap(lines);
+  return lines.map((ln, i) => (fenced[i] ? '' : ln.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length)))).join('\n');
+}
+
+/** Replace every credential-shaped match so reports never carry the value. */
+export function redact(text) {
+  if (typeof text !== 'string') return text;
+  let out = text;
+  for (const re of SECRET_PATTERNS) out = out.replace(new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), '[REDACTED]');
+  return out;
 }
 
 function lineOf(text, index) {
@@ -199,8 +225,7 @@ export function checkSkill(skillDir, skillFileName = 'SKILL.md', rel = '.') {
     if (ext !== '.md') continue;
 
     // Fences
-    const fences = lines.filter((ln) => /^\s*```/.test(ln)).length;
-    if (fences % 2 === 1) add('STR001', `${fences} \`\`\` lines (odd)`, f);
+    if (fenceMap(lines).unclosed) add('STR001', 'a code fence opens and never closes', f);
 
     // Long reference without a contents list
     if (f !== skillFileName && lines.length > 100 && !/^#{1,3}\s*(table of )?contents\b/im.test(content) && !/^\s*[-*]\s*\[[^\]]+\]\(#/m.test(content)) {
@@ -225,11 +250,11 @@ export function checkSkill(skillDir, skillFileName = 'SKILL.md', rel = '.') {
 
   // Bundled-path mentions in SKILL.md prose and inline code (not fenced blocks:
   // commands there usually refer to the user's project, not the skill).
-  let inFence = false;
   const seen = new Set();
-  text.split('\n').forEach((ln, i) => {
-    if (/^\s*(```|~~~)/.test(ln)) { inFence = !inFence; return; }
-    if (inFence) return;
+  const skillLines = text.split('\n');
+  const { fenced: skillFenced } = fenceMap(skillLines);
+  skillLines.forEach((ln, i) => {
+    if (skillFenced[i]) return;
     for (const m of ln.matchAll(BUNDLED_RE)) {
       const p = m[1].replace(/[.,;:]+$/, '');
       if (seen.has(p)) continue;
