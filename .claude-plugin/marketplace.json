@@ -152,12 +152,14 @@
     {
       "name": "starlight-web-studio",
       "displayName": "Starlight Web Studio",
-      "description": "A proactive web design studio as a team: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, and maker-checker gates.",
+      "description": "The Starlight web design team and its living design rules: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, a page gate for liquid glass, sentence case and 16px body text, and maker-checker gates.",
       "source": "./plugins/starlight-web-studio",
       "category": "design",
       "tags": [
         "web-design",
         "design-team",
+        "living-design",
+        "liquid-glass",
         "multi-agent",
         "seo",
         "aeo",

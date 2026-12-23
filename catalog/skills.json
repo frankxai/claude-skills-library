@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 127,
+    "skills": 128,
     "skillsWithEvals": 28,
     "skillsWithEvalVerdict": 23,
     "skillsWithVersion": 61,
@@ -1913,12 +1913,12 @@
     {
       "name": "starlight-web-studio",
       "brand": null,
-      "description": "A proactive web design studio as a team: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, and maker-checker gates.",
+      "description": "The Starlight web design team and its living design rules: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, a page gate for liquid glass, sentence case and 16px body text, and maker-checker gates.",
       "source": {
         "type": "local",
         "path": "./plugins/starlight-web-studio"
       },
-      "skillCount": 9,
+      "skillCount": 10,
       "skills": [
         {
           "name": "answer-engine",
@@ -1975,6 +1975,20 @@
             "path": "plugins/starlight-web-studio/skills/design-references"
           },
           "uri": "github:frankxai/claude-skills-library/plugins/starlight-web-studio/skills/design-references"
+        },
+        {
+          "name": "living-design-page",
+          "description": "Make a page in Starlight living design and prove it before it ships - frosted glass panes over a deep sky, sentence case, body text at 16px or larger, headings with nothing stacked on top of them, and text and interface drawn in code over approved stills. Use whenever an agent makes or restyles a web page, landing page, report, dashboard, artifact or HTML export, when asked for \"liquid glass\", \"Starlight design\", \"living design\" or \"make it look like ours\", and before any agent-made page is published. Loads the materials rules first and runs the model-free page gate last.",
+          "path": "plugins/starlight-web-studio/skills/living-design-page",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "plugins/starlight-web-studio/skills/living-design-page"
+          },
+          "uri": "github:frankxai/claude-skills-library/plugins/starlight-web-studio/skills/living-design-page"
         },
         {
           "name": "media-desk",
