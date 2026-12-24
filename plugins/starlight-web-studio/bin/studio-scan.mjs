@@ -58,37 +58,97 @@ function decode(s) {
   });
 }
 
-// One left-to-right pass over comments and raw-text elements, as an HTML tokenizer reads them:
-// whichever starts first wins, so "<!--" inside a script string and "<script>" inside a comment
-// are both inert. Returns the markup with comments removed and raw-text bodies emptied, plus
-// the script elements that really exist. A <template> is inert to its matching close tag, so
-// nested ones are counted; an unclosed one swallows the rest of the page, as in a browser.
 // An attribute list where ">" inside a quoted value does not end the tag.
 const ATTRS = `((?:[^>"']|"[^"]*"|'[^']*')*)`;
+const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
+const IN_ATTRIBUTE = { '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
+// Reads one tag from its "<". A quote opens a value only straight after "=", as in a browser, so
+// the apostrophe in title=it's is text. Markup characters in values come back as entities, which
+// lets every pattern below read a tag up to its first ">". Null when the page ends inside the tag.
+function readTag(html, start) {
+  const name = html.slice(start, start + 80).match(/^<\/?[a-z][^\s/>]*/i)[0];
+  let text = name;
+  let quote = '';
+  let before = '';
+  for (let i = start + name.length; i < html.length; i += 1) {
+    const c = html[i];
+    if (quote) {
+      if (c === quote) { quote = ''; before = ''; text += c; } else text += c === '<' || c === '>' ? IN_ATTRIBUTE[c] : c;
+    } else if (c === '>') return { name: name.replace(/^<\/?/, '').toLowerCase(), closing: name[1] === '/', attrs: text.slice(name.length), text: text + c, end: i + 1 };
+    else if ((c === '"' || c === "'") && before === '=') { quote = c; text += c; } else {
+      text += IN_ATTRIBUTE[c] ?? c;
+      if (!/\s/.test(c)) before = c;
+    }
+  }
+  return null;
+}
+
+// One left-to-right pass, as an HTML tokenizer reads it: whichever construct starts first wins,
+// so "<!--" inside a script string, "<script>" inside a comment and any markup inside a quoted
+// attribute are inert. A <template> is inert to its matching close tag, nested ones counted.
+// What a browser never finishes reading (an open comment, tag, script or template) is dropped
+// with the rest of the page. Returns the markup with comments removed and raw-text bodies
+// emptied, plus the script elements that really exist. Linear in the size of the page.
 export function tokenize(html) {
   const scripts = [];
   let markup = '';
-  let last = 0;
   let depth = 0;
-  const token = new RegExp(`<!--[\\s\\S]*?(?:-->|$)|<(script|style|textarea|title)\\b${ATTRS}>([\\s\\S]*?)<\\/\\1\\s*>|<(\\/?)template(?=[\\s/>])${ATTRS}>`, 'gi');
-  for (const m of html.matchAll(token)) {
-    const [whole, tag, attrs, body, close] = m;
-    if (!depth) markup += html.slice(last, m.index);
-    last = m.index + whole.length;
-    if (close === '/') {
-      if (depth) depth -= 1;
-      if (!depth) markup += whole;
-    } else if (close === '') {
-      if (!depth) markup += whole;
-      depth += 1;
-    } else if (tag && !depth) {
-      if (tag.toLowerCase() === 'script') scripts.push({ attrs: ` ${attrs}`, body });
-      markup += tag.toLowerCase() === 'title' ? whole : `<${tag}${attrs}></${tag}>`;
+  let at = 0;
+  while (at < html.length) {
+    const open = html.indexOf('<', at);
+    if (!depth) markup += html.slice(at, open === -1 ? html.length : open);
+    if (open === -1) break;
+    if (html.startsWith('<!--', open)) {
+      const close = html.indexOf('-->', open + 2);
+      if (close === -1) break;
+      at = close + 3;
+      continue;
     }
+    if (!/^<\/?[a-z]/i.test(html.slice(open, open + 3))) {
+      if (!depth) markup += '<';
+      at = open + 1;
+      continue;
+    }
+    const tag = readTag(html, open);
+    if (!tag) break;
+    at = tag.end;
+    if (tag.name === 'template') {
+      if (!depth || (tag.closing && depth === 1)) markup += tag.text;
+      depth = Math.max(0, depth + (tag.closing ? -1 : 1));
+      continue;
+    }
+    if (!depth) markup += tag.text;
+    if (tag.closing || !RAW_TEXT.has(tag.name)) continue;
+    const ending = new RegExp(`</${tag.name}(?=[\\s/>])`, 'gi');
+    ending.lastIndex = at;
+    const close = ending.exec(html);
+    if (!close) break;
+    const body = html.slice(at, close.index);
+    if (!depth && tag.name === 'script') scripts.push({ attrs: ` ${tag.attrs}`, body });
+    if (!depth && tag.name === 'title') markup += body;
+    at = close.index;
   }
-  if (!depth) markup += html.slice(last);
   return { markup, scripts };
+}
+
+// Each element of the named kinds with its own closing tag, first opened first. One search per
+// name finds that no close is left, so a page of unclosed tags stays linear to read.
+function elements(html, names) {
+  const open = new RegExp(`<(${names})\\b([^>]*)>`, 'gi');
+  const unclosed = new Set();
+  const out = [];
+  for (let m = open.exec(html); m; m = open.exec(html)) {
+    const name = m[1].toLowerCase();
+    if (unclosed.has(name)) continue;
+    const close = new RegExp(`</${name}\\s*>`, 'gi');
+    close.lastIndex = open.lastIndex;
+    const c = close.exec(html);
+    if (!c) { unclosed.add(name); continue; }
+    out.push({ name, attrs: m[2], body: html.slice(open.lastIndex, c.index), start: m.index, end: close.lastIndex });
+    open.lastIndex = close.lastIndex;
+  }
+  return out;
 }
 
 function markupOnly(html) {
@@ -164,7 +224,10 @@ function linkRel(html, rel) {
 export function visibleText(html) {
   const clean = markupOnly(html);
   const body = clean.match(/<body\b[^>]*>([\s\S]*)<\/body>/i)?.[1] ?? clean;
-  return stripTags(body.replace(/<(script|style|noscript|svg|template|head)\b[\s\S]*?<\/\1>/gi, ' '));
+  let text = '';
+  let at = 0;
+  for (const e of elements(body, 'script|style|noscript|svg|template|head')) { text += `${body.slice(at, e.start)} `; at = e.end; }
+  return stripTags(text + body.slice(at));
 }
 
 // RFC 9309: consecutive user-agent lines open one group; rules follow until the next group.
@@ -252,7 +315,7 @@ function jsonLd(html) {
 }
 
 function headingOutline(html) {
-  return [...html.matchAll(/<h([1-6])\b[^>]*>([\s\S]*?)<\/h\1>/gi)].map(m => ({ level: +m[1], text: stripTags(m[2]).slice(0, 90) }));
+  return elements(html, 'h[1-6]').map(e => ({ level: +e.name[1], text: stripTags(e.body).slice(0, 90) }));
 }
 
 function allCapsRuns(text) {
@@ -341,7 +404,7 @@ export function analyze({ url, html: raw, status = 200, robotsTxt = null, robots
   const noAlt = imgs.filter(t => attr(t, 'alt') === null).length;
   if (noAlt) add('access', noAlt > 3 ? 'P1' : 'P2', 'img-alt-missing', `${noAlt} of ${imgs.length} <img> have no alt attribute.`, 'Give every image alt text, or alt="" when decorative.');
   const named = t => ['aria-label', 'aria-labelledby', 'title'].some(n => (attr(t, n) ?? '').trim());
-  const emptyLinks = [...html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)]
+  const emptyLinks = elements(html, 'a').map(e => [html.slice(e.start, e.end), e.attrs, e.body])
     .filter(m => !stripTags(m[2]) && !named(m[1])
       && !tags(m[2], 'img').some(t => (attr(t, 'alt') ?? '').trim())
       && !tags(m[2], 'svg').some(named)).length;

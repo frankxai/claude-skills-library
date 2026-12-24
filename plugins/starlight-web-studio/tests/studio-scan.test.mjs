@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, parseRobots, isAllowed, visibleText } from '../bin/studio-scan.mjs';
+import { analyze, parseRobots, isAllowed, tokenize, visibleText } from '../bin/studio-scan.mjs';
 
 const words = n => Array.from({ length: n }, (_, i) => `word${i}`).join(' ');
 
@@ -241,4 +241,23 @@ test('template content is inert to its matching close tag, nested templates incl
 test('a comment or script inside a template cannot close it, and a custom element is not a template', () => {
   assert.equal(visibleText('<body><template><!-- </template> --><script>"</template>"</script><p>inert</p></template><p>Live</p></body>'), 'Live');
   assert.equal(visibleText('<body><template-card><p>One</p></template-card><p>Two</p></body>'), 'One Two');
+});
+
+test('markup quoted in an attribute is not a tag', () => {
+  assert.equal(visibleText('<body><p title="<template>">Example</p><p>Lorem ipsum dolor</p></body>'), 'Example Lorem ipsum dolor');
+  assert.equal(visibleText(`<body><p data-x='<script>'>One</p><p data-y="<!--">Two</p></body>`), 'One Two');
+  assert.equal(visibleText('<body><template><i title="</template>">inert</i></template>Live</body>'), 'Live');
+});
+
+test('attribute values survive the reader: quoted markup, a stray apostrophe, entities', () => {
+  assert.equal(visibleText(`<body><p title=it's>One</p><p title='a > b'>Two</p></body>`), 'One Two');
+  const html = CLEAN.replace(/<title>[^<]*<\/title>/, '<title>Fish > chips & more</title>');
+  assert.equal(analyze({ url: 'u', html, ...fetched }).facts.title, 'Fish > chips & more');
+});
+
+test('a hostile page is read in linear time', () => {
+  const start = Date.now();
+  for (const html of ['<a '.repeat(700000), '<p title="x '.repeat(200000), '<template>'.repeat(200000), '<script>'.repeat(200000), '<!--'.repeat(500000), '< '.repeat(1000000)]) tokenize(html);
+  for (const tag of ['<h2>', '<svg>', '<a href=x>', '<noscript>', '<head>']) analyze({ url: 'u', html: `<body>${tag.repeat(100000)}</body>`, ...fetched });
+  assert.ok(Date.now() - start < 20000, `${Date.now() - start} ms`);
 });

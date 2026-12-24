@@ -1449,3 +1449,20 @@ test('a parallel slot inside a parallel slot is a coverage gap, never a silent p
   assert.equal(coverage.level, 'error');
   assert.match(coverage.detail, /inside a parallel slot/);
 });
+
+test('liquidgl keeps its identity through a barrel: the caller needs the glass gate, the barrel does not', () => {
+  const files = (caller) => ({
+    'DESIGN.md': GOOD_DESIGN,
+    'lib/glass.ts': `export { default as mountGlass } from 'liquidgl';\n`,
+    'lib/again.ts': `import mount from 'liquidgl';\nexport { mount };\n`,
+    'app/page.tsx': caller,
+  });
+  const direct = byId(runGate(fixture(files(`import { mountGlass } from '../lib/glass';\nexport default () => { mountGlass({}); return null; };\n`))), 'glass-gated');
+  assert.equal(direct.ok, false);
+  assert.match(direct.detail, /page\.tsx/);
+  assert.doesNotMatch(direct.detail, /glass\.ts|again\.ts/);
+  const passed = byId(runGate(fixture(files(`import { mount } from '../lib/again';\nimport { useEffect } from 'react';\nexport default () => { useEffect(mount, []); return null; };\n`))), 'glass-gated');
+  assert.equal(passed.ok, false, passed.detail);
+  const gated = byId(runGate(fixture({ ...files(`import { mountGlass } from '../lib/glass';\nimport { gpuPlan } from './glass-gate';\nexport default () => { if (gpuPlan(env).mode === 'webgl') mountGlass({}); return null; };\n`), 'app/glass-gate.ts': 'export const gpuPlan = () => ({});\n' })), 'glass-gated');
+  assert.equal(gated.ok, true, gated.detail);
+});

@@ -1152,6 +1152,16 @@ export function rendererExpressionCount(file, resolveLocal = null, state = null)
   return count;
 }
 
+// A module that calls liquidGL or hands it on as a callback, under whatever name its imports
+// gave it, barrels included. `call` is liquidgl's kind and nobody else's.
+function runsLiquid(file, resolveLocal, state) {
+  const { code: src } = lexed(file);
+  const names = [...RENDERER_CALLS];
+  for (const [name, kind] of rendererBindings(file, resolveLocal, state).local) if (kind === 'call') names.push(name);
+  const any = names.map(escapeRe).join('|');
+  return new RegExp(`(?<![\\w$.])(?:${any})\\s*\\(|\\(\\s*(?:${any})\\s*[,)]|=\\{\\s*(?:${any})\\s*\\}`).test(src);
+}
+
 const isJs = (f) => JS_EXT.has(extname(f));
 const isStyle = (f) => STYLE_EXT.has(extname(f));
 
@@ -1222,7 +1232,7 @@ function referencesAsset(value, name) {
   return clean === name || clean.endsWith('/' + name);
 }
 
-export function checkGlass(root, files) {
+export function checkGlass(root, files, liquid = new Set()) {
   const offenders = [];
   const orphanSvgs = [];
   let cssBlur = 0;
@@ -1233,11 +1243,7 @@ export function checkGlass(root, files) {
     const src = code(f);
     if ((isJs(f) || isStyle(f)) && GLASS_CSS_RE.test(src)) cssBlur += 1;
     if (isJs(f) || isStyle(f)) {
-      // Importing the package is refraction whatever the import is called; a barrel that only
-      // passes it on is judged where it is used.
-      const usesLiquid = isJs(f) && importsOf(f).some((s) => LIQUID_PACKAGE.test(s))
-        && !importStatements(f).some((st) => st.kind === 'export' && LIQUID_PACKAGE.test(st.spec));
-      if (!usesLiquid && !GLASS_JS_RE.test(src)) continue;
+      if (!liquid.has(norm(f)) && !GLASS_JS_RE.test(src)) continue;
       refracting += 1;
       if (isStyle(f) || !isGated(f)) offenders.push(relative(root, f));
     } else if (FILTER_EXT.has(extname(f)) && GLASS_FILE_RE.test(src)) {
@@ -1683,7 +1689,8 @@ export function checkGpuSurfaces(root, files) {
     : soft
       ? { id: 'coverage', level: 'warn', ok: false, detail: `every local import resolved inside the scanned root; ${soft}` }
       : { id: 'coverage', level: 'info', ok: true, detail: 'every local import on every route resolved inside the scanned root and every package was found in node_modules' });
-  return Object.assign(results, { shipped: [...shipped.values()] });
+  const liquid = new Set([...shipped].filter(([, f]) => isJs(f) && runsLiquid(f, resolveLocal, state)).map(([k]) => k));
+  return Object.assign(results, { shipped: [...shipped.values()], liquid });
 }
 
 export function validMotionScore(text) {
@@ -1741,7 +1748,7 @@ export function runGate(root) {
   const shipped = gpu.shipped;
   const checks = [
     checkDesignMd(abs),
-    checkGlass(abs, shipped),
+    checkGlass(abs, shipped, gpu.liquid),
     ...gpu,
     checkMotionScore(abs, shipped, files),
     checkRawColour(abs, shipped),
