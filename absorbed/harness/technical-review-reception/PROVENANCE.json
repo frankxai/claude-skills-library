@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/technical-review-reception",
+  "source": {
+    "repository": "https://github.com/obra/superpowers",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "path": "skills/receiving-code-review/SKILL.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Re-expressed anti-sycophancy review handling against Starlight repo invariants, file:line refutation, and full-clarification gating.",
+  "distinctness": {
+    "nearest": "absorbed/harness/subagent-two-stage-review/SKILL.md",
+    "similarity": 0.008
+  }
+}

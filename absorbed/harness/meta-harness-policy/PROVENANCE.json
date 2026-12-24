@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/meta-harness-policy",
+  "source": {
+    "repository": "https://github.com/omnigent-ai/omnigent",
+    "commit": "4614ea9c54cd3ad80642c8437ad4272455077616",
+    "path": "README.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Mapped Omnigent harness-agnostic policy and sandboxing onto Starlight 6-platform adapters, OpenCode deny rules, and SIP human gates.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

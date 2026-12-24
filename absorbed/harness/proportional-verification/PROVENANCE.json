@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/proportional-verification",
+  "source": {
+    "repository": "https://github.com/omnigent-ai/omnigent",
+    "commit": "4614ea9c54cd3ad80642c8437ad4272455077616",
+    "path": "CLAUDE.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Codified 3-tier blast-radius verification integrated with c940 RAM-floor CI delegation and prompt commit-and-push hygiene.",
+  "distinctness": {
+    "nearest": "absorbed/harness/meta-harness-policy/SKILL.md",
+    "similarity": 0.009
+  }
+}

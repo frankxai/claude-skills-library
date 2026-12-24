@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/subagent-two-stage-review",
+  "source": {
+    "repository": "https://github.com/obra/superpowers",
+    "commit": "22f0b463e7a5e579904dd6211a520321035526f7",
+    "path": "skills/subagent-driven-development/SKILL.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Re-expressed two-stage spec-then-quality subagent review into Starlight maker-not-checker worktree execution and outside-judge Gap checks.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

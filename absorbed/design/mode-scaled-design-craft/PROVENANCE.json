@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/mode-scaled-design-craft",
+  "source": {
+    "repository": "https://github.com/pbakaus/impeccable",
+    "commit": "63469aab280ac4e0829ef97f85f7a224c85569ca",
+    "path": "skill/SKILL.src.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Integrated Impeccable steering verbs, brief-wins rule, and mode ambition scaling with Starlight DESIGN-EXCELLENCE and REGISTER-BOUNDARIES.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

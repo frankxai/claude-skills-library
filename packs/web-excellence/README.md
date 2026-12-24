@@ -117,6 +117,28 @@ Re-running `install.sh` never overwrites a `.github/workflows/web-excellence.yml
 that differs from the pack's. A repo tunes its workflow (action pins, draft
 gating), so the installer reports the difference instead.
 
+## Brand material contract
+
+`DESIGN-FOUNDATION.md` is the estate-wide contract: one token source in three
+layers, the generated-UI signatures every site rules out, and how a brand
+declares its material. A repo opts in with `.claude/ci/brand-lint.json`, which
+the linter reads:
+
+```json
+{
+  "maxRadius": 4,
+  "rawBlur": "error",
+  "glowShadow": "warn",
+  "gradientText": "error",
+  "bannedHex": ["#8b5cf6", "#7c3aed"],
+  "maxFontFamilies": 3
+}
+```
+
+Every key is optional and every line rule is a ratchet under `--changed`.
+`python3 packs/web-excellence/tests/test_brand_lint.py` proves each rule fires
+on a violation and stays quiet on the clean neighbour.
+
 ## Tests
 
 ```bash
@@ -223,6 +245,7 @@ them still gets the contract. A symlinked prompt file is never written through.
 packs/web-excellence/
 ├── README.md              this file
 ├── SOURCES.md             upstream pins + why each skill was adopted or skipped
+├── DESIGN-FOUNDATION.md   estate token architecture, material contract, anti-slop list, marks
 ├── install.sh             install into a repo (re-runnable; sets differing skills aside)
 ├── sync-upstream.sh       re-vendor from upstream, rewrite the pin table
 ├── sync-agents.sh         re-vendor the agents from an agentic-creator-os checkout

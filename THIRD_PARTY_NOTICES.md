@@ -13,3 +13,11 @@ exact commit, SPDX license, and a statement of what changed in re-expression. Ea
 Absorption runs through the four gates in [`ABSORPTION.md`](ABSORPTION.md) — license, provenance, distinctness,
 attestation — enforced by `node scripts/absorb.mjs`, which refuses rather than warns. Copyleft (GPL/AGPL/LGPL),
 non-commercial (`-NC`), and unlicensed sources are refused for inclusion here; depend on them instead.
+
+Upstream pattern attributions in `absorbed/`:
+
+- `affaan-m/ECC` (`MIT`) — `harness/verification-loop`, `harness/strategic-compact`, `harness/context-budget`, `harness/search-first`, `harness/cost-aware-llm-pipeline`, `harness/agent-harness-construction`, `harness/security-review`, `harness/santa-method`
+- `ComposioHQ/agent-orchestrator` (`Apache-2.0`) — `harness/fleet-worktree-supervision`, `harness/ci-review-reaction-loop`
+- `omnigent-ai/omnigent` (`Apache-2.0`) — `harness/meta-harness-policy`, `harness/proportional-verification`
+- `obra/superpowers` (`MIT`) — `harness/subagent-two-stage-review`, `harness/systematic-root-cause-debugging`, `harness/technical-review-reception`, `harness/branch-landing-protocol`
+- `pbakaus/impeccable` (`Apache-2.0`) — `design/mode-scaled-design-craft`, `design/ui-slop-audit`

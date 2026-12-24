@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/ui-slop-audit",
+  "source": {
+    "repository": "https://github.com/pbakaus/impeccable",
+    "commit": "63469aab280ac4e0829ef97f85f7a224c85569ca",
+    "path": "README.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-04",
+    "by": "antigravity"
+  },
+  "changed": "Re-expressed P0-P3 slop checklist and AI tells into concrete checks wired to starlight-design-intelligence validate:commercial and AA contrast.",
+  "distinctness": {
+    "nearest": "absorbed/design/mode-scaled-design-craft/SKILL.md",
+    "similarity": 0.009
+  }
+}
