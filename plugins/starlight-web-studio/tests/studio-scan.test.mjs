@@ -290,3 +290,10 @@ test('an inline graphic label is not the page title', () => {
   assert.ok(result.findings.some(f => f.id === 'title-missing'));
   assert.equal(tokenize(`${svg}<title>Real title</title>`).title, 'Real title');
 });
+
+test('an anchor without href is not an unnamed link', () => {
+  const ids = (a) => analyze({ url: 'u', html: CLEAN.replace('<h2>Latest</h2>', `<h2>Latest</h2>${a}`), ...fetched }).findings.map(f => f.id);
+  assert.ok(!ids('<a id="section"></a>').includes('link-no-name'));
+  assert.ok(ids('<a href="/x"></a>').includes('link-no-name'));
+  assert.ok(ids('<a role="link" tabindex="0"></a>').includes('link-no-name'));
+});

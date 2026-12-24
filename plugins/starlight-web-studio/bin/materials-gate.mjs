@@ -7,11 +7,13 @@
 //
 // Owned here: design-md, glass-gated, one-gpu-surface, gpu-lifecycle, poster-first,
 // motion-scored, raw-colour, coverage. A static scan proves a pattern is absent from shipped
-// source; it never proves a page behaves. PASS means every rule held AND every local import
-// was resolved AND every file lexed cleanly AND every loading expression was one the scanner
-// understands: anything it could not read or follow is the `coverage` error, never a pass.
+// source; it never proves a page behaves. PASS means no rule was broken in what it read: every
+// local import resolved, every file lexed cleanly, every loading expression was one it knows.
+// What it notices it cannot follow is the `coverage` error.
 //
-// Documented heuristic limits, accepted because they are rare in shipped pages: a slash after
+// This is a lint for the spellings people write, not a JavaScript engine: code that sets out to
+// hide a renderer can. Surfaces are counted per page for the Next.js app/ and pages/ routers
+// only. Known limits, accepted because they are rare in shipped pages: a slash after
 // an object literal or after a keyword-named method call may be read as a regex start; a
 // renderer class that reaches `new` through a function return or more than two bindings is
 // not followed; a `<Tag>` immediately after an identifier is read as a comparison.
@@ -444,7 +446,12 @@ export function importsOf(file) {
     }
     out.push(s.value);
   }
-  for (const m of src.matchAll(/\b(?:import|require)\s*\(\s*([^\s'"`)])/g)) if (m[1]) dynamic += 1;
+  for (const m of src.matchAll(/(?<![\w$.#])(?:import|require)\s*\(\s*(?=[^\s'"`)])/g)) {
+    // `require(scope) { … }` declares a method of that name; it loads nothing.
+    const close = matchParen(src, src.indexOf('(', m.index));
+    if (close !== -1 && /^[ \t]*(?::[^;={}]*)?\{/.test(src.slice(close + 1, close + 200))) continue;
+    dynamic += 1;
+  }
   return Object.assign(out, { dynamic });
 }
 
@@ -1568,7 +1575,7 @@ function closure(root, entries, aliases, state) {
 // Router: every file under pages/ except _app, _document and api/, with _app as the layout.
 // loading, error and not-found render inside their layout in place of the page, so they are
 // alternatives to it, never additions.
-const APP_ROUTE_FILE_RE = /(^|[\\/])(page|layout|template|default|loading|error|not-found)\.(tsx|jsx|ts|js)$/;
+const APP_ROUTE_FILE_RE = /(^|[\\/])(page|layout|template|default|loading|error|not-found|global-error|global-not-found)\.(tsx|jsx|ts|js)$/;
 const isRouteFile = (file) => APP_ROUTE_FILE_RE.test(file) || /(^|[\\/])pages[\\/].*\.(tsx|jsx|ts|js)$/.test(file);
 export function routeKey(root, file) {
   const segs = relative(root, dirname(file)).split(/[\\/]/).filter(Boolean);
@@ -1668,7 +1675,8 @@ function appRouterRoutes(root, files) {
   };
   // A loading, error, not-found or default file replaces everything below its folder, so it is a
   // state of its own: with the wrappers from its folder upwards and none from below.
-  return fillers.map(({ f, app }) => compose(`/${routeKey(root, f)}${PAGE_FILE_RE.test(f) ? '' : ` (${basename(f)})`}`, f, dirname(f), app));
+  // global-error and global-not-found replace the root layout too, so they stand alone.
+  return fillers.map(({ f, app }) => /(^|[\\/])global-/.test(f) ? { key: `/${routeKey(root, f)} (${basename(f)})`, entries: [f], alternatives: [], nestedSlots: [] } : compose(`/${routeKey(root, f)}${PAGE_FILE_RE.test(f) ? '' : ` (${basename(f)})`}`, f, dirname(f), app));
 }
 
 export function checkGpuSurfaces(root, files) {
@@ -1752,6 +1760,7 @@ export function checkGpuSurfaces(root, files) {
   }
   // Product files no route reaches (a Vite app, a component package) ship what they import too,
   // fixture folders included. Without routes this is the whole graph, so its gaps count.
+  const onRoute = new Set(reached.keys());
   const offRoute = routes.length ? { ...state, unresolved: new Set(), unverified: new Set(), dynamic: new Map(), depthCut: 0 } : state;
   for (const [k, m] of closure(root, files.filter(isJs), aliases, offRoute)) reached.set(k, m);
   // Every renderer that ships owes lifecycle and poster: those in any route's alternatives,
@@ -1789,7 +1798,20 @@ export function checkGpuSurfaces(root, files) {
   if (state.comboCut.size) gaps.push(`route(s) with more than ${COMBO_LIMIT} slot combinations, not enumerated: ${listed([...state.comboCut])}`);
   // Only Next.js app/ and pages/ routers are read. With two or more renderers and no route found,
   // "no route reaches two" was proved over nothing (a Vite, Astro or SvelteKit app), so it fails closed.
-  if (!routes.length && [...allRenderers.values()].reduce((sum, f) => sum + instances(f), 0) > 1) gaps.push(`no route graph found (only Next.js app/ and pages/ routers are read), so ${allRenderers.size} renderer modules could not be counted per page: ${listed([...allRenderers.values()].map((f) => relative(root, f)))}`);
+  // Judged per project, so a Next.js app does not vouch for the Vite app beside it.
+  const projectOf = (file) => {
+    let dir = dirname(file);
+    while (dir !== root && insideRoot(root, dir) && !existsSync(join(dir, 'package.json'))) dir = dirname(dir);
+    return dir;
+  };
+  const routed = new Set(routes.map((r) => norm(projectOf(r.entries[0]))));
+  const uncounted = new Map();
+  for (const [k, f] of allRenderers) {
+    const project = projectOf(f);
+    if (onRoute.has(k) || routed.has(norm(project))) continue;
+    uncounted.set(project, [...(uncounted.get(project) ?? []), f]);
+  }
+  for (const [project, list] of uncounted) if (list.reduce((sum, f) => sum + instances(f), 0) > 1) gaps.push(`no route graph found${project === root ? '' : ` for ${relative(root, project)}`} (only Next.js app/ and pages/ routers are read), so ${list.length} renderer module(s) could not be counted per page: ${listed(list.map((f) => relative(root, f)))}`);
   if (aliases.dropped.length) gaps.push(`tsconfig: ${listed(aliases.dropped)}`);
   if (lexIssues.length) gaps.push(`${lexIssues.length} file(s) the lexer could not read to the end: ${listed(lexIssues)}`);
   const soft = state.unverified.size ? `${state.unverified.size} bare specifier(s) assumed to be packages because no node_modules exists: ${listed([...state.unverified])}` : '';

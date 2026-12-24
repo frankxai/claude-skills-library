@@ -1606,3 +1606,43 @@ test('template imports, string-key members and subclasses cannot hide a renderer
   const imported = runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'lib/mine.ts': `import { WebGLRenderer } from 'three';\nexport class Mine extends WebGLRenderer {}\n`, 'app/page.tsx': `import { Mine } from '../lib/mine';\nnew Mine();\nexport default () => null;\n` }));
   assert.equal(byId(imported, 'gpu-lifecycle').ok, false);
 });
+
+test('global-error stands alone: counted, and without the root layout it replaces', () => {
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'app/layout.tsx': `import { A } from './a';\nexport default ({ children }) => { A(); return children; };\n`,
+    'app/page.tsx': 'export default () => null;\n',
+    'app/global-error.tsx': `import { B } from './b';\nexport default () => B();\n`,
+    'app/a.tsx': ORB('A'),
+    'app/b.tsx': ORB('B'),
+    'app/c.tsx': ORB('C'),
+  };
+  const one = byId(runGate(fixture(files)), 'one-gpu-surface');
+  assert.equal(one.ok, true, one.detail);
+  const two = byId(runGate(fixture({ ...files, 'app/global-error.tsx': `import { B } from './b';\nimport { C } from './c';\nexport default () => { B(); return C(); };\n` })), 'one-gpu-surface');
+  assert.match(two.detail, /global-error/);
+});
+
+test('a Next.js app does not vouch for the Vite app beside it', () => {
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'apps/next/package.json': JSON.stringify({ dependencies: { next: '16' } }),
+    'apps/next/app/page.tsx': 'export default () => null;\n',
+    'apps/vite/src/main.tsx': `import { A } from './a';\nimport { B } from './b';\nA(); B();\n`,
+    'apps/vite/src/a.tsx': ORB('A'),
+    'apps/vite/src/b.tsx': ORB('B'),
+  };
+  for (const pkg of [{}, { 'apps/vite/package.json': JSON.stringify({ devDependencies: { vite: '7' } }) }]) {
+    const coverage = byId(runGate(fixture({ ...files, ...pkg })), 'coverage');
+    assert.match(coverage.detail, /no route graph/);
+  }
+});
+
+test('a method named require loads nothing; a computed require still fails coverage', () => {
+  const page = join(fixture({
+    'a.ts': 'const permissions = { require(scope: string): boolean { return Boolean(scope); } };\npermissions.require(scope);\nclass P { #require(x) { return x; } go() { return this.#require(1); } }\n',
+    'b.ts': 'const x = require(name);\n',
+  }), '');
+  assert.equal(importsOf(join(page, 'a.ts')).dynamic, 0);
+  assert.equal(importsOf(join(page, 'b.ts')).dynamic, 1);
+});

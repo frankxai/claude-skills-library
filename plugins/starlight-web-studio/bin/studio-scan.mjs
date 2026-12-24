@@ -422,7 +422,9 @@ export function analyze({ url, html: raw, status = 200, robotsTxt = null, robots
   const noAlt = imgs.filter(t => attr(t, 'alt') === null).length;
   if (noAlt) add('access', noAlt > 3 ? 'P1' : 'P2', 'img-alt-missing', `${noAlt} of ${imgs.length} <img> have no alt attribute.`, 'Give every image alt text, or alt="" when decorative.');
   const named = t => ['aria-label', 'aria-labelledby', 'title'].some(n => (attr(t, n) ?? '').trim());
-  const emptyLinks = elements(html, 'a').map(e => [html.slice(e.start, e.end), e.attrs, e.body])
+  // An <a> without href is a fragment target or placeholder, not a link.
+  const isLink = e => attr(e.attrs, 'href') !== null || (attr(e.attrs, 'role') ?? '').trim().toLowerCase() === 'link';
+  const emptyLinks = elements(html, 'a').filter(isLink).map(e => [html.slice(e.start, e.end), e.attrs, e.body])
     .filter(m => !stripTags(m[2]) && !named(m[1])
       && !tags(m[2], 'img').some(t => (attr(t, 'alt') ?? '').trim())
       && !tags(m[2], 'svg').some(named)).length;

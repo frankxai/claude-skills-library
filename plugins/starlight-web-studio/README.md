@@ -36,8 +36,9 @@ It fails a repo that has no `DESIGN.md` in the [open spec's](https://github.com/
 section order with tokens, that ships refraction with no gate call or import in the code
 around it, whose route graph reaches two renderer modules (pages, layouts and parallel slots
 together), whose renderer modules never reference visibility handling, that imports a motion
-library with no valid motion score, or whose import graph it could not fully resolve. It does
-not know whether a gate call prevents renderer creation, whether a poster paints first, or
+library with no valid motion score, or whose import graph it could not fully resolve. It is a
+lint for the ways people write this code, not proof: code that sets out to hide a renderer can,
+and surfaces are counted per page only for the Next.js routers. It does not know whether a gate call prevents renderer creation, whether a poster paints first, or
 how many renderers one module creates at runtime; those are the wrapper's and the eye pass's
 job. The system is written up in [docs/living-materials-system-Claude-Fable-2026-10-20.md](docs/living-materials-system-Claude-Fable-2026-10-20.md).
 
@@ -130,7 +131,7 @@ mirror or bulk-download a library, which both libraries' terms forbid.
 ## Tests and evals
 
 ```bash
-node --test plugins/starlight-web-studio/tests/*.test.mjs    # 201 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate
+node --test plugins/starlight-web-studio/tests/*.test.mjs    # 205 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate
 claude plugin eval plugins/starlight-web-studio
 ```
 
