@@ -281,3 +281,12 @@ test('a tag named in the title is text, not an element', () => {
   assert.ok(!result.findings.some(f => f.id === 'noindex'));
   assert.equal(result.facts.title, 'Guide to <meta name="robots" content="noindex"> tags');
 });
+
+test('an inline graphic label is not the page title', () => {
+  const svg = '<svg viewBox="0 0 1 1"/><svg><g><svg></svg><title>Company logo for our products</title></g></svg>';
+  const missing = CLEAN.replace(/<title>[^<]*<\/title>/, '').replace('<h2>Latest</h2>', `<h2>Latest</h2>${svg}`);
+  const result = analyze({ url: 'u', html: missing, ...fetched });
+  assert.equal(result.facts.title, '');
+  assert.ok(result.findings.some(f => f.id === 'title-missing'));
+  assert.equal(tokenize(`${svg}<title>Real title</title>`).title, 'Real title');
+});

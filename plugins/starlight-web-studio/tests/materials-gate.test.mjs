@@ -1029,7 +1029,7 @@ test('loading, error and not-found render inside the layout in place of the page
   });
   const check = byId(runGate(root), 'one-gpu-surface');
   assert.equal(check.level, 'error');
-  assert.match(check.detail, /\/app \(2 renderer/);
+  assert.match(check.detail, /\/app \((loading|error|not-found)\.tsx\) \(2 renderer/);
   const errorPage = fixture({
     'DESIGN.md': GOOD_DESIGN,
     'app/layout.tsx': `export default ({ children }) => <>{children}</>;\n`,
@@ -1576,4 +1576,33 @@ test('a renderer loaded with require() is bound under its alias, or is a gap', (
   assert.equal(byId(run(`start(require('three'));`), 'coverage').level, 'error');
   const barrel = runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'lib/gl.js': `const T = require('three');\nmodule.exports = { GL: T.WebGLRenderer };\n`, 'app/page.tsx': `const { GL } = require('../lib/gl');\nnew GL();\nexport default () => null;\n` }));
   assert.equal(byId(barrel, 'coverage').level, 'error');
+});
+
+test('a loading file replaces the layouts below it and keeps the ones above', () => {
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'app/loading.tsx': `import { A } from './a';\nexport default () => A();\n`,
+    'app/dashboard/layout.tsx': `import { B } from '../b';\nexport default ({ children }) => { B(); return children; };\n`,
+    'app/dashboard/page.tsx': 'export default () => null;\n',
+    'app/a.tsx': ORB('A'),
+    'app/b.tsx': ORB('B'),
+    'app/c.tsx': ORB('C'),
+  };
+  const apart = byId(runGate(fixture(files)), 'one-gpu-surface');
+  assert.equal(apart.ok, true, apart.detail);
+  const above = byId(runGate(fixture({ ...files, 'app/layout.tsx': `import { C } from './c';\nexport default ({ children }) => { C(); return children; };\n` })), 'one-gpu-surface');
+  assert.equal(above.ok, false, above.detail);
+  assert.match(above.detail, /loading\.tsx/);
+});
+
+test('template imports, string-key members and subclasses cannot hide a renderer', () => {
+  const run = (body) => runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'app/page.tsx': `${body}\nexport default () => null;\n` }));
+  for (const body of [
+    'import(`three`).then(({ WebGLRenderer: GL }) => { new GL(); });',
+    'const { WebGLRenderer: GL } = require(`three`);\nnew GL();',
+    `import * as THREE from 'three';\nclass Mine extends THREE.WebGLRenderer {}\nnew Mine();`,
+  ]) assert.equal(byId(run(body), 'gpu-lifecycle').ok, false, body);
+  assert.equal(byId(run(`import * as THREE from 'three';\nnew THREE['WebGLRenderer']();`), 'coverage').level, 'error');
+  const imported = runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'lib/mine.ts': `import { WebGLRenderer } from 'three';\nexport class Mine extends WebGLRenderer {}\n`, 'app/page.tsx': `import { Mine } from '../lib/mine';\nnew Mine();\nexport default () => null;\n` }));
+  assert.equal(byId(imported, 'gpu-lifecycle').ok, false);
 });

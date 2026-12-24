@@ -97,9 +97,12 @@ function readTag(html, start) {
 // attribute are inert. A <template> is inert to its matching close tag, nested ones counted.
 // What a browser never finishes reading (an open comment, tag, script or template) is dropped
 // with the rest of the page. Returns the markup with comments removed and raw-text bodies
-// emptied, plus the script elements that really exist. Linear in the size of the page.
+// emptied, the script elements that really exist, and the document title: the first one
+// outside an <svg>, whose titles label the graphic. Linear in the size of the page.
 export function tokenize(html) {
   const scripts = [];
+  let title = null;
+  let svg = 0;
   let markup = '';
   let depth = 0;
   let at = 0;
@@ -127,6 +130,7 @@ export function tokenize(html) {
       continue;
     }
     if (!depth) markup += tag.text;
+    if (!depth && tag.name === 'svg' && !tag.text.endsWith('/>')) svg = Math.max(0, svg + (tag.closing ? -1 : 1));
     if (tag.closing || !RAW_TEXT.has(tag.name)) continue;
     const ending = new RegExp(`</${tag.name}(?=[\\s/>])`, 'gi');
     ending.lastIndex = at;
@@ -135,10 +139,14 @@ export function tokenize(html) {
     const body = html.slice(at, close.index);
     if (!depth && tag.name === 'script') scripts.push({ attrs: ` ${tag.attrs}`, body });
     // Title text may mention a tag; as entities it reads the same and is never taken for one.
-    if (!depth && tag.name === 'title') markup += body.replace(/[<>]/g, (c) => IN_ATTRIBUTE[c]);
+    if (!depth && tag.name === 'title') {
+      const words = body.replace(/[<>]/g, (c) => IN_ATTRIBUTE[c]);
+      markup += words;
+      if (!svg) title ??= words;
+    }
     at = close.index;
   }
-  return { markup, scripts };
+  return { markup, scripts, title: title ?? '' };
 }
 
 // Each element of the named kinds with its own closing tag, first opened first. One search per
@@ -332,7 +340,7 @@ function allCapsRuns(text) {
 }
 
 export function analyze({ url, html: raw, status = 200, robotsTxt = null, robotsState = robotsTxt === null ? 'missing' : 'ok', llmsTxt = null, llmsContentType = null, sitemapOk = null, robotsHeader = null, timing = {} }) {
-  const html = markupOnly(raw);
+  const { markup: html, title: documentTitle } = tokenize(raw);
   const findings = [];
   const add = (dimension, severity, id, evidence, fix) => findings.push({ dimension, severity, id, evidence, fix });
   const text = visibleText(raw);
@@ -340,7 +348,7 @@ export function analyze({ url, html: raw, status = 200, robotsTxt = null, robots
   const lower = text.toLowerCase();
 
   // search
-  const title = stripTags(html.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] ?? '');
+  const title = stripTags(documentTitle);
   if (!title) add('search', 'P0', 'title-missing', 'No <title>.', 'Add a title that names the thing and the buyer, 30-60 characters.');
   else if (title.length < 15 || title.length > 65) add('search', 'P2', 'title-length', `Title is ${title.length} chars: "${title}"`, 'Keep the title between 15 and 65 characters so it is not truncated or vague.');
   const description = meta(html, 'description');

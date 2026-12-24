@@ -354,7 +354,15 @@ function joinMembers(src) {
 
 function lexJs(text, options) {
   const result = lex(text, options);
-  return { ...result, code: joinMembers(result.code) };
+  // import(`three`) with no substitution is import('three'); one spelling keeps one reader.
+  const code = result.code.split('');
+  const strings = result.strings.map((s) => {
+    if (!s.template || !s.pure || !/(?:import|require)\s*\(\s*$/.test(result.code.slice(Math.max(0, s.at - 40), s.at))) return s;
+    code[s.at] = "'";
+    code[s.at + 1] = "'";
+    return { ...s, template: false };
+  });
+  return { ...result, strings, code: joinMembers(code.join('')) };
 }
 
 function lexed(file) {
@@ -998,6 +1006,10 @@ function computeBindings(file, deps, lookup) {
   // Variable, class-field, destructuring and wrapper bindings, two passes for one extra hop.
   for (let pass = 0; pass < 2; pass += 1) {
     wrapperBindings();
+    // A class that extends a renderer is one, under its own name.
+    for (const m of src.matchAll(new RegExp(`(?<![\\w$.])class\\s+(${ID})\\s+extends\\s+(${ID}(?:\\.${ID})*)`, 'g'))) {
+      if ((local.get(m[2]) ?? (m[2].includes('.') ? null : kindOf(m[2]))) === 'ctor') local.set(m[1], 'ctor');
+    }
     for (const m of src.matchAll(BINDING_RE)) {
       const k = local.get(m[2]) ?? (m[2].includes('.') ? null : kindOf(m[2]));
       if (k && !local.has(m[1])) local.set(m[1], k);
@@ -1068,9 +1080,14 @@ function computeBindings(file, deps, lookup) {
   for (const m of src.matchAll(/\bexport\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]/g)) {
     if (local.has(m[1])) { exports.set(m[1], local.get(m[1])); conflicts.delete(m[1]); }
   }
+  for (const m of src.matchAll(/\bexport\s+(default\s+)?class\s+([A-Za-z_$][\w$]*)/g)) {
+    if (local.has(m[2])) { exports.set(m[1] ? 'default' : m[2], local.get(m[2])); conflicts.delete(m[1] ? 'default' : m[2]); }
+  }
   const dm = src.match(/\bexport\s+default\s+([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*;?/);
   if (dm && local.has(dm[1])) exports.set('default', local.get(dm[1]));
   for (const e of conflicts) exports.delete(e);
+  // `THREE['WebGLRenderer']` names a renderer the bindings above cannot see.
+  if (local.size) for (const s of strings) if (kindOf(s.value) && /[\w$)\]] ?\[ ?$/.test(tokensBefore(src, s.at, 20))) unsupported.add(`['${s.value}']`);
   // CommonJS exports are not followed to their importers, so a module that hands on a renderer
   // that way is a gap.
   if (local.size && /(?<![\w$.])(?:module\s*\.\s*)?exports\s*(?:\.\s*[\w$]+\s*)?=(?!=)/.test(src)) unsupported.add('commonjs exports');
@@ -1601,9 +1618,9 @@ function pagesRouterRoutes(root, files) {
 }
 
 // One route per page, composed from the page's own folder upwards, so a sibling route group
-// with the same URL prefix adds nothing. The render set is every ancestor layout and template,
-// one filler for the children position, and for every ancestor's slot the layouts at the slot's
-// root plus one of its alternatives. The worst combination counts, so a false pass is never
+// with the same URL prefix adds nothing. The render set is the page, every ancestor layout and
+// template, and for every ancestor's slot the layouts at the slot's root plus one of its
+// alternatives. The worst combination counts, so a false pass is never
 // the result of picking the quiet one. A layout deeper in a slot wraps only the alternatives
 // below it. A slot inside a slot is not composed: it is a gap.
 const WRAPPER_FILE_RE = /(^|[\\/])(layout|template)\./;
@@ -1611,7 +1628,7 @@ const PAGE_FILE_RE = /(^|[\\/])page\./;
 function appRouterRoutes(root, files) {
   const byDir = new Map();
   const slotsIn = new Map();
-  const pages = [];
+  const fillers = [];
   for (const f of files) {
     const app = APP_ROUTE_FILE_RE.test(f) ? routerDir(root, f, 'app') : null;
     if (!app) continue;
@@ -1621,7 +1638,7 @@ function appRouterRoutes(root, files) {
       const dir = dirname(f);
       if (!byDir.has(dir)) byDir.set(dir, []);
       byDir.get(dir).push(f);
-      if (PAGE_FILE_RE.test(f)) pages.push({ f, app });
+      if (!WRAPPER_FILE_RE.test(f)) fillers.push({ f, app });
       continue;
     }
     const owner = join(app, ...segs.slice(0, at));
@@ -1634,16 +1651,12 @@ function appRouterRoutes(root, files) {
     else if (dirname(f) === slotRoot) slot.always.push(f);
     else slot.nested.push(f);
   }
-  return pages.map(({ f: page, app }) => {
-    const entries = [];
-    const children = [[page]];
-    const alternatives = [children];
+  const compose = (key, filler, from, app) => {
+    const entries = [filler];
+    const alternatives = [];
     const nestedSlots = [];
-    for (let dir = dirname(page); ; dir = dirname(dir)) {
-      for (const f of byDir.get(dir) ?? []) {
-        if (WRAPPER_FILE_RE.test(f)) entries.push(f);
-        else if (!PAGE_FILE_RE.test(f)) children.push([f]);
-      }
+    for (let dir = from; ; dir = dirname(dir)) {
+      entries.push(...(byDir.get(dir) ?? []).filter((f) => WRAPPER_FILE_RE.test(f)));
       for (const slot of slotsIn.get(dir)?.values() ?? []) {
         entries.push(...slot.always);
         nestedSlots.push(...slot.inner);
@@ -1651,8 +1664,11 @@ function appRouterRoutes(root, files) {
       }
       if (dir === app || !insideRoot(app, dir)) break;
     }
-    return { key: '/' + routeKey(root, page), entries, alternatives, nestedSlots };
-  });
+    return { key, entries, alternatives, nestedSlots };
+  };
+  // A loading, error, not-found or default file replaces everything below its folder, so it is a
+  // state of its own: with the wrappers from its folder upwards and none from below.
+  return fillers.map(({ f, app }) => compose(`/${routeKey(root, f)}${PAGE_FILE_RE.test(f) ? '' : ` (${basename(f)})`}`, f, dirname(f), app));
 }
 
 export function checkGpuSurfaces(root, files) {
