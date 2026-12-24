@@ -483,6 +483,13 @@ function importStatements(file) {
   return out;
 }
 
+// liquidgl exports its one renderer as the default, so an importer may give it any name.
+const LIQUID_PACKAGE = /^liquidgl(\/|$)/;
+const gpuKind = (spec, name) => (name === 'default' && LIQUID_PACKAGE.test(spec) ? 'call' : kindOf(name));
+const gpuExports = (spec) => [
+  ...Object.entries(RENDERER_KINDS).flatMap(([k, set]) => [...set].map((n) => [n, k])),
+  ...(LIQUID_PACKAGE.test(spec) ? [['default', 'call']] : []),
+];
 const kindOf = (name) => { for (const [k, set] of Object.entries(RENDERER_KINDS)) if (set.has(name)) return k; return null; };
 
 // The head of a callback written inline after `import('x')`: `text` starts right after the
@@ -735,17 +742,17 @@ function computeBindings(file, deps, lookup) {
   const exports = new Map();
   const { code: src, strings } = lexed(file);
   const resolved = importStatements(file).map((st) => {
-    const gpu = GPU_PACKAGES.test(st.spec);
+    const gpu = GPU_PACKAGES.test(st.spec) && st.spec;
     const target = gpu ? null : deps.get(st.spec) ?? null;
     const inner = target ? lookup(target) : null;
     return { st, gpu, inner };
   });
-  const originKind = (gpu, inner, name) => (gpu ? kindOf(name) : inner ? inner.exports.get(name) ?? null : null);
+  const originKind = (gpu, inner, name) => (gpu ? gpuKind(gpu, name) : inner ? inner.exports.get(name) ?? null : null);
   // Imports first, so later re-exports and bindings can see them.
   for (const { st, gpu, inner } of resolved) {
     if (st.kind !== 'import') continue;
     if (st.star && st.ns) {
-      if (gpu) for (const [k, set] of Object.entries(RENDERER_KINDS)) for (const n of set) local.set(`${st.ns}.${n}`, k);
+      if (gpu) for (const [n, k] of gpuExports(gpu)) local.set(`${st.ns}.${n}`, k);
       else if (inner) for (const [e, k] of inner.exports) local.set(`${st.ns}.${e}`, k);
     }
     if (st.def) { const k = originKind(gpu, inner, 'default'); if (k) local.set(st.def, k); }
@@ -803,7 +810,7 @@ function computeBindings(file, deps, lookup) {
     const spec = bodyStrings[0];
     const member = loaderMember(body.replace(/\s+/g, ' '), tokensAfter(src, spec.at + 2, 200));
     if (member === null) { unsupported.add(name); continue; }
-    const gpu = GPU_PACKAGES.test(spec.value);
+    const gpu = GPU_PACKAGES.test(spec.value) && spec.value;
     const target = gpu ? null : deps.get(spec.value) ?? null;
     const k = originKind(gpu, target ? lookup(target) : null, member);
     if (!k) continue;
@@ -843,7 +850,7 @@ function computeBindings(file, deps, lookup) {
     if (s.template) continue;
     const before = tokensBefore(src, s.at, 200);
     if (!/(?<![\w$.])import ?\($/.test(before) || /typeof import ?\($/.test(before)) continue;
-    const gpu = GPU_PACKAGES.test(s.value);
+    const gpu = GPU_PACKAGES.test(s.value) && s.value;
     const target = gpu ? null : deps.get(s.value) ?? null;
     const inner = target ? lookup(target) : null;
     if (!gpu && !inner) continue;
@@ -873,7 +880,7 @@ function computeBindings(file, deps, lookup) {
       continue;
     }
     const bindNamespace = (name) => {
-      if (gpu) for (const [k, set] of Object.entries(RENDERER_KINDS)) for (const n of set) local.set(`${name}.${n}`, k);
+      if (gpu) for (const [n, k] of gpuExports(gpu)) local.set(`${name}.${n}`, k);
       else for (const [e, k] of inner.exports) local.set(`${name}.${e}`, k);
     };
     const ns = before.match(new RegExp(`(${ID}) ?(?::[^=]*?)?= ?await ?import ?\\($`));
@@ -998,7 +1005,7 @@ function computeBindings(file, deps, lookup) {
   const conflicts = new Set();
   for (const { st, gpu, inner } of resolved) {
     if (st.kind !== 'export' || !st.star || st.ns) continue;
-    const entries = gpu ? [...Object.entries(RENDERER_KINDS)].flatMap(([k, set]) => [...set].map((n) => [n, k])) : inner ? [...inner.exports] : [];
+    const entries = gpu ? gpuExports(gpu).filter(([n]) => n !== 'default') : inner ? [...inner.exports] : [];
     for (const [e, k] of entries) {
       if (exports.has(e) && exports.get(e) !== k) conflicts.add(e);
       else exports.set(e, k);
@@ -1007,7 +1014,7 @@ function computeBindings(file, deps, lookup) {
   for (const { st, gpu, inner } of resolved) {
     if (st.kind !== 'export') continue;
     if (st.star && st.ns) {
-      if (gpu) for (const [k, set] of Object.entries(RENDERER_KINDS)) for (const n of set) exports.set(`${st.ns}.${n}`, k);
+      if (gpu) for (const [n, k] of gpuExports(gpu)) exports.set(`${st.ns}.${n}`, k);
       else if (inner) for (const [e, k] of inner.exports) exports.set(`${st.ns}.${e}`, k);
     }
     for (const [origin, bound] of st.pairs) { const k = originKind(gpu, inner, origin); if (k) { exports.set(bound, k); conflicts.delete(bound); } }
@@ -1226,7 +1233,11 @@ export function checkGlass(root, files) {
     const src = code(f);
     if ((isJs(f) || isStyle(f)) && GLASS_CSS_RE.test(src)) cssBlur += 1;
     if (isJs(f) || isStyle(f)) {
-      if (!GLASS_JS_RE.test(src)) continue;
+      // Importing the package is refraction whatever the import is called; a barrel that only
+      // passes it on is judged where it is used.
+      const usesLiquid = isJs(f) && importsOf(f).some((s) => LIQUID_PACKAGE.test(s))
+        && !importStatements(f).some((st) => st.kind === 'export' && LIQUID_PACKAGE.test(st.spec));
+      if (!usesLiquid && !GLASS_JS_RE.test(src)) continue;
       refracting += 1;
       if (isStyle(f) || !isGated(f)) offenders.push(relative(root, f));
     } else if (FILTER_EXT.has(extname(f)) && GLASS_FILE_RE.test(src)) {
@@ -1490,9 +1501,10 @@ function pagesRouterRoutes(root, files) {
 }
 
 // A route's render set: its own files, every ancestor layout and template, and for every
-// slot of every ancestor the slot's always-on files (layouts, templates) plus one of its
-// alternatives (a page or, when none matched, the default), choosing the alternative that
-// reaches the most renderers so a false pass is never the result of picking the quiet one.
+// slot of every ancestor the layouts at the slot's root plus one of its alternatives (a page
+// or, when none matched, a default), choosing the alternative that reaches the most renderers
+// so a false pass is never the result of picking the quiet one. A layout deeper in the slot
+// wraps only the alternatives below it. A slot inside a slot is not composed: it is a gap.
 function appRouterRoutes(root, files) {
   const routeFiles = files.filter((f) => APP_ROUTE_FILE_RE.test(f));
   const groups = new Map();
@@ -1509,6 +1521,7 @@ function appRouterRoutes(root, files) {
     const entries = new Set(base.filter((f) => !pages.includes(f)));
     const fallbacks = [];
     const slots = new Map();
+    const nestedSlots = new Set();
     for (const m of base) {
       let dir = dirname(m);
       for (;;) {
@@ -1519,11 +1532,12 @@ function appRouterRoutes(root, files) {
           else if (fdir === dir && ALTERNATIVE_FILE_RE.test(f)) fallbacks.push(f);
           else if (fdir.startsWith(dir + sep + '@')) {
             const slotRoot = fdir.slice(0, fdir.indexOf(sep, dir.length + 1) === -1 ? fdir.length : fdir.indexOf(sep, dir.length + 1));
-            if (!slots.has(slotRoot)) slots.set(slotRoot, { always: new Set(), pages: [], defaults: [] });
+            if (!slots.has(slotRoot)) slots.set(slotRoot, { always: new Set(), nested: [], options: [] });
             const slot = slots.get(slotRoot);
-            if (/(^|[\\/])(layout|template)\./.test(f)) slot.always.add(f);
-            else if (/(^|[\\/])page\./.test(f)) slot.pages.push(f);
-            else slot.defaults.push(f);
+            if (fdir.slice(slotRoot.length).includes(sep + '@')) nestedSlots.add(relative(root, f));
+            if (!/(^|[\\/])(layout|template)\./.test(f)) slot.options.push(f);
+            else if (fdir === slotRoot) slot.always.add(f);
+            else slot.nested.push(f);
           }
         }
         if (dir === root || !insideRoot(root, dir)) break;
@@ -1535,17 +1549,16 @@ function appRouterRoutes(root, files) {
     const alternatives = [[pages, ...[...new Set(fallbacks)].map((f) => [f])]];
     for (const slot of slots.values()) {
       for (const f of slot.always) entries.add(f);
-      const options = slot.pages.length ? [...slot.pages.map((p) => [p]), slot.defaults] : [slot.defaults];
-      alternatives.push(options.filter((o) => o.length));
+      alternatives.push(slot.options.map((o) => [o, ...slot.nested.filter((l) => dirname(l) === dirname(o) || insideRoot(dirname(l), dirname(o)))]));
     }
-    routes.push({ key: '/' + key, entries: [...entries], alternatives });
+    routes.push({ key: '/' + key, entries: [...entries], alternatives, nestedSlots });
   }
   return routes;
 }
 
 export function checkGpuSurfaces(root, files) {
   const aliases = readAliases(root);
-  const state = { unresolved: new Set(), unverified: new Set(), dynamic: new Map(), depthCut: 0, comboCut: new Set() };
+  const state = { unresolved: new Set(), unverified: new Set(), dynamic: new Map(), depthCut: 0, comboCut: new Set(), nestedSlots: new Set() };
   bindingCache.clear();
   depsCache.clear();
   keywordCache.clear();
@@ -1596,6 +1609,7 @@ export function checkGpuSurfaces(root, files) {
     const optionClosures = route.alternatives.map((options) => options.map((option) => closure(root, option, aliases, state)));
     for (const options of optionClosures) for (const mods of options) for (const [k, m] of mods) reached.set(k, m);
     for (const [k, m] of base) reached.set(k, m);
+    for (const f of route.nestedSlots ?? []) state.nestedSlots.add(f);
     const combos = optionClosures.reduce((n, options) => n * Math.max(1, options.length), 1);
     let worst = { n: -1, mods: base };
     if (combos > COMBO_LIMIT) {
@@ -1621,6 +1635,10 @@ export function checkGpuSurfaces(root, files) {
     const surfaces = renderers.reduce((sum, r) => sum + instances(r), 0);
     if (surfaces > 1) offenders.push(`${route.key} (${renderers.length} renderer module${renderers.length === 1 ? '' : 's'}, ${surfaces} renderer expressions: ${renderers.map((r) => `${relative(root, r)}${instances(r) > 1 ? ` ×${instances(r)}` : ''}`).join(', ')})`);
   }
+  // Product files no route reaches (a Vite app, a component package) ship what they import too,
+  // fixture folders included. Without routes this is the whole graph, so its gaps count.
+  const offRoute = routes.length ? { ...state, unresolved: new Set(), unverified: new Set(), dynamic: new Map(), depthCut: 0 } : state;
+  for (const [k, m] of closure(root, files.filter(isJs), aliases, offRoute)) reached.set(k, m);
   // Every renderer that ships owes lifecycle and poster: those in any route's alternatives,
   // and those in product files no route reaches (a library repo, a component package).
   const allRenderers = new Map(reachedRenderers);
@@ -1652,6 +1670,7 @@ export function checkGpuSurfaces(root, files) {
   if (state.dynamic.size) gaps.push(`${state.dynamic.size} file(s) load a module through an expression the scanner cannot follow (import(name), import('../x/' + name), require(require.resolve(…)), a substituted template): ${listed([...state.dynamic.keys()])}`);
   if (state.depthCut) gaps.push(`${state.depthCut} module(s) beyond the ${IMPORT_DEPTH}-edge traversal limit`);
   if (state.propagationCut.size) gaps.push(`${state.propagationCut.size} module(s) whose bindings could not be followed (a component that did not converge within ${FIXPOINT_ITERATIONS} iterations, exceeded ${COMPONENT_LIMIT} modules, two star exports naming the same renderer differently, or a dynamic() / lazy() callback shape the scanner does not read): ${listed([...state.propagationCut])}`);
+  if (state.nestedSlots.size) gaps.push(`parallel slots inside a parallel slot, not composed: ${listed([...state.nestedSlots])}`);
   if (state.comboCut.size) gaps.push(`route(s) with more than ${COMBO_LIMIT} slot combinations, not enumerated: ${listed([...state.comboCut])}`);
   // Only Next.js app/ and pages/ routers are read. With two or more renderers and no route found,
   // "no route reaches two" was proved over nothing (a Vite, Astro or SvelteKit app), so it fails closed.
@@ -1755,6 +1774,12 @@ export function main(argv) {
   return result.pass ? 0 : 1;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as a command. Both sides are resolved to the real file: a linked plugin folder keeps the
+// typed path in argv[1], and comparing raw paths made the command exit 0 without running.
+function isMain() {
+  try { return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (isMain()) {
   process.exit(main(process.argv.slice(2)));
 }

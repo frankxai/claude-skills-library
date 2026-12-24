@@ -228,3 +228,17 @@ test('stock vocabulary and shouting are craft findings', () => {
 test('visible text skips scripts, styles and svg', () => {
   assert.equal(visibleText('<body><script>var a=1</script><style>p{}</style><svg><text>x</text></svg><p>Hello &amp; welcome</p></body>'), 'Hello & welcome');
 });
+
+test('template content is inert to its matching close tag, nested templates included', () => {
+  const nested = '<template><div><template><b>x</b></template><p>Lorem ipsum</p><script>var inert=1</script></div></template>';
+  assert.equal(visibleText(`<body>${nested}<p>Live copy</p></body>`), 'Live copy');
+  const html = CLEAN.replace('<h2>Latest</h2>', `<h2>Latest</h2>${nested}`);
+  assert.ok(!analyze({ url: 'u', html, ...fetched }).findings.some(f => f.id === 'placeholder-copy'));
+  const live = CLEAN.replace('<h2>Latest</h2>', '<h2>Latest</h2><template></template><p>Lorem ipsum dolor</p>');
+  assert.ok(analyze({ url: 'u', html: live, ...fetched }).findings.some(f => f.id === 'placeholder-copy'));
+});
+
+test('a comment or script inside a template cannot close it, and a custom element is not a template', () => {
+  assert.equal(visibleText('<body><template><!-- </template> --><script>"</template>"</script><p>inert</p></template><p>Live</p></body>'), 'Live');
+  assert.equal(visibleText('<body><template-card><p>One</p></template-card><p>Two</p></body>'), 'One Two');
+});

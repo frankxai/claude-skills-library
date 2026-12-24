@@ -8,6 +8,7 @@
 // (or was refused: private addresses need --allow-private) · 4 fetched but the analysis threw
 // (a scanner bug; the message says so).
 
+import { realpathSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { lookup as dnsLookup } from 'node:dns/promises';
 import http from 'node:http';
@@ -15,7 +16,7 @@ import https from 'node:https';
 import { isIP } from 'node:net';
 import { pipeline, Writable } from 'node:stream';
 import zlib from 'node:zlib';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const DIMENSIONS = ['search', 'answer', 'mobile', 'access', 'craft', 'speed'];
 
@@ -60,18 +61,33 @@ function decode(s) {
 // One left-to-right pass over comments and raw-text elements, as an HTML tokenizer reads them:
 // whichever starts first wins, so "<!--" inside a script string and "<script>" inside a comment
 // are both inert. Returns the markup with comments removed and raw-text bodies emptied, plus
-// the script elements that really exist.
+// the script elements that really exist. A <template> is inert to its matching close tag, so
+// nested ones are counted; an unclosed one swallows the rest of the page, as in a browser.
 // An attribute list where ">" inside a quoted value does not end the tag.
 const ATTRS = `((?:[^>"']|"[^"]*"|'[^']*')*)`;
 
 export function tokenize(html) {
   const scripts = [];
-  const markup = html.replace(new RegExp(`<!--[\\s\\S]*?(?:-->|$)|<(script|style|template|textarea|title)\\b${ATTRS}>([\\s\\S]*?)<\\/\\1\\s*>`, 'gi'),
-    (m, tag, attrs, body) => {
-      if (!tag) return '';
+  let markup = '';
+  let last = 0;
+  let depth = 0;
+  const token = new RegExp(`<!--[\\s\\S]*?(?:-->|$)|<(script|style|textarea|title)\\b${ATTRS}>([\\s\\S]*?)<\\/\\1\\s*>|<(\\/?)template(?=[\\s/>])${ATTRS}>`, 'gi');
+  for (const m of html.matchAll(token)) {
+    const [whole, tag, attrs, body, close] = m;
+    if (!depth) markup += html.slice(last, m.index);
+    last = m.index + whole.length;
+    if (close === '/') {
+      if (depth) depth -= 1;
+      if (!depth) markup += whole;
+    } else if (close === '') {
+      if (!depth) markup += whole;
+      depth += 1;
+    } else if (tag && !depth) {
       if (tag.toLowerCase() === 'script') scripts.push({ attrs: ` ${attrs}`, body });
-      return tag.toLowerCase() === 'title' ? m : `<${tag}${attrs}></${tag}>`;
-    });
+      markup += tag.toLowerCase() === 'title' ? whole : `<${tag}${attrs}></${tag}>`;
+    }
+  }
+  if (!depth) markup += html.slice(last);
   return { markup, scripts };
 }
 
@@ -610,6 +626,12 @@ async function main(argv) {
   return report.findings.some(f => f.severity === 'P0') ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Run as a command. Both sides are resolved to the real file: a linked plugin folder keeps the
+// typed path in argv[1], and comparing raw paths made the command exit 0 without running.
+function isMain() {
+  try { return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (isMain()) {
   main(process.argv).then(code => { process.exitCode = code; });
 }

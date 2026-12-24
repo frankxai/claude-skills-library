@@ -5,12 +5,12 @@
 // Exit codes: 0 everything the studio uses is present · 1 degraded (it can run, some
 // evidence or independence will be missing) · 2 the scanner itself cannot run.
 
-import { existsSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const MIN_NODE = 20;
 
@@ -84,7 +84,13 @@ export function check(cwd = process.cwd()) {
   return { items, providers, exit: !coreOk ? 2 : allOk ? 0 : 1 };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Run as a command. Both sides are resolved to the real file: a linked plugin folder keeps the
+// typed path in argv[1], and comparing raw paths made the command exit 0 without running.
+function isMain() {
+  try { return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (isMain()) {
   const result = check();
   if (process.argv.includes('--json')) console.log(JSON.stringify(result, null, 2));
   else {

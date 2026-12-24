@@ -5,9 +5,10 @@
 //
 // Exit codes: 0 swept · 1 at least one property has a P0 · 2 bad arguments · 3 every fetch failed.
 
+import { realpathSync } from 'node:fs';
 import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { scanUrl } from './studio-scan.mjs';
 
 const TIER_WEIGHT = { 'tier-1': 3, 'tier-2': 2, 'tier-3': 1 };
@@ -170,6 +171,12 @@ async function main(argv) {
   return ranked.some(r => r.p0) ? 1 : 0;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+// Run as a command. Both sides are resolved to the real file: a linked plugin folder keeps the
+// typed path in argv[1], and comparing raw paths made the command exit 0 without running.
+function isMain() {
+  try { return realpathSync.native(process.argv[1]) === realpathSync.native(fileURLToPath(import.meta.url)); } catch { return false; }
+}
+
+if (isMain()) {
   main(process.argv).then(code => { process.exitCode = code; });
 }

@@ -1395,3 +1395,57 @@ test('DESIGN.md with tokens but no spec sections fails; a partial set warns', ()
   assert.equal(partial.level, 'warn');
   assert.match(partial.detail, /missing spec sections: Typography/);
 });
+
+test('an app with no routes ships what it imports, fixture folders included', () => {
+  const root = fixture({
+    'DESIGN.md': GOOD_DESIGN,
+    'src/main.tsx': `import { Scene } from '../fixtures/Scene';\nScene();\n`,
+    'fixtures/Scene.tsx': `import * as THREE from 'three';\nexport function Scene() { return new THREE.WebGLRenderer(); }\n`,
+  });
+  const result = runGate(root);
+  assert.equal(byId(result, 'gpu-lifecycle').ok, false, JSON.stringify(result.checks));
+  assert.equal(result.pass, false);
+});
+
+test('the liquidgl default import is a renderer and refracting glass under any name', () => {
+  const page = (name) => `'use client';\nimport ${name} from 'liquidgl';\nimport { useEffect } from 'react';\nexport default function Page() { useEffect(() => { ${name}({ target: '.a' }); ${name}({ target: '.b' }); }, []); return null; }\n`;
+  const verdict = (name) => {
+    const result = runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'app/page.tsx': page(name) }));
+    return ['one-gpu-surface', 'gpu-lifecycle', 'glass-gated'].map((id) => byId(result, id).ok);
+  };
+  assert.deepEqual(verdict('liquidGL'), [false, false, false]);
+  assert.deepEqual(verdict('mountGlass'), [false, false, false]);
+});
+
+test('sibling layouts inside a slot are alternatives; a layout still counts with its own page', () => {
+  const canvas = `import { Canvas } from '@react-three/fiber';\nimport poster from './poster.webp';\nnew IntersectionObserver(() => {});\nexport default ({ children }) => <><Canvas /><img src={poster} />{children}</>;\n`;
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'app/layout.tsx': `export default ({ children, panel }) => <>{children}{panel}</>;\n`,
+    'app/page.tsx': `export default () => null;\n`,
+    'app/@panel/default.tsx': `export default () => null;\n`,
+    'app/@panel/alpha/layout.tsx': canvas,
+    'app/@panel/alpha/page.tsx': `export default () => null;\n`,
+    'app/@panel/alpha/poster.webp': '',
+    'app/@panel/beta/layout.tsx': canvas,
+    'app/@panel/beta/page.tsx': `export default () => null;\n`,
+    'app/@panel/beta/poster.webp': '',
+  };
+  const apart = byId(runGate(fixture(files)), 'one-gpu-surface');
+  assert.equal(apart.ok, true, apart.detail);
+  const together = byId(runGate(fixture({ ...files, 'app/@panel/beta/page.tsx': canvas })), 'one-gpu-surface');
+  assert.equal(together.ok, false, together.detail);
+});
+
+test('a parallel slot inside a parallel slot is a coverage gap, never a silent pass', () => {
+  const coverage = byId(runGate(fixture({
+    'DESIGN.md': GOOD_DESIGN,
+    'app/layout.tsx': `export default ({ children, a }) => <>{children}{a}</>;\n`,
+    'app/page.tsx': `export default () => null;\n`,
+    'app/@a/layout.tsx': `export default ({ children, b }) => <>{children}{b}</>;\n`,
+    'app/@a/page.tsx': `export default () => null;\n`,
+    'app/@a/@b/page.tsx': `export default () => null;\n`,
+  })), 'coverage');
+  assert.equal(coverage.level, 'error');
+  assert.match(coverage.detail, /inside a parallel slot/);
+});
