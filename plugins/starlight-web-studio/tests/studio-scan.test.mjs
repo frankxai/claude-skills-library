@@ -274,3 +274,10 @@ test('only a real style or class attribute counts, never a data attribute or quo
   assert.ok(with3('class="uppercase"').includes('all-caps'));
   assert.ok(!with3('data-class="uppercase"').includes('all-caps'));
 });
+
+test('a tag named in the title is text, not an element', () => {
+  const html = CLEAN.replace(/<title>[^<]*<\/title>/, '<title>Guide to <meta name="robots" content="noindex"> tags</title>');
+  const result = analyze({ url: 'u', html, ...fetched });
+  assert.ok(!result.findings.some(f => f.id === 'noindex'));
+  assert.equal(result.facts.title, 'Guide to <meta name="robots" content="noindex"> tags');
+});

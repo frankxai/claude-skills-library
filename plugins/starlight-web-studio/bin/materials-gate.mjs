@@ -867,11 +867,32 @@ function computeBindings(file, deps, lookup) {
   for (const s of strings) {
     if (s.template) continue;
     const before = tokensBefore(src, s.at, 200);
-    if (!/(?<![\w$.])import ?\($/.test(before) || /typeof import ?\($/.test(before)) continue;
+    const required = /(?<![\w$.])require ?\($/.test(before);
+    if (!required && (!/(?<![\w$.])import ?\($/.test(before) || /typeof import ?\($/.test(before))) continue;
     const gpu = GPU_PACKAGES.test(s.value) && s.value;
     const target = gpu ? null : deps.get(s.value) ?? null;
     const inner = target ? lookup(target) : null;
     if (!gpu && !inner) continue;
+    // CommonJS: `const { WebGLRenderer: GL } = require('three')`, `const T = require('three')`
+    // and `const GL = require('three').WebGLRenderer`. A renderer package loaded in any other
+    // shape is a coverage gap, except a bare statement, which binds nothing.
+    if (required) {
+      const member = tokensAfter(src, s.at + 2, 200).match(new RegExp(`^\\) ?\\. ?(${ID})(?![\\w$])`))?.[1];
+      const pattern = member ? null : before.match(/\{ ?([^{}]*)\} ?(?::[^=]*?)?= ?require ?\($/);
+      const name = before.match(new RegExp(`(${ID}) ?(?::[^=]*?)?= ?require ?\\($`))?.[1];
+      if (pattern) {
+        for (const part of pattern[1].split(',')) {
+          const p = part.trim().match(new RegExp(`^(${ID})(?: ?: ?(${ID}))?(?: ?=.*)?$`));
+          const k = p && originKind(gpu, inner, p[1]);
+          if (k) local.set(p[2] ?? p[1], k);
+        }
+      } else if (name && member) { const k = originKind(gpu, inner, member); if (k) local.set(name, k); }
+      else if (name) {
+        for (const [e, k] of gpu ? gpuExports(gpu) : inner.exports) local.set(`${name}.${e}`, k);
+        if (gpu && LIQUID_PACKAGE.test(gpu)) local.set(name, 'call');
+      } else if (gpu && !/(?:^|[;{}]) ?require ?\($/.test(before)) unsupported.add(`require@${s.at}`);
+      continue;
+    }
     // An annotation may sit between the pattern (or name) and `=`: `{ A }: Mod = await import(…)`.
     const destructured = before.match(/\{ ?([^{}]*)\} ?(?::[^=]*?)?= ?(?:await ?)?import ?\($/);
     if (destructured) {
@@ -1050,6 +1071,9 @@ function computeBindings(file, deps, lookup) {
   const dm = src.match(/\bexport\s+default\s+([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\s*;?/);
   if (dm && local.has(dm[1])) exports.set('default', local.get(dm[1]));
   for (const e of conflicts) exports.delete(e);
+  // CommonJS exports are not followed to their importers, so a module that hands on a renderer
+  // that way is a gap.
+  if (local.size && /(?<![\w$.])(?:module\s*\.\s*)?exports\s*(?:\.\s*[\w$]+\s*)?=(?!=)/.test(src)) unsupported.add('commonjs exports');
   for (const u of unsupported) conflicts.add(`dynamic:${u}`);
   return { local, exports, conflicts };
 }
@@ -1528,9 +1552,7 @@ function closure(root, entries, aliases, state) {
 // loading, error and not-found render inside their layout in place of the page, so they are
 // alternatives to it, never additions.
 const APP_ROUTE_FILE_RE = /(^|[\\/])(page|layout|template|default|loading|error|not-found)\.(tsx|jsx|ts|js)$/;
-const ALTERNATIVE_FILE_RE = /(^|[\\/])(loading|error|not-found)\./;
 const isRouteFile = (file) => APP_ROUTE_FILE_RE.test(file) || /(^|[\\/])pages[\\/].*\.(tsx|jsx|ts|js)$/.test(file);
-const PAGES_DIR_RE = /^(?:src[\\/])?pages[\\/]/;
 export function routeKey(root, file) {
   const segs = relative(root, dirname(file)).split(/[\\/]/).filter(Boolean);
   const out = [];
@@ -1552,79 +1574,85 @@ function isNextRoot(dir) {
     return Boolean(pkg.dependencies?.next ?? pkg.devDependencies?.next ?? pkg.peerDependencies?.next);
   } catch { return null; }
 }
-function inRouterDir(root, file, router) {
+// The app or pages folder a file belongs to, or null when no Next.js project owns one above it.
+function routerDir(root, file, router) {
   const segs = relative(root, file).split(/[\\/]/);
   for (let i = segs.indexOf(router); i !== -1; i = segs.indexOf(router, i + 1)) {
     const project = segs.slice(0, i > 0 && segs[i - 1] === 'src' ? i - 1 : i);
     const next = isNextRoot(join(root, ...project));
-    if (next || (next === null && !project.length)) return true;
+    if (next || (next === null && !project.length)) return join(root, ...segs.slice(0, i + 1));
   }
-  return false;
+  return null;
 }
 
-// Pages Router: every page plus `_error`, `404` and `500` (they ship), each composed with
-// `_app`; `_document` renders no components of its own.
+// Pages Router: every page plus `_error`, `404` and `500` (they ship), each composed with its
+// own project's `_app`; `_document` renders no components of its own.
 function pagesRouterRoutes(root, files) {
-  const pageFiles = files.filter((f) => isJs(f) && inRouterDir(root, f, 'pages') && PAGES_DIR_RE.test(relative(root, f)) && !/[\\/]api[\\/]/.test(relative(root, f)));
-  const app = pageFiles.filter((f) => /[\\/]_app\.[cm]?[jt]sx?$/.test(f));
-  const pages = pageFiles.filter((f) => !/[\\/]_(app|document)\.[cm]?[jt]sx?$/.test(f));
-  return pages.map((p) => ({ key: relative(root, p).replace(/\\/g, '/').replace(/\.[cm]?[jt]sx?$/, ''), entries: [p, ...app], alternatives: [] }));
+  const pages = [];
+  const apps = new Map();
+  for (const f of files) {
+    const dir = isJs(f) ? routerDir(root, f, 'pages') : null;
+    if (!dir) continue;
+    const name = relative(dir, f).replace(/\\/g, '/').replace(/\.[cm]?[jt]sx?$/, '');
+    if (name === '_app') apps.set(dir, f);
+    else if (name !== '_document' && !name.startsWith('api/')) pages.push({ f, dir });
+  }
+  return pages.map(({ f, dir }) => ({ key: relative(root, f).replace(/\\/g, '/').replace(/\.[cm]?[jt]sx?$/, ''), entries: apps.has(dir) ? [f, apps.get(dir)] : [f], alternatives: [] }));
 }
 
-// A route's render set: its own files, every ancestor layout and template, and for every
-// slot of every ancestor the layouts at the slot's root plus one of its alternatives (a page
-// or, when none matched, a default), choosing the alternative that reaches the most renderers
-// so a false pass is never the result of picking the quiet one. A layout deeper in the slot
-// wraps only the alternatives below it. A slot inside a slot is not composed: it is a gap.
+// One route per page, composed from the page's own folder upwards, so a sibling route group
+// with the same URL prefix adds nothing. The render set is every ancestor layout and template,
+// one filler for the children position, and for every ancestor's slot the layouts at the slot's
+// root plus one of its alternatives. The worst combination counts, so a false pass is never
+// the result of picking the quiet one. A layout deeper in a slot wraps only the alternatives
+// below it. A slot inside a slot is not composed: it is a gap.
+const WRAPPER_FILE_RE = /(^|[\\/])(layout|template)\./;
+const PAGE_FILE_RE = /(^|[\\/])page\./;
 function appRouterRoutes(root, files) {
-  const routeFiles = files.filter((f) => APP_ROUTE_FILE_RE.test(f) && inRouterDir(root, f, 'app'));
-  const groups = new Map();
-  for (const f of routeFiles) {
-    const key = routeKey(root, f);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key).push(f);
+  const byDir = new Map();
+  const slotsIn = new Map();
+  const pages = [];
+  for (const f of files) {
+    const app = APP_ROUTE_FILE_RE.test(f) ? routerDir(root, f, 'app') : null;
+    if (!app) continue;
+    const segs = relative(app, dirname(f)).split(sep).filter(Boolean);
+    const at = segs.findIndex((s) => s.startsWith('@'));
+    if (at === -1) {
+      const dir = dirname(f);
+      if (!byDir.has(dir)) byDir.set(dir, []);
+      byDir.get(dir).push(f);
+      if (PAGE_FILE_RE.test(f)) pages.push({ f, app });
+      continue;
+    }
+    const owner = join(app, ...segs.slice(0, at));
+    const slotRoot = join(owner, segs[at]);
+    if (!slotsIn.has(owner)) slotsIn.set(owner, new Map());
+    if (!slotsIn.get(owner).has(slotRoot)) slotsIn.get(owner).set(slotRoot, { always: [], nested: [], options: [], inner: [] });
+    const slot = slotsIn.get(owner).get(slotRoot);
+    if (segs.slice(at + 1).some((s) => s.startsWith('@'))) slot.inner.push(relative(root, f));
+    if (!WRAPPER_FILE_RE.test(f)) slot.options.push(f);
+    else if (dirname(f) === slotRoot) slot.always.push(f);
+    else slot.nested.push(f);
   }
-  const routes = [];
-  for (const [key, members] of groups) {
-    const base = members.filter((f) => !/[\\/]@[^\\/]+[\\/]/.test(relative(root, f)) && !ALTERNATIVE_FILE_RE.test(f));
-    const pages = base.filter((f) => /(^|[\\/])page\./.test(f));
-    if (!pages.length) continue;
-    const entries = new Set(base.filter((f) => !pages.includes(f)));
-    const fallbacks = [];
-    const slots = new Map();
-    const nestedSlots = new Set();
-    for (const m of base) {
-      let dir = dirname(m);
-      for (;;) {
-        for (const f of routeFiles) {
-          if (f === m) continue;
-          const fdir = dirname(f);
-          if (fdir === dir && /(^|[\\/])(layout|template)\./.test(f)) entries.add(f);
-          else if (fdir === dir && ALTERNATIVE_FILE_RE.test(f)) fallbacks.push(f);
-          else if (fdir.startsWith(dir + sep + '@')) {
-            const slotRoot = fdir.slice(0, fdir.indexOf(sep, dir.length + 1) === -1 ? fdir.length : fdir.indexOf(sep, dir.length + 1));
-            if (!slots.has(slotRoot)) slots.set(slotRoot, { always: new Set(), nested: [], options: [] });
-            const slot = slots.get(slotRoot);
-            if (fdir.slice(slotRoot.length).includes(sep + '@')) nestedSlots.add(relative(root, f));
-            if (!/(^|[\\/])(layout|template)\./.test(f)) slot.options.push(f);
-            else if (fdir === slotRoot) slot.always.add(f);
-            else slot.nested.push(f);
-          }
-        }
-        if (dir === root || !insideRoot(root, dir)) break;
-        dir = dirname(dir);
+  return pages.map(({ f: page, app }) => {
+    const entries = [];
+    const children = [[page]];
+    const alternatives = [children];
+    const nestedSlots = [];
+    for (let dir = dirname(page); ; dir = dirname(dir)) {
+      for (const f of byDir.get(dir) ?? []) {
+        if (WRAPPER_FILE_RE.test(f)) entries.push(f);
+        else if (!PAGE_FILE_RE.test(f)) children.push([f]);
       }
+      for (const slot of slotsIn.get(dir)?.values() ?? []) {
+        entries.push(...slot.always);
+        nestedSlots.push(...slot.inner);
+        alternatives.push(slot.options.map((o) => [o, ...slot.nested.filter((l) => dirname(l) === dirname(o) || insideRoot(dirname(l), dirname(o)))]));
+      }
+      if (dir === app || !insideRoot(app, dir)) break;
     }
-    // The page itself, or any loading/error/not-found file of its segment or an ancestor's,
-    // fills the children position; the worst of them counts.
-    const alternatives = [[pages, ...[...new Set(fallbacks)].map((f) => [f])]];
-    for (const slot of slots.values()) {
-      for (const f of slot.always) entries.add(f);
-      alternatives.push(slot.options.map((o) => [o, ...slot.nested.filter((l) => dirname(l) === dirname(o) || insideRoot(dirname(l), dirname(o)))]));
-    }
-    routes.push({ key: '/' + key, entries: [...entries], alternatives, nestedSlots });
-  }
-  return routes;
+    return { key: '/' + routeKey(root, page), entries, alternatives, nestedSlots };
+  });
 }
 
 export function checkGpuSurfaces(root, files) {

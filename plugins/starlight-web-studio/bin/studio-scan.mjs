@@ -134,7 +134,8 @@ export function tokenize(html) {
     if (!close) break;
     const body = html.slice(at, close.index);
     if (!depth && tag.name === 'script') scripts.push({ attrs: ` ${tag.attrs}`, body });
-    if (!depth && tag.name === 'title') markup += body;
+    // Title text may mention a tag; as entities it reads the same and is never taken for one.
+    if (!depth && tag.name === 'title') markup += body.replace(/[<>]/g, (c) => IN_ATTRIBUTE[c]);
     at = close.index;
   }
   return { markup, scripts };

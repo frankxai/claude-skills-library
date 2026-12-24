@@ -1528,3 +1528,52 @@ test('space or a line break around a member dot hides nothing', () => {
     assert.match(byId(result, 'one-gpu-surface').detail, /2 renderer expressions/);
   }
 });
+
+test('a sibling route group with the same prefix adds nothing to a page', () => {
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'app/(marketing)/page.tsx': `import { A } from '../a';\nexport default () => A();\n`,
+    'app/(dashboard)/layout.tsx': `import { B } from '../b';\nexport default ({ children }) => { B(); return children; };\n`,
+    'app/(dashboard)/dashboard/page.tsx': 'export default () => null;\n',
+    'app/a.tsx': ORB('A'),
+    'app/b.tsx': ORB('B'),
+  };
+  const apart = byId(runGate(fixture(files)), 'one-gpu-surface');
+  assert.equal(apart.ok, true, apart.detail);
+  const both = byId(runGate(fixture({ ...files, 'app/(dashboard)/dashboard/page.tsx': `import { A } from '../../a';\nexport default () => A();\n` })), 'one-gpu-surface');
+  assert.equal(both.ok, false, both.detail);
+});
+
+test('Pages Router routes in a monorepo pair with their own _app', () => {
+  const pkg = JSON.stringify({ dependencies: { next: '16' } });
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'apps/first/package.json': pkg,
+    'apps/first/app/page.tsx': 'export default () => null;\n',
+    'apps/second/package.json': pkg,
+    'apps/second/pages/index.tsx': `import { A } from '../a';\nexport default () => A();\n`,
+    'apps/second/a.tsx': ORB('A'),
+    'apps/third/package.json': pkg,
+    'apps/third/pages/_app.tsx': `import { B } from '../b';\nexport default () => B();\n`,
+    'apps/third/pages/index.tsx': 'export default () => null;\n',
+    'apps/third/b.tsx': ORB('B'),
+  };
+  const apart = byId(runGate(fixture(files)), 'one-gpu-surface');
+  assert.equal(apart.ok, true, apart.detail);
+  const own = byId(runGate(fixture({ ...files, 'apps/second/pages/_app.tsx': `import { C } from '../c';\nexport default () => C();\n`, 'apps/second/c.tsx': ORB('C') })), 'one-gpu-surface');
+  assert.match(own.detail, /apps\/second\/pages\/index/);
+});
+
+test('a renderer loaded with require() is bound under its alias, or is a gap', () => {
+  const run = (body) => runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'app/page.tsx': `${body}\nexport default () => null;\n` }));
+  for (const body of [
+    `const { WebGLRenderer: GL } = require('three');\nnew GL();`,
+    `const T = require('three');\nnew T.WebGLRenderer();`,
+    `const GL = require('three').WebGLRenderer;\nnew GL();`,
+    `import T = require('three');\nnew T.WebGLRenderer();`,
+  ]) assert.equal(byId(run(body), 'gpu-lifecycle').ok, false, body);
+  assert.equal(byId(run(`const lens = require('liquidgl');\nlens({});`), 'glass-gated').ok, false);
+  assert.equal(byId(run(`start(require('three'));`), 'coverage').level, 'error');
+  const barrel = runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'lib/gl.js': `const T = require('three');\nmodule.exports = { GL: T.WebGLRenderer };\n`, 'app/page.tsx': `const { GL } = require('../lib/gl');\nnew GL();\nexport default () => null;\n` }));
+  assert.equal(byId(barrel, 'coverage').level, 'error');
+});
