@@ -204,10 +204,15 @@ function group(hits, axeVersion) {
       if (seen) { if (!seen.viewports.includes(h.viewport)) seen.viewports.push(h.viewport); continue; }
       elements.set(key, { page: h.page, selector: h.selector, value: h.value, viewports: [h.viewport] });
     }
-    const evidence = { page: worst.page, viewport: worst.viewport, selector: worst.selector, value: worst.value };
-    const pictured = [worst, ...list].find((h) => h.rect && h.shot && h.rect.w > 0 && h.rect.y + h.rect.h < SHOT_LIMIT);
-    const shot = pictured?.shot ?? list.find((h) => h.shot)?.shot;
-    if (shot) evidence.screenshot = { shot, ...(pictured ? { rect: pictured.rect } : {}) };
+    // The words, the address and the picture must come from one place. An equally bad place that can be pictured is
+    // the better example; a milder one is not, so then the worst goes without a picture.
+    // A finding about the whole page has no rectangle and gets the page's first screen.
+    const markable = (h) => h.rect && h.shot && h.rect.w > 0 && h.rect.y + h.rect.h < SHOT_LIMIT;
+    const equals = [worst, ...list.filter((h) => h.severity === worst.severity)];
+    const shown = equals.find(markable) ?? worst;
+    const evidence = { page: shown.page, viewport: shown.viewport, selector: shown.selector, value: shown.value };
+    if (markable(shown)) evidence.screenshot = { shot: shown.shot, rect: shown.rect };
+    else if (shown.shot && !shown.rect) evidence.screenshot = { shot: shown.shot };
     return {
       id, category: meta.category, title: meta.title, severity: worst.severity, basis: worst.basis, effort: meta.effort,
       count: elements.size,
