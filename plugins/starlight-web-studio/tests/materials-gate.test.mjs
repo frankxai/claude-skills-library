@@ -1466,3 +1466,29 @@ test('liquidgl keeps its identity through a barrel: the caller needs the glass g
   const gated = byId(runGate(fixture({ ...files(`import { mountGlass } from '../lib/glass';\nimport { gpuPlan } from './glass-gate';\nexport default () => { if (gpuPlan(env).mode === 'webgl') mountGlass({}); return null; };\n`), 'app/glass-gate.ts': 'export const gpuPlan = () => ({});\n' })), 'glass-gated');
   assert.equal(gated.ok, true, gated.detail);
 });
+
+test('a liquidgl binding used anywhere needs the gate; passing it on does not', () => {
+  const glass = (body) => byId(runGate(fixture({ 'DESIGN.md': GOOD_DESIGN, 'app/page.tsx': `import mountGlass from 'liquidgl';\n${body}\n` })), 'glass-gated').ok;
+  assert.equal(glass(`function schedule(options, factory) { factory(options); }\nschedule({ target: '.lens' }, mountGlass);\nexport default () => null;`), false);
+  assert.equal(glass('export default () => <Lens start={mountGlass} />;'), false);
+  assert.equal(glass('const plan = { mountGlass };\nexport default () => start(plan);'), false);
+  assert.equal(glass('export { mountGlass };\nexport default () => null;'), true);
+  assert.equal(glass('export const lens = mountGlass;\nexport default () => null;'), true);
+});
+
+test('two SVGs with one name: only the page that uses the displacement file is its consumer', () => {
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'public/effects/lens.svg': '<svg><filter id="l"><feDisplacementMap /></filter></svg>',
+    'public/icons/lens.svg': '<svg><path /></svg>',
+    'app/gate.tsx': `import { gpuPlan } from './glass-gate';\nexport const Pane = () => gpuPlan(env).mode === 'webgl' ? <i style={{ filter: "url('/effects/lens.svg#l')" }} data-src="/effects/lens.svg" /> : null;\n`,
+    'app/glass-gate.ts': 'export const gpuPlan = () => ({});\n',
+    'app/page.tsx': `import { Pane } from './gate';\nexport default () => <><Pane /><img src="/icons/lens.svg" /></>;\n`,
+  };
+  const apart = byId(runGate(fixture(files)), 'glass-gated');
+  assert.equal(apart.ok, true, apart.detail);
+  const used = byId(runGate(fixture({ ...files, 'app/page.tsx': `import { Pane } from './gate';\nexport default () => <><Pane /><img src="/effects/lens.svg" /></>;\n` })), 'glass-gated');
+  assert.equal(used.ok, false, used.detail);
+  const missing = byId(runGate(fixture({ ...files, 'app/page.tsx': `import { Pane } from './gate';\nexport default () => <><Pane /><img src="/cdn/lens.svg" /></>;\n` })), 'glass-gated');
+  assert.equal(missing.ok, false, 'a reference that cannot be placed still counts by name');
+});

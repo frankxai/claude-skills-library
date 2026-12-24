@@ -261,3 +261,8 @@ test('a hostile page is read in linear time', () => {
   for (const tag of ['<h2>', '<svg>', '<a href=x>', '<noscript>', '<head>']) analyze({ url: 'u', html: `<body>${tag.repeat(100000)}</body>`, ...fetched });
   assert.ok(Date.now() - start < 20000, `${Date.now() - start} ms`);
 });
+
+test('a quote inside an unquoted value is part of the value', () => {
+  assert.equal(visibleText(`<body><a href=/search?q='x>Search</a><p>Lorem ipsum dolor</p></body>`), 'Search Lorem ipsum dolor');
+  assert.match(tokenize(`<a href=/s?q='a'&b=1 class="k">x</a>`).markup, /^<a href="\/s\?q=&#39;a&#39;&b=1" class="k">/);
+});

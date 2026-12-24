@@ -1152,14 +1152,20 @@ export function rendererExpressionCount(file, resolveLocal = null, state = null)
   return count;
 }
 
-// A module that calls liquidGL or hands it on as a callback, under whatever name its imports
-// gave it, barrels included. `call` is liquidgl's kind and nobody else's.
+// A module that uses liquidGL in any way, under whatever name its imports gave it: a call, a
+// callback in any position, a property. Imports, re-exports and plain aliases only pass it on;
+// they are judged where it is used. `call` is liquidgl's kind and nobody else's.
 function runsLiquid(file, resolveLocal, state) {
-  const { code: src } = lexed(file);
-  const names = [...RENDERER_CALLS];
-  for (const [name, kind] of rendererBindings(file, resolveLocal, state).local) if (kind === 'call') names.push(name);
-  const any = names.map(escapeRe).join('|');
-  return new RegExp(`(?<![\\w$.])(?:${any})\\s*\\(|\\(\\s*(?:${any})\\s*[,)]|=\\{\\s*(?:${any})\\s*\\}`).test(src);
+  const names = [...rendererBindings(file, resolveLocal, state).local].filter(([, kind]) => kind === 'call').map(([name]) => escapeRe(name));
+  if (!names.length) return false;
+  const any = `(?:${names.join('|')})`;
+  const src = lexed(file).code
+    .replace(/\b(?:import|export)\b[^;'"()=]*?\bfrom\b/g, ' ')
+    .replace(/\bimport\s+[\w$]+\s*(?=['"])/g, ' ')
+    .replace(/\bexport\s*\{[^}]*\}/g, ' ')
+    .replace(new RegExp(`\\bexport\\s+default\\s+${any}\\s*(?=;|\\r?\\n|$)`, 'g'), ' ')
+    .replace(new RegExp(`=\\s*${any}\\s*(?=;|\\r?\\n|$)`, 'g'), '= 0');
+  return new RegExp(`(?:\\?\\s*${any}(?![\\w$])|(?<![\\w$.])(?<!\\b(?:const|let|var|typeof)\\s+)${any}(?![\\w$])(?!\\s*(?::|=(?!=))))`).test(src);
 }
 
 const isJs = (f) => JS_EXT.has(extname(f));
@@ -1227,9 +1233,30 @@ function isGated(file) {
   return importsOf(file).some((spec) => GLASS_GATE_MODULE_RE.test(spec));
 }
 
-function referencesAsset(value, name) {
-  const clean = value.split(/[?#]/)[0];
-  return clean === name || clean.endsWith('/' + name);
+// Whether a reference in `from` means this asset. Two files may share a name, so the reference
+// is placed first: beside its module, through a tsconfig alias, or under a public folder. One
+// that cannot be placed still counts by name, so the gate errs towards asking.
+function referencesAsset(root, from, value, asset, aliases) {
+  const name = basename(asset);
+  let clean = value.split(/[?#]/)[0];
+  if (/^(?:https?:)?\/\//i.test(clean)) { try { clean = new URL(clean, 'https://site.invalid').pathname; } catch { return false; } }
+  if (clean !== name && !clean.endsWith('/' + name)) return false;
+  if (/^[a-z][a-z0-9+.-]*:|\\/i.test(clean)) return true;
+  const places = [];
+  if (!clean.startsWith('/')) {
+    places.push(resolve(dirname(from), clean));
+    const alias = aliases.find((a) => (a.wildcard ? clean.startsWith(a.key) : clean === a.key));
+    if (alias) places.push(...alias.dirs.map((d) => (alias.wildcard ? join(d, clean.slice(alias.key.length)) : d)));
+  }
+  if (!clean.startsWith('.')) {
+    for (let dir = dirname(from); ; dir = dirname(dir)) {
+      places.push(join(dir, 'public', clean), join(dir, 'static', clean));
+      if (dir === root || !insideRoot(root, dir)) break;
+    }
+    places.push(join(root, clean));
+  }
+  const hit = places.find((p) => insideRoot(root, p) && existsSync(p));
+  return hit ? norm(hit) === norm(asset) : true;
 }
 
 export function checkGlass(root, files, liquid = new Set()) {
@@ -1237,6 +1264,7 @@ export function checkGlass(root, files, liquid = new Set()) {
   const orphanSvgs = [];
   let cssBlur = 0;
   let refracting = 0;
+  const aliases = readAliases(root);
   const jsFiles = files.filter(isJs);
   const styleFiles = files.filter(isStyle);
   for (const f of files) {
@@ -1248,9 +1276,8 @@ export function checkGlass(root, files, liquid = new Set()) {
       if (isStyle(f) || !isGated(f)) offenders.push(relative(root, f));
     } else if (FILTER_EXT.has(extname(f)) && GLASS_FILE_RE.test(src)) {
       refracting += 1;
-      const name = basename(f);
-      const jsConsumers = jsFiles.filter((j) => lexed(j).strings.some((s) => referencesAsset(s.value, name)));
-      const cssConsumers = styleFiles.filter((c) => [...code(c).matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)|(?:src|href)=['"]([^'"]+)['"]/g)].some((m) => referencesAsset(m[1] ?? m[2] ?? '', name)));
+      const jsConsumers = jsFiles.filter((j) => lexed(j).strings.some((s) => referencesAsset(root, j, s.value, f, aliases)));
+      const cssConsumers = styleFiles.filter((c) => [...code(c).matchAll(/url\(\s*['"]?([^'")]+)['"]?\s*\)|(?:src|href)=['"]([^'"]+)['"]/g)].some((m) => referencesAsset(root, c, m[1] ?? m[2] ?? '', f, aliases)));
       const ungated = [...cssConsumers, ...jsConsumers.filter((j) => !isGated(j))];
       if (!jsConsumers.length && !cssConsumers.length) orphanSvgs.push(relative(root, f));
       else if (ungated.length) offenders.push(`${relative(root, f)} via ${ungated.map((j) => relative(root, j)).join(', ')}`);

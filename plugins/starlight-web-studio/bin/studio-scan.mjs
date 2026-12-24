@@ -63,23 +63,31 @@ const ATTRS = `((?:[^>"']|"[^"]*"|'[^']*')*)`;
 const RAW_TEXT = new Set(['script', 'style', 'textarea', 'title']);
 const IN_ATTRIBUTE = { '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
-// Reads one tag from its "<". A quote opens a value only straight after "=", as in a browser, so
-// the apostrophe in title=it's is text. Markup characters in values come back as entities, which
-// lets every pattern below read a tag up to its first ">". Null when the page ends inside the tag.
+// Reads one tag from its "<". A quote opens a value only as its first character, as in a browser:
+// in href=/search?q='x' the apostrophes are part of the value. The tag comes back with every
+// value quoted and its markup characters as entities, so the patterns below can read it up to
+// its first ">". Null when the page ends inside the tag.
 function readTag(html, start) {
   const name = html.slice(start, start + 80).match(/^<\/?[a-z][^\s/>]*/i)[0];
   let text = name;
   let quote = '';
+  let bare = false;
   let before = '';
   for (let i = start + name.length; i < html.length; i += 1) {
     const c = html[i];
     if (quote) {
       if (c === quote) { quote = ''; before = ''; text += c; } else text += c === '<' || c === '>' ? IN_ATTRIBUTE[c] : c;
-    } else if (c === '>') return { name: name.replace(/^<\/?/, '').toLowerCase(), closing: name[1] === '/', attrs: text.slice(name.length), text: text + c, end: i + 1 };
-    else if ((c === '"' || c === "'") && before === '=') { quote = c; text += c; } else {
-      text += IN_ATTRIBUTE[c] ?? c;
-      if (!/\s/.test(c)) before = c;
+      continue;
     }
+    if (bare && (c === '>' || /\s/.test(c))) { bare = false; before = ''; text += '"'; }
+    if (c === '>') return { name: name.replace(/^<\/?/, '').toLowerCase(), closing: name[1] === '/', attrs: text.slice(name.length), text: text + c, end: i + 1 };
+    if (bare || /\s/.test(c)) { text += IN_ATTRIBUTE[c] ?? c; continue; }
+    if (before === '=') {
+      if (c === '"' || c === "'") { quote = c; text += c; } else { bare = true; text += `"${IN_ATTRIBUTE[c] ?? c}`; }
+      continue;
+    }
+    text += IN_ATTRIBUTE[c] ?? c;
+    before = c;
   }
   return null;
 }
