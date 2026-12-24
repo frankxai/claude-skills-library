@@ -103,7 +103,7 @@ function classifyTests(repo) {
 function secretHit(patch) {
   const lines = patch.split(/\r?\n/);
   for (const line of lines) {
-    if (/reject|deny|do not commit|scan for|token prefix/i.test(line) && !/sk-ant-[A-Za-z0-9_-]{8,}/.test(line)) {
+    if (/^\s*(\/\/|#|\*|\/\*)/.test(line) && /reject|deny|do not commit|scan for|token prefix/i.test(line) && !/sk-ant-[A-Za-z0-9_-]{8,}/.test(line)) {
       continue;
     }
     if (/-----BEGIN [A-Z ]*PRIVATE KEY-----/.test(line)) return 'private key block';

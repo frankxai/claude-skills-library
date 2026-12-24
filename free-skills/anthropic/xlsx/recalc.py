@@ -91,7 +91,10 @@ def recalc(filename, timeout=30):
     
     result = subprocess.run(cmd, capture_output=True, text=True)
     
-    if result.returncode != 0 and result.returncode != 124:  # 124 is timeout exit code
+    if result.returncode == 124:  # 124 is timeout exit code
+        return {'error': f'Recalculation timed out after {timeout} seconds'}
+    
+    if result.returncode != 0:
         error_msg = result.stderr or 'Unknown error during recalculation'
         if 'Module1' in error_msg or 'RecalculateAndSave' not in error_msg:
             return {'error': 'LibreOffice macro not configured properly'}
