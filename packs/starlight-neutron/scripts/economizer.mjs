@@ -6,7 +6,7 @@
 //   node economizer.mjs status                             settings, source, and a timed run of the hook
 // Dry run unless --apply. Claude Code only. Learned data in ~/.tokeneconomizer is never deleted.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -50,7 +50,7 @@ export function writeSafeSettings(file, stamp = Date.now()) {
   if (drift(current).length === 0) return false;
   mkdirSync(dirname(file), { recursive: true });
   if (existsSync(file)) copyFileSync(file, `${file}.${stamp}.bak`);
-  const next = `${file}.tmp`;
+  const next = `${file}.${process.pid}.tmp`;
   writeFileSync(next, `${JSON.stringify({ ...current, ...SAFE_SETTINGS }, null, 2)}\n`);
   renameSync(next, file);
   return true;
@@ -266,7 +266,8 @@ export function main(argv, { env = process.env, home = homedir(), exec = run, lo
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node resolves links in import.meta.url but not in argv, so a linked path has to be resolved before comparing.
+if (existsSync(process.argv[1] ?? '') && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     process.exit(main(process.argv.slice(2)));
   } catch (error) {

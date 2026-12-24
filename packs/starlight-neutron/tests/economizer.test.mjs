@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -130,4 +130,14 @@ test('the hook does nothing when Grok starts it', (t) => {
   const res = spawnSync(python, ['-I', script, 'inject'], { env: { ...process.env, GROK_SESSION_ID: 'x' }, input: '{}', encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   assert.equal(res.stdout.trim(), '{}');
+});
+
+// A linked checkout used to print nothing and exit 0, which reads as a pass.
+test('the command runs when started through a linked folder', (t) => {
+  const link = join(mkdtempSync(join(tmpdir(), 'economizer-link-')), 'pack');
+  symlinkSync(fileURLToPath(new URL('..', import.meta.url)), link, 'junction');
+  t.after(() => rmSync(join(link, '..'), { recursive: true, force: true }));
+  const res = spawnSync(process.execPath, [join(link, 'scripts', 'economizer.mjs'), 'no-such-command'], { encoding: 'utf8' });
+  assert.notEqual(res.status, 0);
+  assert.notEqual(res.stderr + res.stdout, '');
 });
