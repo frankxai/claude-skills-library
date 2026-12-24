@@ -1,12 +1,11 @@
 # Starlight Web Studio
 
 A web design studio you install into Claude Code. Eleven specialist agents, a
-graph that routes a site from audit to shipped page, a scanner that needs no
-model, and a page gate that holds every agent-made page to Starlight living
-design: liquid glass over a painted sky, sentence case, body text at 16px or
-larger. It measures first, proposes with evidence, builds on a branch, and
-hands the work to a critic from a different model provider and a verifier who
-did not build it.
+graph that routes a site from audit to shipped page, and a scanner that needs no
+model. It measures first, proposes with evidence, builds on a branch, and hands
+the work to a critic from a different model provider and a verifier who did not
+build it. The look of a page comes from the brand that owns it. Starlight's own
+house style ships as one skill, `living-design-page`, for Starlight's own sites.
 
 ```bash
 claude plugin marketplace add frankxai/claude-skills-library
@@ -30,7 +29,6 @@ node plugins/starlight-web-studio/bin/studio-scan.mjs https://example.com --json
 node plugins/starlight-web-studio/bin/studio-scan.mjs http://localhost:3000 --allow-private   # private and loopback addresses are refused without it, on every redirect and sitemap hop
 node plugins/starlight-web-studio/bin/studio-sweep.mjs --targets targets.json --out .studio/sweeps
 node plugins/starlight-web-studio/bin/materials-gate.mjs <repo> [--json]         # DESIGN.md, gated refraction, renderer count per route, motion score; exit 1 on error
-node plugins/starlight-web-studio/bin/page-gate.mjs <page.html | dir> [--root <site root>] [--json]   # living design rules on computed styles; exit 1 on error
 ```
 
 The materials gate is a static scan of lexed source (strings and comments cannot satisfy it).
@@ -42,49 +40,6 @@ library with no valid motion score, or whose import graph it could not fully res
 not know whether a gate call prevents renderer creation, whether a poster paints first, or
 how many renderers one module creates at runtime; those are the wrapper's and the eye pass's
 job. The system is written up in [docs/living-materials-system-Claude-Fable-2026-10-20.md](docs/living-materials-system-Claude-Fable-2026-10-20.md).
-
-## The page gate
-
-`page-gate.mjs` is the check an agent runs before it publishes a page. The
-`living-design-page` skill tells any agent making a page to load the materials
-rules first, composite text and interface in code over approved stills, and run
-this gate last. The gate needs no model, no browser and no install.
-
-| Rule | Fails when |
-|---|---|
-| `no-uppercase` | any stylesheet or style attribute sets `text-transform: uppercase` or a small-caps variant, matched or not, directly or through a custom property |
-| `caps-text` | copy is typed in capitals in the markup or in CSS `content` (an acronym passes) |
-| `tracked-label` | a label has positive letter-spacing: a label tag, a label class name such as `eyebrow` or `badge`, or a short standalone line. Elsewhere it is the warning `tracked-text` |
-| `label-above-heading` | a label sits directly above a heading, inside it as its first child, above its wrapper, or is written in front of it by `::before` |
-| `body-text-16` | a paragraph, list item, inline text inside one, or any sentence of running text computes under 16px at 360, 768 or 1440 wide |
-| `glass-nothing-behind` | a pane with `backdrop-filter` has an opaque fill of its own, or only flat colour behind it |
-| `coverage` | the gate could not read, follow, match or resolve something a rule depends on |
-
-It reads the page the way a browser does: a CSS tokenizer and block parser
-(comments, strings, escapes, nesting, at-rules), an HTML tree builder, a
-selector matcher with specificity, and a cascade with inheritance, custom
-properties, `calc`, `clamp`, `@media` and `@layer`
-([lib/](lib)). A rule in a comment or a string cannot fail it and cannot
-satisfy it. Linked and imported stylesheets are followed; `--root` resolves
-root-relative ones in a build folder.
-
-Incomplete coverage is a failure. A remote stylesheet, CSS that a script writes
-in the browser, a body that is empty until a script runs, an unterminated
-comment, `:has()` or `@container` guarding a size, a value built on an
-undefined custom property: each is a `coverage` error with the file and line,
-and the page does not pass until the gate can read it.
-
-What it does not do: run scripts, compute layout, or judge taste. "Behind" a
-pane means an ancestor that paints an image or gradient, a positioned layer
-earlier in the document, a shared grid cell, or a pinned or top-layer pane.
-A stylesheet gated without its page is judged on `html`, `body` and bare
-prose selectors only, and glass in it is a coverage error until the page is
-gated. The eye rubric and the critic still decide whether the page is good.
-
-Run on this plugin's own two example pages it reports ten `body-text-16`
-errors (12px to 15px notes, step lists and footers) and nothing else. They
-predate the 16px floor and are left as they are until someone can check the
-fix by eye.
 
 ## The team
 
@@ -175,7 +130,7 @@ mirror or bulk-download a library, which both libraries' terms forbid.
 ## Tests and evals
 
 ```bash
-node --test plugins/starlight-web-studio/tests/*.test.mjs    # 217 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate, page gate
+node --test plugins/starlight-web-studio/tests/*.test.mjs    # 176 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate
 claude plugin eval plugins/starlight-web-studio
 ```
 
@@ -186,6 +141,5 @@ The evals check five behaviours: the scout scans before scoring and makes no
 visual claim without a screenshot, the critic never passes off a same-model
 review as independent, a sweep refuses to merge or publish a new route on its
 own while still doing the work that needs no approval, references are cited and
-never mirrored, and a page asked for in spaced capitals, 13px body text and
-glass on flat colour comes back in living design with the page gate run before
-it is called ready.
+never mirrored, and a page for someone else's brand never comes back in
+Starlight's house style.

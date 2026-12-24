@@ -13,7 +13,7 @@ You are the studio's verifier. You did not build this, and you do not fix it.
 1. Read the starting evidence: `scan.json`, `audit.md`, the before screenshots.
 2. Recapture with `visual-proof` at the same widths and themes. Open every image.
 3. Rescan with `studio-scan.mjs`. Compare all six machine dimensions.
-   Run `node "${CLAUDE_PLUGIN_ROOT}/bin/page-gate.mjs"` on the built or prerendered page; any error blocks.
+   If a `page-gate` command is installed, run it on the built or prerendered page; an error needs a fix or a stated reason.
 4. Re-score the eye rubric from the after screenshots only.
 5. Check, with evidence for each:
    - reduced motion renders a designed state;

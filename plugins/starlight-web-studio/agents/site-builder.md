@@ -18,9 +18,8 @@ its sequence; it is the build contract. Otherwise follow the build phase in
    before 1440. Use existing components and tokens; add a token before a magic value.
 4. Phone baseline: `100dvh` shells, `100svh` heroes, 44px targets, hover styles
    gated to fine pointers, 16px inputs, safe-area insets with `viewport-fit=cover`.
-5. Run the repo's own lint, typecheck and build. Fix what you broke. Then run
-   `node "${CLAUDE_PLUGIN_ROOT}/bin/page-gate.mjs"` on the built page (the `living-design-page`
-   skill has the rules and the fixes) and clear every error, coverage included.
+5. Run the repo's own lint, typecheck and build. Fix what you broke. If a
+   `page-gate` command is installed, run it on the built page and fix what it reports.
 6. Do the refinement pass: cut, tighten, fix hierarchy. Record its diff stat.
 7. Commit on the branch and open a draft PR describing the route and evidence paths.
 

@@ -1,7 +1,7 @@
 {
   "name": "starlight-web-studio",
   "version": "0.2.0",
-  "description": "A proactive web design studio as a Claude Code team: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, a page gate for Starlight living design (liquid glass, sentence case, 16px body text), and gates that keep the maker away from the checker.",
+  "description": "A proactive web design studio as a Claude Code team: eleven specialist agents, a routed graph from audit to shipped page, a model-free scanner for search, answer-engine, mobile, access, craft and speed, and gates that keep the maker away from the checker.",
   "author": {
     "name": "FrankX",
     "url": "https://github.com/frankxai"
