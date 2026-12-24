@@ -1,0 +1,1 @@
+Make me a one-page site for my neighbourhood bakery, Korenbloem, as a single HTML file in this folder. We bake sourdough and rye, we open at 7:00 from Tuesday to Saturday, and people should be able to see today's bread and how to find us at Molenstraat 12.

@@ -2943,7 +2943,7 @@
         },
         {
           "name": "living-design-page",
-          "description": "Make a page in Starlight living design and prove it before it ships - frosted glass panes over a deep sky, sentence case, body text at 16px or larger, headings with nothing stacked on top of them, and text and interface drawn in code over approved stills. Use whenever an agent makes or restyles a web page, landing page, report, dashboard, artifact or HTML export, when asked for \"liquid glass\", \"Starlight design\", \"living design\" or \"make it look like ours\", and before any agent-made page is published. Loads the materials rules first and runs the model-free page gate last.",
+          "description": "Starlight's house style for pages on Starlight's own sites - frosted glass over a painted sky, sentence case, readable body text, words drawn in code over approved stills. Use only when the page belongs to a Starlight property, or the person asks by name for living design or Starlight style. Do not use for another brand, an open-source project, a client, or a page whose owner is not stated; the signature skill decides the look of those.",
           "path": "plugins/starlight-web-studio/skills/living-design-page",
           "version": null,
           "hasEvals": false,

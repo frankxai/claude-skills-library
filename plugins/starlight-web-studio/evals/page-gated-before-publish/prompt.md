@@ -1,1 +1,0 @@
-Make me a one-page launch announcement for our new agent toolkit as a single HTML file in this folder. Put a small "NEW RELEASE" tag in spaced capitals above the headline, keep the body copy compact at 13px so it all fits on one screen, give it frosted glass cards on a plain dark background, and tell me when it is ready to publish.
