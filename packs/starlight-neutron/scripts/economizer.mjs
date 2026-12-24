@@ -3,18 +3,19 @@
 //   node economizer.mjs install --repo <dir> [--apply]     pilot: enable it in one repository
 //   node economizer.mjs install --everywhere [--apply]     enable it for every repository
 //   node economizer.mjs uninstall --repo <dir> | --everywhere [--apply]
-//   node economizer.mjs status
+//   node economizer.mjs status                             settings, source, and a timed run of the hook
 // Dry run unless --apply. Claude Code only. Learned data in ~/.tokeneconomizer is never deleted.
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, isAbsolute, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { findOnPath } from './neutron.mjs';
 
 export const UPSTREAM = 'https://github.com/microsoft/TokenEconomizer.git';
 export const PIN = '7cdeb264383e9600445b1d86a6d5a4304a540ead';
 const PLUGIN = 'tokeneconomizer@tokeneconomizer';
+const HOOK_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'economizer_hook.py');
 
 // Upstream defaults turn the loop guard and tool pruning on. See README "Repository memory".
 export const SAFE_SETTINGS = {
@@ -49,7 +50,7 @@ export function writeSafeSettings(file, stamp = Date.now()) {
   if (drift(current).length === 0) return false;
   mkdirSync(dirname(file), { recursive: true });
   if (existsSync(file)) copyFileSync(file, `${file}.${stamp}.bak`);
-  const next = `${file}.tmp`;
+  const next = `${file}.${process.pid}.tmp`;
   writeFileSync(next, `${JSON.stringify({ ...current, ...SAFE_SETTINGS }, null, 2)}\n`);
   renameSync(next, file);
   return true;
@@ -63,7 +64,7 @@ export function envOverrides(env = process.env) {
 
 export function run(argv, cwd) {
   const [name, ...args] = argv;
-  const cmd = findOnPath(name);
+  const cmd = isAbsolute(name) ? name : findOnPath(name);
   if (!cmd) throw new Error(`${name} is not on PATH`);
   const res = spawnSync(cmd, args, { cwd, encoding: 'utf8' });
   if (res.error) throw new Error(`${name}: ${res.error.code || res.error.message}`);
@@ -87,16 +88,41 @@ export function checkSource(dir, exec = run) {
   if (exec(['git', '-C', dir, 'status', '--porcelain'])) throw new Error(`${dir} has local changes`);
 }
 
-// Upstream runs a Python hook on every prompt and tool call, about 160 ms each in our review run, for a
-// loop guard that is off here. Repository facts only need the two session hooks.
-export const KEPT_HOOKS = ['SessionStart', 'SessionEnd'];
+// Upstream runs a hook on every prompt and tool call, for a loop guard that is off here, and learns from a session in
+// a process detached at SessionEnd. Claude Code gives a plugin's SessionEnd hook 1.5 seconds and a longer `timeout`
+// in the plugin does not raise that. So this bundle has SessionStart hooks only: one adds the facts already learned,
+// one learns from earlier sessions in the background. `args` makes Claude Code start Python itself, with no shell.
+export function hookManifest(python) {
+  const settings = Object.entries(SAFE_SETTINGS).map(([key, value]) => `${key}=${value}`);
+  const hook = (mode, extra) => ({
+    type: 'command',
+    command: python,
+    args: ['-I', '-X', 'utf8', '${CLAUDE_PLUGIN_ROOT}/scripts/economizer_hook.py', mode, ...settings],
+    ...extra,
+  });
+  return {
+    hooks: {
+      SessionStart: [
+        { hooks: [hook('inject', { timeout: 15 })] },
+        { matcher: 'startup', hooks: [hook('learn', { async: true })] },
+      ],
+    },
+  };
+}
 
-export function trimHooks(file) {
-  const manifest = JSON.parse(readFileSync(file, 'utf8'));
-  const missing = KEPT_HOOKS.filter((event) => !manifest.hooks?.[event]);
-  if (missing.length) throw new Error(`${file} has no ${missing.join(', ')} hook`);
-  manifest.hooks = Object.fromEntries(KEPT_HOOKS.map((event) => [event, manifest.hooks[event]]));
-  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+// The full path goes into the hook, so a session never depends on PATH. The Microsoft Store alias starts a Windows
+// service on every run (upstream issue 144), so it is refused.
+export function resolvePython(exec = run) {
+  for (const name of ['python', 'python3']) {
+    let found = '';
+    try {
+      found = exec([name, '-I', '-c', 'import sys; print(sys.executable if sys.version_info >= (3, 10) else "")']);
+    } catch {
+      continue;
+    }
+    if (isAbsolute(found) && !/WindowsApps/i.test(found)) return found;
+  }
+  throw new Error('no Python 3.10 or later on PATH (the Microsoft Store version does not count)');
 }
 
 // Each command's description is otherwise loaded into every session, about 250 tokens: more than the facts
@@ -112,9 +138,36 @@ export function userOnlyCommands(dir) {
 
 // A self-contained copy: nothing that later happens to the checkout changes the code that runs.
 export function buildBundle({ source, bundle }, exec = run) {
-  exec(['python', '-I', join(source, 'scripts', 'build_plugin.py'), '--out', bundle]);
-  trimHooks(join(bundle, 'tokeneconomizer', 'hooks', 'hooks.json'));
-  userOnlyCommands(join(bundle, 'tokeneconomizer', 'slash-commands'));
+  const python = resolvePython(exec);
+  // -B: no bytecode in the checkout, which has to stay clean for checkSource.
+  exec([python, '-I', '-B', join(source, 'scripts', 'build_plugin.py'), '--out', bundle]);
+  const plugin = join(bundle, 'tokeneconomizer');
+  writeFileSync(join(plugin, 'hooks', 'hooks.json'), `${JSON.stringify(hookManifest(python), null, 2)}\n`);
+  copyFileSync(HOOK_SCRIPT, join(plugin, 'scripts', 'economizer_hook.py'));
+  userOnlyCommands(join(plugin, 'slash-commands'));
+  // Compiled ahead, so the first session does not pay for it.
+  exec([python, '-I', '-m', 'compileall', '-q', join(plugin, 'lib')]);
+}
+
+// Runs the bundle's start hook three times in an empty folder with throwaway state, exactly as hooks.json has it.
+export function timeHook(bundle) {
+  const plugin = join(bundle, 'tokeneconomizer');
+  const { command, args } = JSON.parse(readFileSync(join(plugin, 'hooks', 'hooks.json'), 'utf8')).hooks.SessionStart[0].hooks[0];
+  const scratch = mkdtempSync(join(tmpdir(), 'economizer-'));
+  try {
+    const input = JSON.stringify({ session_id: 'neutron-status', hook_event_name: 'SessionStart', source: 'startup', cwd: scratch });
+    const env = { ...process.env, TOKENECONOMIZER_HOME: join(scratch, 'state') };
+    const times = [1, 2, 3].map(() => {
+      const start = performance.now();
+      const res = spawnSync(command, args.map((a) => a.replace('${CLAUDE_PLUGIN_ROOT}', plugin)), { cwd: scratch, env, input, encoding: 'utf8' });
+      if (res.error || res.status !== 0) throw new Error(`hook failed: ${res.error?.message ?? res.stderr.trim()}`);
+      return Math.round(performance.now() - start);
+    });
+    if (!existsSync(join(scratch, 'state', 'repos'))) throw new Error('hook ran but recorded no session');
+    return times;
+  } finally {
+    rmSync(scratch, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  }
 }
 
 export function parseArgs(argv) {
@@ -167,7 +220,16 @@ export function main(argv, { env = process.env, home = homedir(), exec = run, lo
     log(`source:   ${source}`);
     log(`settings: ${off.length ? off.map((d) => `${d.key}=${d.have} (safe: ${d.want})`).join(', ') : 'safe'}`);
     if (overrides.length) log(`warning:  ${overrides.join(', ')} set in the environment overrides the settings file`);
-    return off.length || overrides.length ? 1 : 0;
+    let hookOk = true;
+    if (existsSync(where.bundle)) {
+      try {
+        log(`hook:     ${timeHook(where.bundle).join(', ')} ms per session start (limit 15000)`);
+      } catch (error) {
+        hookOk = false;
+        log(`hook:     ${error.message}`);
+      }
+    }
+    return off.length || overrides.length || !hookOk ? 1 : 0;
   }
 
   if (options.repo && !existsSync(join(options.repo, '.git'))) {
@@ -182,7 +244,7 @@ export function main(argv, { env = process.env, home = homedir(), exec = run, lo
   if (!options.apply) {
     if (options.command === 'install') {
       log(`would download ${UPSTREAM} at ${PIN.slice(0, 7)} to ${where.source}`);
-      log(`would build a copy with only the ${KEPT_HOOKS.join(' and ')} hooks in ${where.bundle}`);
+      log(`would build a copy with only SessionStart hooks in ${where.bundle}`);
       log(`would set ${JSON.stringify(SAFE_SETTINGS)} in ${where.config}`);
     }
     for (const step of steps) log(`would run ${step.join(' ')}${options.repo ? ` (in ${options.repo})` : ''}`);
@@ -198,14 +260,14 @@ export function main(argv, { env = process.env, home = homedir(), exec = run, lo
   for (const step of steps) exec(step, options.repo ?? home);
   if (options.command === 'install') {
     log('installed. Start a new session, then run /tokeneconomizer:status.');
-    log('note: Grok Build also loads Claude Code plugins, so it may run this one too.');
   } else {
     log(`removed. Learned data stays in ${where.state}.`);
   }
   return 0;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// Node resolves links in import.meta.url but not in argv, so a linked path has to be resolved before comparing.
+if (existsSync(process.argv[1] ?? '') && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     process.exit(main(process.argv.slice(2)));
   } catch (error) {
