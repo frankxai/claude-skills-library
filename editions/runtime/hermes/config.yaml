@@ -1,0 +1,22 @@
+# Merge into AppData/Local/hermes/config.yaml.
+# Paths are examples; keep whatever your install already uses.
+
+skills:
+  path: ~/.hermes/skills
+  auto_load: true
+
+memory:
+  path: ~/.hermes/memory
+  write_policy: durable_only   # no secrets, no third-party personal data
+
+mcp_servers:
+  context7:
+    url: https://mcp.context7.com/mcp
+    headers:
+      CONTEXT7_API_KEY: ${CONTEXT7_API_KEY}
+
+cron:
+  enabled: true
+  # A job is only registered with a heartbeat path and a stale-after window.
+  require_heartbeat: true
+  default_stale_after_minutes: 180

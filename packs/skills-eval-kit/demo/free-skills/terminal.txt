@@ -1,0 +1,29 @@
+skills-eval-kit 0.1.0: 121 skill(s) in free-skills
+
+CHECK    SEVERITY SKILLS HITS  TITLE
+FM008    warn     2      2     name uses a reserved word
+TRG002   warn     1      1     Description has no "when to use" cue
+TRG005   warn     3      4     Description overlaps another skill
+SIZE001  warn     13     13    SKILL.md body over 500 lines
+SIZE002  warn     5      5     SKILL.md over ~5,000 tokens
+SIZE003  info     19     19    Long body with no supporting files
+SIZE004  info     40     74    Long reference file without a contents list
+REF002   warn     9      13    Mentioned bundled file does not exist
+REF003   warn     3      4     Link leaves the skill folder
+
+STATUS ERR  WARN SKILL                                        FIRST ISSUE
+WARN   0    1    agentic-orchestration                        SIZE001 body is 587 lines
+WARN   0    3    ai-architect-newsletter                      REF002 mentions assets/templates/newsletter.html, which is not in the skill folder
+WARN   0    1    anthropic/pptx                               SIZE002 about 6383 tokens
+WARN   0    1    anthropic/slack-gif-creator                  SIZE001 body is 642 lines
+WARN   0    1    book-publishing                              REF002 mentions scripts/generate-and-upload-pdfs.mjs, which is not in the skill folder
+WARN   0    2    claude-sdk                                   FM008 name "claude-sdk" contains a reserved word
+WARN   0    2    contribute-catalog                           REF002 mentions scripts/upload-docs-images.sh, which is not in the skill folder
+WARN   0    1    creator-productivity                         REF002 mentions references/session-templates.md, which is not in the skill folder
+WARN   0    2    design-asset-intake                          REF002 mentions scripts/port-skill.mjs, which is not in the skill folder
+WARN   0    1    framer-expert                                SIZE001 body is 835 lines
+WARN   0    2    github-release-management                    REF003 link to ../sparc-methodology/SKILL.md points outside the skill folder
+WARN   0    1    greek-philosopher                            SIZE001 body is 502 lines
+… 16 more in the JSON and HTML reports
+
+pass 93 · warn 28 · fail 0 · 0 error(s), 42 warning(s), 93 note(s)
