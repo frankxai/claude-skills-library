@@ -42,6 +42,21 @@
       ]
     },
     {
+      "name": "skills-with-evals",
+      "displayName": "Skills with evals",
+      "description": "Ten agent-architecture skills, each with trigger and outcome eval cases, a no-plugin baseline and the recorded run. On the first run (2026-10-06) no skill passed the verdict rule; RESULTS.md says why, case by case. Install it to read the record and to reuse the cases on your own skills.",
+      "source": "./packs/skills-with-evals",
+      "category": "productivity",
+      "tags": [
+        "agent-skills",
+        "evals",
+        "baseline",
+        "agent-architecture"
+      ],
+      "homepage": "https://github.com/frankxai/claude-skills-library/tree/main/packs/skills-with-evals",
+      "license": "MIT"
+    },
+    {
       "name": "creator-os-core",
       "displayName": "Creator OS core",
       "description": "GenCreator / FrankX creator OS: five practices for starting work safely, reviewing a diff, writing in a stated voice, running the checks, and a clean handoff.",

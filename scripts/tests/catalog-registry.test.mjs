@@ -93,6 +93,23 @@ test("the canonical owner decides the version and every conflict is surfaced, no
   assert.equal(doc.totals.versionConflicts, doc.versionConflicts.length);
 });
 
+test("an estate verdict is labelled as structural and never stands in for a recorded run", () => {
+  // The estate's PASS comes from a structural suite. A pack's recorded run measures behaviour
+  // against a baseline and can say FAIL for the same skill. Unlabelled, PASS read as the latter.
+  const all = skills(catalog());
+  for (const s of all) {
+    if (s.eval) assert.equal(s.eval.kind, "estate-structural", `${s.name} has an unlabelled verdict`);
+  }
+  const recorded = all.filter((s) => s.recordedRun);
+  assert.ok(recorded.length > 0, "the fixture assumes at least one pack ships a recorded run");
+  for (const s of recorded) {
+    const table = readFileSync(join(ROOT, s.recordedRun.source), "utf8");
+    const row = table.split(/\r?\n/).find((l) => l.split("|")[1]?.trim() === s.name);
+    assert.ok(row, `${s.name} cites ${s.recordedRun.source} but has no row there`);
+    assert.equal(row.split("|")[2].trim(), s.recordedRun.verdict, `${s.name} verdict differs from its table`);
+  }
+});
+
 test("the committed catalog matches the generator, and the generator is deterministic", () => {
   const fresh = JSON.stringify(build(), null, 2) + "\n";
   const committed = readFileSync(CATALOG, "utf8").replace(/\r\n/g, "\n");

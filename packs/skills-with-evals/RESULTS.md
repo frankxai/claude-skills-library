@@ -77,7 +77,7 @@ The run stopped on the cost ceiling. 22 of 30 cases finished. model-routing fini
 ```
 cd packs/skills-with-evals
 claude plugin eval . --ablation with-without --judge-model haiku --max-cost-usd 6 --no-publish --trust-plugin --threshold 0 -j 3 --output-dir results/<date> --report results/<date>/report.html
-node scripts/summarize.mjs results/<date>
+node scripts/summarize.mjs results/<date> > results/<date>/table.md
 ```
 
 ## Follow-up, 2026-11-03 [Claude, no spend]
