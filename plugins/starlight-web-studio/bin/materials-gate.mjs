@@ -339,10 +339,28 @@ export function lex(text, { jsx = false } = {}) {
 }
 
 const lexCache = new Map();
+// `THREE . WebGLRenderer` and a member on its own line are the same expression as
+// `THREE.WebGLRenderer`. The space moves behind the member, so every offset after it holds.
+function joinMembers(src) {
+  const spaced = /([\w$])(\s*)(\?\.|\.)(\s*)([A-Za-z_$][\w$]*)/g;
+  let out = src;
+  for (let pass = 0; pass < 12; pass += 1) {
+    const next = out.replace(spaced, (m, head, a, dot, b, member) => (a || b ? head + dot + member + a + b : m));
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function lexJs(text, options) {
+  const result = lex(text, options);
+  return { ...result, code: joinMembers(result.code) };
+}
+
 function lexed(file) {
   if (!lexCache.has(file)) {
     const ext = extname(file);
-    lexCache.set(file, JS_EXT.has(ext) ? lex(read(file), { jsx: JSX_EXT.has(ext) }) : { code: stripStyleComments(read(file)), strings: [], issues: [] });
+    lexCache.set(file, JS_EXT.has(ext) ? lexJs(read(file), { jsx: JSX_EXT.has(ext) }) : { code: stripStyleComments(read(file)), strings: [], issues: [] });
   }
   return lexCache.get(file);
 }
@@ -1524,10 +1542,30 @@ export function routeKey(root, file) {
   return out.join('/');
 }
 
+// A folder that can hold Next.js routes: the root or a package in it, unless its package.json
+// shows another framework. A Vite app may well keep components in src/pages or name one page.tsx,
+// and reading those as routes would certify an app nobody examined.
+function isNextRoot(dir) {
+  if (['js', 'mjs', 'cjs', 'ts', 'mts'].some((e) => existsSync(join(dir, `next.config.${e}`)))) return true;
+  try {
+    const pkg = JSON.parse(read(join(dir, 'package.json')));
+    return Boolean(pkg.dependencies?.next ?? pkg.devDependencies?.next ?? pkg.peerDependencies?.next);
+  } catch { return null; }
+}
+function inRouterDir(root, file, router) {
+  const segs = relative(root, file).split(/[\\/]/);
+  for (let i = segs.indexOf(router); i !== -1; i = segs.indexOf(router, i + 1)) {
+    const project = segs.slice(0, i > 0 && segs[i - 1] === 'src' ? i - 1 : i);
+    const next = isNextRoot(join(root, ...project));
+    if (next || (next === null && !project.length)) return true;
+  }
+  return false;
+}
+
 // Pages Router: every page plus `_error`, `404` and `500` (they ship), each composed with
 // `_app`; `_document` renders no components of its own.
 function pagesRouterRoutes(root, files) {
-  const pageFiles = files.filter((f) => isJs(f) && PAGES_DIR_RE.test(relative(root, f)) && !/[\\/]api[\\/]/.test(relative(root, f)));
+  const pageFiles = files.filter((f) => isJs(f) && inRouterDir(root, f, 'pages') && PAGES_DIR_RE.test(relative(root, f)) && !/[\\/]api[\\/]/.test(relative(root, f)));
   const app = pageFiles.filter((f) => /[\\/]_app\.[cm]?[jt]sx?$/.test(f));
   const pages = pageFiles.filter((f) => !/[\\/]_(app|document)\.[cm]?[jt]sx?$/.test(f));
   return pages.map((p) => ({ key: relative(root, p).replace(/\\/g, '/').replace(/\.[cm]?[jt]sx?$/, ''), entries: [p, ...app], alternatives: [] }));
@@ -1539,7 +1577,7 @@ function pagesRouterRoutes(root, files) {
 // so a false pass is never the result of picking the quiet one. A layout deeper in the slot
 // wraps only the alternatives below it. A slot inside a slot is not composed: it is a gap.
 function appRouterRoutes(root, files) {
-  const routeFiles = files.filter((f) => APP_ROUTE_FILE_RE.test(f));
+  const routeFiles = files.filter((f) => APP_ROUTE_FILE_RE.test(f) && inRouterDir(root, f, 'app'));
   const groups = new Map();
   for (const f of routeFiles) {
     const key = routeKey(root, f);

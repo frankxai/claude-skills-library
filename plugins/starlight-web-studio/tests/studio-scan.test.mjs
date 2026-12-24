@@ -266,3 +266,11 @@ test('a quote inside an unquoted value is part of the value', () => {
   assert.equal(visibleText(`<body><a href=/search?q='x>Search</a><p>Lorem ipsum dolor</p></body>`), 'Search Lorem ipsum dolor');
   assert.match(tokenize(`<a href=/s?q='a'&b=1 class="k">x</a>`).markup, /^<a href="\/s\?q=&#39;a&#39;&b=1" class="k">/);
 });
+
+test('only a real style or class attribute counts, never a data attribute or quoted markup', () => {
+  const with3 = (a) => analyze({ url: 'u', html: CLEAN.replace('<h2>Latest</h2>', `<h2>Latest</h2>${`<p ${a}>x</p>`.repeat(9)}`), ...fetched }).findings.map(f => f.id);
+  assert.ok(with3('style="color:red; opacity:0"').includes('ssr-hidden-content'));
+  for (const a of ['data-style="opacity:0"', `title='style="opacity:0"'`, 'style="fill-opacity:0"']) assert.ok(!with3(a).includes('ssr-hidden-content'), a);
+  assert.ok(with3('class="uppercase"').includes('all-caps'));
+  assert.ok(!with3('data-class="uppercase"').includes('all-caps'));
+});

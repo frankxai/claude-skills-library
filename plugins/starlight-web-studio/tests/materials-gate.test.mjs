@@ -1492,3 +1492,39 @@ test('two SVGs with one name: only the page that uses the displacement file is i
   const missing = byId(runGate(fixture({ ...files, 'app/page.tsx': `import { Pane } from './gate';\nexport default () => <><Pane /><img src="/cdn/lens.svg" /></>;\n` })), 'glass-gated');
   assert.equal(missing.ok, false, 'a reference that cannot be placed still counts by name');
 });
+
+test('page.tsx and src/pages outside a Next.js app are components, so the app is not certified', () => {
+  for (const [dir, pkg] of [['src/components', null], ['src/pages', { devDependencies: { vite: '7' } }], ['src/app', { devDependencies: { vite: '7' } }]]) {
+    const root = fixture({
+      'DESIGN.md': GOOD_DESIGN,
+      ...(pkg ? { 'package.json': JSON.stringify(pkg) } : {}),
+      'src/main.tsx': `import { A } from '${dir.replace('src', '.')}/page';\nimport { B } from './Scene';\nA(); B();\n`,
+      [`${dir}/page.tsx`]: ORB('A'),
+      'src/Scene.tsx': ORB('B'),
+    });
+    const coverage = byId(runGate(root), 'coverage');
+    assert.equal(coverage.ok, false, dir);
+    assert.match(coverage.detail, /no route graph/);
+  }
+});
+
+test('a Next.js package inside a monorepo still has routes', () => {
+  const root = fixture({
+    'DESIGN.md': GOOD_DESIGN,
+    'package.json': '{}',
+    'apps/web/package.json': JSON.stringify({ dependencies: { next: '16' } }),
+    'apps/web/app/page.tsx': `import { A } from './a';\nimport { B } from './b';\nexport default () => { A(); B(); return null; };\n`,
+    'apps/web/app/a.tsx': ORB('A'),
+    'apps/web/app/b.tsx': ORB('B'),
+  });
+  assert.equal(byId(runGate(root), 'one-gpu-surface').ok, false);
+});
+
+test('space or a line break around a member dot hides nothing', () => {
+  for (const dot of [' . ', '\n  .', '.\n  ']) {
+    const root = fixture({ 'DESIGN.md': GOOD_DESIGN, 'app/page.tsx': `import * as THREE from 'three';\nconst R = THREE${dot}WebGLRenderer;\nexport default () => { new THREE${dot}WebGLRenderer(); new R(); return null; };\n` });
+    const result = runGate(root);
+    assert.equal(byId(result, 'gpu-lifecycle').ok, false, JSON.stringify(dot));
+    assert.match(byId(result, 'one-gpu-surface').detail, /2 renderer expressions/);
+  }
+});

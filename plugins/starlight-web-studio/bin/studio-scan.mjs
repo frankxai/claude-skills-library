@@ -143,7 +143,7 @@ export function tokenize(html) {
 // Each element of the named kinds with its own closing tag, first opened first. One search per
 // name finds that no close is left, so a page of unclosed tags stays linear to read.
 function elements(html, names) {
-  const open = new RegExp(`<(${names})\\b([^>]*)>`, 'gi');
+  const open = new RegExp(`<(${names})(?=[\\s/>])([^>]*)>`, 'gi');
   const unclosed = new Set();
   const out = [];
   for (let m = open.exec(html); m; m = open.exec(html)) {
@@ -180,7 +180,7 @@ function attr(tag, name) {
 }
 
 function tags(html, name) {
-  return html.match(new RegExp(`<${name}\\b${ATTRS}>`, 'gi')) ?? [];
+  return html.match(new RegExp(`<${name}(?=[\\s/>])${ATTRS}>`, 'gi')) ?? [];
 }
 
 function meta(html, key) {
@@ -374,7 +374,8 @@ export function analyze({ url, html: raw, status = 200, robotsTxt = null, robots
     add('answer', 'P2', 'jsonld-no-entity', `Types present: ${ld.types.join(', ') || 'none'}.`, 'Declare who publishes this (Organization or Person) so answers can attribute it.');
   }
   if (words < SEARCH_WORD_FLOOR) add('answer', 'P1', 'thin-server-text', `${words} words of text in the server HTML.`, 'Server-render the core copy. Crawlers that do not run JavaScript see only this text.');
-  const hiddenOnLoad = (html.match(/style\s*=\s*["'][^"']*opacity\s*:\s*(?:0(?:\.0*)?|\.0+)(?![.\d])/gi) ?? []).length;
+  const elementTags = tags(html, '[a-z][^\\s/>]*');
+  const hiddenOnLoad = elementTags.filter(t => /(?:^|;)\s*opacity\s*:\s*(?:0(?:\.0*)?|\.0+)(?![.\d])/i.test(attr(t, 'style') ?? '')).length;
   if (hiddenOnLoad >= 3) add('answer', 'P1', 'ssr-hidden-content', `${hiddenOnLoad} elements ship with inline opacity:0.`, 'Animate from a class added after mount, or reset under html:not(.js), so content exists without JavaScript.');
   // Google states AI Overviews need no llms.txt (developers.google.com, "AI features and your website", 2025-12-10),
   // so it is hygiene for agents that do read it, never a score.
@@ -426,7 +427,7 @@ export function analyze({ url, html: raw, status = 200, robotsTxt = null, robots
 
   // craft
   const caps = allCapsRuns(text);
-  const capsClasses = (html.match(/class\s*=\s*["'][^"']*\buppercase\b/gi) ?? []).length;
+  const capsClasses = elementTags.filter(t => /\buppercase\b/i.test(attr(t, 'class') ?? '')).length;
   if (caps.length + capsClasses >= 8) add('craft', 'P1', 'all-caps', `${caps.length} all-caps text runs and ${capsClasses} uppercase classes.`, 'Keep at most one short all-caps eyebrow per viewport; set headings, nav and buttons in sentence case.');
   const slop = SLOP_WORDS.filter(w => lower.includes(w));
   if (slop.length) add('craft', slop.length >= 3 ? 'P1' : 'P2', 'stock-vocabulary', `Stock words: ${slop.join(', ')}.`, 'Replace with the noun the buyer uses, the number you measured, the verb the product does.');
