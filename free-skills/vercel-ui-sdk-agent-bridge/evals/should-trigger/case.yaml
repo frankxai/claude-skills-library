@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: vercel-ui-sdk-agent-bridge--should-trigger
+description: "Should trigger vercel-ui-sdk-agent-bridge when building a headless createAgent({ state, snapshot, act, query, allow }) runtime bridge for React UI state."
+tags: [vercel-ui-sdk-agent-bridge, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Refactor our React filter and checkout configurator into headless behavior primitives and wire an @ui-sdk/core-compatible createAgent({ state, snapshot, act, query, allow }) runtime bridge so agents operate UI state without DOM scraping."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?vercel-ui-sdk-agent-bridge\""

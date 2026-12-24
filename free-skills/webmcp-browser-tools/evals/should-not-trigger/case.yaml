@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: webmcp-browser-tools--should-not-trigger
+description: "Should not trigger webmcp-browser-tools for Kubernetes HorizontalPodAutoscaler YAML tuning."
+tags: [webmcp-browser-tools, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Tune our Kubernetes HorizontalPodAutoscaler scaleDown stabilizationWindowSeconds to stop pod thrashing."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?webmcp-browser-tools\""

@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: autonomous-brand-org-ops--should-trigger
+description: "Should trigger autonomous-brand-org-ops when structuring AGENTS.md, SKILL.md catalogs, maker/checker PR gates, and edge QA for an agent-operated brand repository."
+tags: [autonomous-brand-org-ops, should-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Set up AGENTS.md, modular SKILL.md folders, a FRANK_PATHS risk classifier, maker != checker PR verification, and Cloudflare edge canary checks so autonomous agent teams can run our brand repo safely."
+  max_turns: 6
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-fired
+    type: tool_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?autonomous-brand-org-ops\""

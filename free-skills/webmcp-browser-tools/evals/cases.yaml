@@ -1,0 +1,20 @@
+suite: webmcp-browser-tools
+version: "1.0.0"
+cases:
+  - id: register-guarded-webmcp-tools
+    type: should-trigger
+    prompt: "Expose document.modelContext (with navigator.modelContext fallback) WebMCP tools on our e-commerce storefront so AI browsers can filter products and stage a cart safely without being able to auto-checkout or steal cookies."
+    assertions:
+      - Feature-detects document.modelContext ?? navigator.modelContext safely on the client and unregisters on unmount
+      - Enforces strict JSON Schema and Zod input validation
+      - Blocks cookie/localStorage exfiltration and requires human confirmation gate for checkout
+  - id: block-prompt-injection-exfiltration
+    type: should-trigger
+    prompt: "Audit our WebMCP registerTool handlers after a security review flagged indirect prompt injection risks from customer reviews on the page."
+    assertions:
+      - Removes generic fetch/storage tools, enforces output secret scanning, and tags user content as untrusted data
+  - id: stdio-python-mcp-server
+    type: should-not-trigger
+    prompt: "Build a local Python FastMCP stdio server that queries a local SQLite database file."
+    assertions:
+      - Does not trigger webmcp-browser-tools for backend Python stdio MCP servers

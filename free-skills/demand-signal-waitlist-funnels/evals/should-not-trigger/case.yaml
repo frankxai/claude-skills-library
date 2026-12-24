@@ -1,0 +1,15 @@
+schema_version: "1.1"
+name: demand-signal-waitlist-funnels--should-not-trigger
+description: "Should not trigger demand-signal-waitlist-funnels for Linux systemd journald log rotation."
+tags: [demand-signal-waitlist-funnels, should-not-trigger]
+runs: 2
+execution:
+  model: claude-sonnet-5
+  prompt: "Cap systemd-journald disk usage to 500M in /etc/systemd/journald.conf on Ubuntu 24.04."
+  max_turns: 4
+  allowed_tools: [Skill, Read]
+graders:
+  - name: skill-not-fired
+    type: tool_not_used
+    tool: Skill
+    input_match: "\"skill\"\\s*:\\s*\"(?:[\\w-]+:)?demand-signal-waitlist-funnels\""

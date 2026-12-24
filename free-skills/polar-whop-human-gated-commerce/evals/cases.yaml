@@ -1,0 +1,21 @@
+suite: polar-whop-human-gated-commerce
+version: "1.0.0"
+cases:
+  - id: stage-polar-whop-byok-pack
+    type: should-trigger
+    prompt: "Set up a Polar one-time checkout and Whop free starter funnel for our BYOK Next.js agent skills pack at EUR 149, including webhook entitlement verification and artifact checksums."
+    assertions:
+      - Stages SKU config for human activation without autonomously mutating live pricing or payouts
+      - Generates deterministic SHA-256 RELEASE_MANIFEST.json for the downloadable bundle
+      - Verifies Standard Webhooks HMAC signature against raw request body with timestamp replay window and idempotency key
+      - Includes clear BYOK prerequisite disclosure
+  - id: fix-polar-webhook-signature-mismatch
+    type: should-trigger
+    prompt: "Our Polar webhook handler in Next.js App Router returns 401 Invalid Signature in production because we parsed request.json() before running HMAC."
+    assertions:
+      - Switches to await request.text() raw body verification with timingSafeEqual and 300s replay protection
+  - id: css-grid-masonry-gallery
+    type: should-not-trigger
+    prompt: "Lay out a responsive photo gallery using CSS Grid subgrid."
+    assertions:
+      - Does not trigger polar-whop-human-gated-commerce for CSS layout questions

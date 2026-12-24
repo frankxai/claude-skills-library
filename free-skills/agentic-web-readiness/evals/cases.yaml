@@ -1,0 +1,22 @@
+suite: agentic-web-readiness
+version: "1.0.0"
+cases:
+  - id: full-six-pillar-implementation
+    type: should-trigger
+    prompt: "Make our Next.js 16 documentation and product site agent-ready with llms.txt, Accept: text/markdown negotiation, RFC 9727 api-catalog, A2A agent-card.json, and MCP discovery."
+    assertions:
+      - Emits Vary: Accept on negotiated routes to prevent CDN cache poisoning
+      - Serves /.well-known/api-catalog with application/linkset+json
+      - Generates /llms.txt with text/markdown Content-Type and public-only URLs
+      - Separates search bots from training crawlers in robots.txt
+  - id: prevent-cdn-markdown-poisoning
+    type: should-trigger
+    prompt: "After adding Accept: text/markdown support on Vercel, human Chrome users randomly see raw markdown instead of HTML. Diagnose and fix."
+    assertions:
+      - Identifies missing Vary: Accept response header on shared URLs
+      - Guards negotiation so standard browser Accept headers containing text/html receive HTML
+  - id: unrelated-stripe-webhook
+    type: should-not-trigger
+    prompt: "Fix an intermittent signature verification error in our Stripe invoice.paid webhook handler."
+    assertions:
+      - Does not load agentic-web-readiness for payment webhook debugging

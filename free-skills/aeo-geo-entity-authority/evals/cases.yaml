@@ -1,0 +1,21 @@
+suite: aeo-geo-entity-authority
+version: "1.0.0"
+cases:
+  - id: startup-geo-entity-optimization
+    type: should-trigger
+    prompt: "Optimize our AI developer tool's architecture and comparison pages so Perplexity, ChatGPT Search, and Claude cite our technical specs accurately instead of confusing us with a similarly named open-source repo."
+    assertions:
+      - Publishes disambiguated JSON-LD @graph with stable @id URIs and verified sameAs links
+      - Authors self-contained 40-75 word answer blocks in server-rendered RSC HTML
+      - Enforces dated, source-backed claims and honest architectural comparison tables
+      - Keeps core facts inside the initial SSR HTML budget without client-only hydration gates
+  - id: fix-accordion-missing-ssr-answers
+    type: should-trigger
+    prompt: "Perplexity and curl crawlers cannot see any of the technical answers inside our Radix FAQ accordion on Next.js."
+    assertions:
+      - Ensures FAQ answers render in initial SSR HTML rather than unmounted client-only collapsible portals
+  - id: websocket-audio-transcoding
+    type: should-not-trigger
+    prompt: "Transcode Opus WebRTC audio packets to 16kHz PCM in Rust."
+    assertions:
+      - Does not trigger aeo-geo-entity-authority for audio codec transcoding

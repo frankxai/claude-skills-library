@@ -17,8 +17,8 @@
   },
   "totals": {
     "pluginsWithListedSkills": 3,
-    "skills": 141,
-    "skillsWithEvals": 38,
+    "skills": 151,
+    "skillsWithEvals": 48,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
     "skillsOwnedElsewhere": 17,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 121,
+      "skillCount": 131,
       "skills": [
         {
           "name": "acos-meta",
@@ -73,6 +73,23 @@
           "uri": "github:frankxai/creator-skills/skills/images/acos-visual-gen"
         },
         {
+          "name": "aeo-geo-entity-authority",
+          "description": "Engineer Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) for AI startups and technical brands using canonical JSON-LD @id entity graphs, self-contained verifiable answer blocks, server-rendered React Server Component payload budgets, and dated citation hygiene. Use when optimizing documentation, comparison pages, or product definitions to earn accurate citations in ChatGPT, Claude, Perplexity, and Google AI Overviews.",
+          "path": "free-skills/aeo-geo-entity-authority",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/aeo-geo-entity-authority/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/aeo-geo-entity-authority"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/aeo-geo-entity-authority"
+        },
+        {
           "name": "agent-hygiene",
           "description": "The quality bar for any agent working on agent definitions, skills, commands, hooks, AGENTS.md or CLAUDE.md, in any repo and any harness. Use at session start, before editing a file under .claude/agents, agents/, .claude/commands or any SKILL.md, before handing work back, and whenever choosing which model tier (Haiku, Sonnet, Opus, Fable) or effort level a task deserves. Carries the estate guardrails, the agent-file contract the linter enforces, the verification line every hand-back ends with, and the routing rule for spending the top tier.",
           "path": "free-skills/agent-hygiene",
@@ -86,6 +103,23 @@
             "path": "free-skills/agent-hygiene"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/agent-hygiene@1.0.0"
+        },
+        {
+          "name": "agentic-diagnostic-lead-magnets",
+          "description": "Build interactive, SSRF-safe agent readiness diagnostics and scorecards (inspired by Ora and isitagentready) that deliver an immediate, machine-verifiable AGENT-READY-KIT remediation bundle before optional email capture. Use when designing technical lead magnets, interactive URL audit funnels, or copy-pasteable agent remediation generators.",
+          "path": "free-skills/agentic-diagnostic-lead-magnets",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/agentic-diagnostic-lead-magnets/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/agentic-diagnostic-lead-magnets"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/agentic-diagnostic-lead-magnets"
         },
         {
           "name": "agentic-jujutsu",
@@ -146,6 +180,23 @@
             "path": "free-skills/agentic-project-factory"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/agentic-project-factory"
+        },
+        {
+          "name": "agentic-web-readiness",
+          "description": "Implement and audit the six-pillar agent-ready web discovery stack on Next.js and edge sites: llms.txt index, Accept text/markdown content negotiation with Vary headers, RFC 9727 /.well-known/api-catalog and HTTP Link relations, A2A /.well-known/agent-card.json, MCP Server Card /.well-known/mcp.json, JSON-LD @graph, and explicit AI crawler robots.txt policies. Use when making a website discoverable by AI agents, auditing agent readiness, or building Ora and Vercel agent-ready endpoints.",
+          "path": "free-skills/agentic-web-readiness",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/agentic-web-readiness/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/agentic-web-readiness"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/agentic-web-readiness"
         },
         {
           "name": "ai-architect-newsletter",
@@ -466,6 +517,23 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/arcanea-meta"
         },
         {
+          "name": "autonomous-brand-org-ops",
+          "description": "Structure a brand repository's AGENTS.md operating constitution, modular SKILL.md catalog, risk-classified maker/checker PR gates, isolated git worktree lanes, and Cloudflare/Vercel edge post-deploy QA so autonomous multi-harness agent teams run R&D, operations, and web production safely. Use when bootstrapping an agent-operated brand repo or hardening multi-agent release governance.",
+          "path": "free-skills/autonomous-brand-org-ops",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/autonomous-brand-org-ops/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/autonomous-brand-org-ops"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/autonomous-brand-org-ops"
+        },
+        {
           "name": "book-publishing",
           "description": "Multi-book content, voice, and production workflows for nonfiction authoring. Use when planning a book, maintaining consistent voice across chapters, structuring a manuscript, or running an end-to-end publishing pipeline.",
           "path": "free-skills/book-publishing",
@@ -534,6 +602,23 @@
             "path": "free-skills/character-visual-lock"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/character-visual-lock"
+        },
+        {
+          "name": "cinematic-refero-webdesign",
+          "description": "Engineer reference-locked, anti-slop web interfaces using Refero reference locks, semantic token role preservation, static-first React Server Component visual hierarchy, a single 120-240ms choreography budget, and prefers-reduced-motion storyboard parity. Use when designing flagship landing pages, product surfaces, or design systems that must avoid generic AI UI averaging.",
+          "path": "free-skills/cinematic-refero-webdesign",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/cinematic-refero-webdesign/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/cinematic-refero-webdesign"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/cinematic-refero-webdesign"
         },
         {
           "name": "claude-sdk",
@@ -651,6 +736,23 @@
             "path": "skills/tools/defuddle"
           },
           "uri": "github:frankxai/skills/skills/tools/defuddle"
+        },
+        {
+          "name": "demand-signal-waitlist-funnels",
+          "description": "Design and implement honest two-step DemandSignal pre-launch waitlist funnels that capture buyer role, concrete job-to-be-done, and stated price band with skippable progressive profiling, bot protection, and explicit kill criteria—zero fake countdowns or fabricated scarcity. Use when validating willingness-to-pay for a new agent pack, SaaS product, cohort, or template before building checkout.",
+          "path": "free-skills/demand-signal-waitlist-funnels",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/demand-signal-waitlist-funnels/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/demand-signal-waitlist-funnels"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/demand-signal-waitlist-funnels"
         },
         {
           "name": "design-asset-intake",
@@ -1322,6 +1424,23 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/nextjs-react-expert@1.0.0"
         },
         {
+          "name": "nextjs-shadcn-registry-architect",
+          "description": "Architect, validate, and serve decentralized shadcn Registry v2 manifests (/r/registry.json and /r/<item>.json) on Next.js 16 App Router for single-command npx shadcn@latest add distribution. Use when publishing custom UI components, blocks, hooks, CSS token themes, or agent-installable design systems via a self-hosted shadcn registry.",
+          "path": "free-skills/nextjs-shadcn-registry-architect",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/nextjs-shadcn-registry-architect/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/nextjs-shadcn-registry-architect"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/nextjs-shadcn-registry-architect"
+        },
+        {
           "name": "nextjs-upgrade-assistant",
           "description": "Guided Next.js upgrade workflow — version migration, compatibility checks, and safe rollout. Use when upgrading Next.js across major versions, resolving breaking changes, or planning a staged migration.",
           "path": "free-skills/nextjs-upgrade-assistant",
@@ -1603,6 +1722,23 @@
             "path": "free-skills/performance-analysis"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/performance-analysis@1.0.0"
+        },
+        {
+          "name": "polar-whop-human-gated-commerce",
+          "description": "Architect self-serve BYOK digital product, skill pack, and playbook funnels on Polar and Whop with SHA-256 release manifest verification, idempotent webhook entitlement delivery, and fail-closed Doctrine-0 human gates on pricing, SKU activation, and refunds. Use when staging or auditing agent-built digital commerce on Polar.sh or Whop.",
+          "path": "free-skills/polar-whop-human-gated-commerce",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/polar-whop-human-gated-commerce/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/polar-whop-human-gated-commerce"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/polar-whop-human-gated-commerce"
         },
         {
           "name": "product-management-expert",
@@ -1970,6 +2106,23 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/v-swarm"
         },
         {
+          "name": "vercel-ui-sdk-agent-bridge",
+          "description": "Deconstruct client UI into headless primitive behavior machines and expose an @ui-sdk/core-compatible createAgent({ state, snapshot, act, query, allow }) runtime bridge so agents inspect and drive UI state deterministically without brittle DOM selectors or screenshot scraping. Use when making React or Next.js components agent-operable, decoupling behavior from styling, or building deterministic in-app copilot bridges.",
+          "path": "free-skills/vercel-ui-sdk-agent-bridge",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/vercel-ui-sdk-agent-bridge/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/vercel-ui-sdk-agent-bridge"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/vercel-ui-sdk-agent-bridge"
+        },
+        {
           "name": "verification-quality",
           "description": "Truth scoring, code-quality verification, and automatic rollback with a high accuracy threshold. Use when validating agent output before it ships, gating changes on quality, or adding a verify-and-rollback safety loop.",
           "path": "free-skills/verification-quality",
@@ -2036,6 +2189,23 @@
             "path": "free-skills/web-design-expert"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/web-design-expert@1.0.0"
+        },
+        {
+          "name": "webmcp-browser-tools",
+          "description": "Register schema-validated document.modelContext (and navigator.modelContext fallback) WebMCP browser tools with fail-closed Doctrine-0 allow guardrails that block cookie and storage exfiltration, unauthorized checkout execution, and untrusted DOM prompt injection. Use when exposing client-side WebMCP tools to AI browsers, integrating modelContext.registerTool, or auditing browser-agent tool security.",
+          "path": "free-skills/webmcp-browser-tools",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/webmcp-browser-tools/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/webmcp-browser-tools"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/webmcp-browser-tools"
         },
         {
           "name": "website-to-hyperframes",
