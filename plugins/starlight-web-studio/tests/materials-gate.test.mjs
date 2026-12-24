@@ -1646,3 +1646,25 @@ test('a method named require loads nothing; a computed require still fails cover
   assert.equal(importsOf(join(page, 'a.ts')).dynamic, 0);
   assert.equal(importsOf(join(page, 'b.ts')).dynamic, 1);
 });
+
+test('aliases come from the importing project, then from the config above it', () => {
+  const pkg = JSON.stringify({ dependencies: { next: '16' } });
+  const files = {
+    'DESIGN.md': GOOD_DESIGN,
+    'tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@ui/*': ['./packages/ui/*'] } } }),
+    'packages/ui/bg.tsx': ORB('Bg'),
+    'apps/site/package.json': pkg,
+    'apps/site/tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }),
+    'apps/site/app/page.tsx': `import { Hero } from '@/components/Hero';\nexport default () => Hero();\n`,
+    'apps/site/src/components/Hero.tsx': ORB('Hero'),
+    'apps/docs/package.json': pkg,
+    'apps/docs/tsconfig.json': JSON.stringify({ compilerOptions: { paths: { '@/*': ['./lib/*'] } } }),
+    'apps/docs/app/page.tsx': `import { Hero } from '@/components/Hero';\nexport default () => Hero;\n`,
+    'apps/docs/lib/components/Hero.tsx': 'export const Hero = null;\n',
+  };
+  const result = runGate(fixture(files));
+  assert.equal(result.errors, 0, JSON.stringify(result.checks));
+  const both = runGate(fixture({ ...files, 'apps/site/app/page.tsx': `import { Hero } from '@/components/Hero';\nimport { Bg } from '@ui/bg';\nexport default () => { Bg(); return Hero(); };\n` }));
+  assert.equal(byId(both, 'coverage').level === 'error', false, byId(both, 'coverage').detail);
+  assert.equal(byId(both, 'one-gpu-surface').ok, false);
+});

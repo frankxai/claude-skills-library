@@ -1311,7 +1311,7 @@ function referencesAsset(root, from, value, asset, aliases) {
   const places = [];
   if (!clean.startsWith('/')) {
     places.push(resolve(dirname(from), clean));
-    const alias = aliases.find((a) => (a.wildcard ? clean.startsWith(a.key) : clean === a.key));
+    const alias = aliases.of(from).find((a) => (a.wildcard ? clean.startsWith(a.key) : clean === a.key));
     if (alias) places.push(...alias.dirs.map((d) => (alias.wildcard ? join(d, clean.slice(alias.key.length)) : d)));
   }
   if (!clean.startsWith('.')) {
@@ -1330,7 +1330,7 @@ export function checkGlass(root, files, liquid = new Set()) {
   const orphanSvgs = [];
   let cssBlur = 0;
   let refracting = 0;
-  const aliases = readAliases(root);
+  const aliases = aliasLookup(root);
   const jsFiles = files.filter(isJs);
   const styleFiles = files.filter(isStyle);
   for (const f of files) {
@@ -1429,32 +1429,50 @@ function compilerOptions(root, file, seen = new Set()) {
   return { opts, dropped: base.dropped };
 }
 
-export function readAliases(root) {
+// The aliases of the config in `dir`, the scanned root or a project below it. A nested config
+// comes first; what it does not name falls back to the config above it.
+export function readAliases(root, dir = root, above = null) {
   const aliases = [];
   const dropped = [];
   let baseUrlDir = null;
   for (const name of ['tsconfig.json', 'jsconfig.json']) {
-    const p = join(root, name);
+    const p = join(dir, name);
     if (!existsSync(p)) continue;
     const { opts, dropped: d } = compilerOptions(root, p);
     dropped.push(...d);
     if (opts.baseUrlDir && (opts.baseUrlDir === root || insideRoot(root, opts.baseUrlDir))) baseUrlDir = baseUrlDir ?? opts.baseUrlDir;
-    const pathsDir = opts.pathsDir ?? root;
+    const pathsDir = opts.pathsDir ?? dir;
     for (const [key, targets] of Object.entries(opts.paths ?? {})) {
       if (!Array.isArray(targets)) continue;
       const wildcard = key.endsWith('/*');
       const dirs = [];
       for (const t of targets) {
-        const dir = resolve(pathsDir, String(t).replace(/\/?\*$/, ''));
-        if (dir === root || insideRoot(root, dir)) dirs.push(dir);
+        const target = resolve(pathsDir, String(t).replace(/\/?\*$/, ''));
+        if (target === root || insideRoot(root, target)) dirs.push(target);
         else dropped.push(`alias ${key} target ${t} is outside the scanned root`);
       }
       if (dirs.length) aliases.push({ key: wildcard ? key.slice(0, -1) : key, wildcard, dirs });
     }
   }
-  if (!aliases.some((a) => a.key === '@/')) aliases.push({ key: '@/', wildcard: true, dirs: [join(root, 'src'), root] });
+  if (!aliases.some((a) => a.key === '@/')) aliases.push({ key: '@/', wildcard: true, dirs: [join(dir, 'src'), dir, ...(above?.find((a) => a.key === '@/')?.dirs ?? [])] });
+  for (const a of above ?? []) if (!aliases.some((own) => own.key === a.key)) aliases.push(a);
   aliases.sort((a, b) => b.key.length - a.key.length);
-  return Object.assign(aliases, { baseUrlDir, dropped });
+  return Object.assign(aliases, { baseUrlDir: baseUrlDir ?? above?.baseUrlDir ?? null, dropped });
+}
+
+// Aliases belong to the project that imports: `of(file)` reads the nearest config above a file,
+// `dropped()` lists what could not be followed in any config read so far.
+function aliasLookup(root) {
+  const byDir = new Map();
+  const at = (dir) => {
+    if (byDir.has(dir)) return byDir.get(dir);
+    const above = dir === root || !insideRoot(root, dir) ? null : at(dirname(dir));
+    const own = !above || ['tsconfig.json', 'jsconfig.json'].some((name) => existsSync(join(dir, name)));
+    byDir.set(dir, own ? readAliases(root, above ? dir : root, above) : above);
+    return byDir.get(dir);
+  };
+  at(root);
+  return { of: (file) => at(dirname(file)), dropped: () => [...new Set([...byDir.values()].flatMap((a) => a.dropped))] };
 }
 
 // TypeScript ESM writes `./x.js` for a `./x.ts` source; both spellings are tried.
@@ -1527,12 +1545,13 @@ function localImports(root, file, aliases, state, onlySpec = null) {
     if (clean.startsWith('.')) candidates = [resolve(dirname(file), clean)];
     else if (isAbsolute(clean)) { state.unresolved.add(spec); continue; }
     else {
-      const alias = aliases.find((a) => (a.wildcard ? clean.startsWith(a.key) : clean === a.key));
+      const own = aliases.of(file);
+      const alias = own.find((a) => (a.wildcard ? clean.startsWith(a.key) : clean === a.key));
       if (alias) candidates = alias.dirs.map((d) => (alias.wildcard ? join(d, clean.slice(alias.key.length)) : d));
       else if (/^[~#]/.test(clean)) { state.unresolved.add(spec); continue; }
       else {
         if (isBuiltin(clean)) continue;
-        if (aliases.baseUrlDir) candidates = [join(aliases.baseUrlDir, clean)];
+        if (own.baseUrlDir) candidates = [join(own.baseUrlDir, clean)];
         const hitBase = candidates.map((c) => resolveModule(root, c)).find(Boolean);
         if (hitBase) { out.push(hitBase); continue; }
         const name = packageName(clean);
@@ -1680,7 +1699,7 @@ function appRouterRoutes(root, files) {
 }
 
 export function checkGpuSurfaces(root, files) {
-  const aliases = readAliases(root);
+  const aliases = aliasLookup(root);
   const state = { unresolved: new Set(), unverified: new Set(), dynamic: new Map(), depthCut: 0, comboCut: new Set(), nestedSlots: new Set() };
   bindingCache.clear();
   depsCache.clear();
@@ -1812,7 +1831,7 @@ export function checkGpuSurfaces(root, files) {
     uncounted.set(project, [...(uncounted.get(project) ?? []), f]);
   }
   for (const [project, list] of uncounted) if (list.reduce((sum, f) => sum + instances(f), 0) > 1) gaps.push(`no route graph found${project === root ? '' : ` for ${relative(root, project)}`} (only Next.js app/ and pages/ routers are read), so ${list.length} renderer module(s) could not be counted per page: ${listed(list.map((f) => relative(root, f)))}`);
-  if (aliases.dropped.length) gaps.push(`tsconfig: ${listed(aliases.dropped)}`);
+  if (aliases.dropped().length) gaps.push(`tsconfig: ${listed(aliases.dropped())}`);
   if (lexIssues.length) gaps.push(`${lexIssues.length} file(s) the lexer could not read to the end: ${listed(lexIssues)}`);
   const soft = state.unverified.size ? `${state.unverified.size} bare specifier(s) assumed to be packages because no node_modules exists: ${listed([...state.unverified])}` : '';
   results.push(gaps.length

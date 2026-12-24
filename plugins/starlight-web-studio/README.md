@@ -131,7 +131,7 @@ mirror or bulk-download a library, which both libraries' terms forbid.
 ## Tests and evals
 
 ```bash
-node --test plugins/starlight-web-studio/tests/*.test.mjs    # 205 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate
+node --test plugins/starlight-web-studio/tests/*.test.mjs    # 206 tests: scanner and its network guard, RFC 9309 robots, sweep, workflow, GPU gate, materials gate
 claude plugin eval plugins/starlight-web-studio
 ```
 
