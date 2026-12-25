@@ -162,6 +162,28 @@ describe('checks', () => {
     assert.deepEqual(found[0].viewports, [390, 1440]);
   });
 
+  test('the picture shows the place the finding describes', () => {
+    const far = { x: 10, y: 9000, w: 100, h: 20 }, near = { x: 10, y: 100, w: 100, h: 20 };
+    const two = (first, second) => {
+      const s = good();
+      const node = (selector, rect) => ({ selector, summary: `at ${selector}`, rect });
+      s.pages.push({ ...structuredClone(s.pages[0]), url: 'https://x.test/contact' });
+      s.pages[1].views[390].shot = 'p1-390';
+      s.pages[1].views[390].ctas = s.pages[0].views[390].ctas;
+      s.pages[0].axe = [{ id: 'button-name', impact: 'serious', viewport: 390, nodes: [node('#far', first)] }];
+      s.pages[1].axe = [{ id: 'button-name', impact: second.impact, viewport: 390, nodes: [node('#near', near)] }];
+      return runChecks(s).find((f) => f.id === 'axe-button-name').evidence;
+    };
+    // Equally bad: the one that can be pictured is described as well.
+    const same = two(far, { impact: 'serious' });
+    assert.deepEqual([same.page, same.selector, same.value, same.screenshot], ['https://x.test/contact', '#near', 'at #near', { shot: 'p1-390', rect: near }]);
+    // Milder: the worst stays, and nobody else's picture stands in for it.
+    const milder = two(far, { impact: 'minor' });
+    assert.deepEqual([milder.page, milder.selector, milder.screenshot], ['https://x.test/', '#far', undefined]);
+    // About the whole page: its own first screen, without a mark.
+    assert.equal(two(undefined, { impact: 'minor' }).screenshot.rect, undefined);
+  });
+
   test('axe violations become findings, and ones already covered are dropped', () => {
     const s = good();
     const node = { selector: '#t', summary: 'contrast of 1.9' };
