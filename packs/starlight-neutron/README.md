@@ -39,6 +39,35 @@ This proves RTK shrinks command output. It does not prove an agent finishes a ta
 - **End-to-end savings.** Needs the session protocol in `neutron-log` with billed tokens and an acceptance check.
 - **Always-loaded instructions.** On the author's machine, global instructions, rules, the memory index and the home `AGENTS.md` total 61.9 KB (about 15.5k tokens at bytes/4; measured with a byte count on 2026-10-12, one machine, not part of the committed results) before skill and agent listings. That is likely the largest single cost and no tool here has touched it yet.
 
+## Repository memory (TokenEconomizer)
+
+[microsoft/TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (MIT, [arXiv 2610.22732](https://arxiv.org/abs/2610.22732)) works on a different cost from RTK: facts a repository's sessions keep rediscovering, tools they never use, and turns stuck in a loop. Its authors report 18.4–30.9% lower mean cost on SWE-Bench tasks. That is their measurement; this pack has none yet.
+
+`scripts/economizer.mjs` installs it at one reviewed commit and writes these settings before the plugin first runs. It does not vendor the code. It builds a self-contained copy with only the `SessionStart` and `SessionEnd` hooks, so nothing runs per tool call.
+
+Expect a small effect in this setup: repository facts are capped at 4 facts and 150 tokens per repository, and tool pruning only reports.
+
+| Setting | Here | Upstream default | Why |
+|---|---|---|---|
+| `loopguard` | `off` | `nudge` | [Open bug](https://github.com/microsoft/TokenEconomizer/issues/437): successful MCP calls can count as failures and the judge is retried without limit. |
+| `toolprune` | `propose` | `auto` | `auto` writes deny rules into the repository's agent settings. |
+| `microskills` | `envfacts` | `off` | Learns from repeated failures with no model calls. |
+| `feedback` | `off` | `ask` | No prompts to send a summary to the authors. |
+
+```
+node scripts/economizer.mjs install --repo <dir>            # dry run
+node scripts/economizer.mjs install --repo <dir> --apply    # one repository
+node scripts/economizer.mjs status
+node scripts/economizer.mjs uninstall --repo <dir> --apply
+```
+
+Start with two or three repositories and launch sessions inside them. To measure, run the same task, commit, model and effort in paired fresh sessions, with the plugin absent in one arm, and compare billed tokens with `ledger compare`. Use at least 20 pairs.
+
+- Widen with `--everywhere`: at least 5% lower weighted cost, no drop in pass rate, no false fact.
+- Remove: an unexplained model call, outbound send or settings write, a false fact that causes a failure, or no saving after 20 pairs.
+
+Read the learned facts with `/tokeneconomizer:microskills` before trusting them. Upstream tested Claude Code up to 2.1.329, so check `/tokeneconomizer:status` after each Claude Code update. Do not install it on Codex from this pack. Grok Build also loads Claude Code plugins and is untested with this setup.
+
 ## Context
 
 `neutron.mjs context` measures the always-loaded instruction bytes for a harness and proposes cuts. It never edits a file.
