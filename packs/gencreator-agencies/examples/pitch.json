@@ -1,0 +1,212 @@
+{
+  "made_up": true,
+  "language": "en",
+  "date": "7 January",
+  "valid_until": "31 January",
+  "title": "Let's talk about Wednesdays",
+  "lead": "Three posts for your first week, what the month looks like, and what it costs.",
+  "agency": {
+    "name": "Northlight Social",
+    "contact": "Northlight Social",
+    "email": "hello@northlight.example"
+  },
+  "client": {
+    "name": "Tollgate Bakery",
+    "lettering": "serif",
+    "colors": {
+      "main": "#1f4d3a",
+      "accent": "#f2b84b"
+    }
+  },
+  "letter": [
+    {
+      "text": "We keep coming back to two things you said. On Saturday the bread is gone by one. On Wednesday you throw away 20-odd loaves.",
+      "source": "Call, 6 January: “Usually sold out by 1 on Saturdays, Wednesdays are dead, throws away 20-odd loaves.”"
+    },
+    {
+      "text": "So your first month has one job, and that's Wednesday. You already have a pre-order page that hardly anyone has seen, and a question that comes over the counter every week. That's enough for three good posts. They're below, finished.",
+      "source": "Call, 6 January: “They have a pre-order page, nobody knows it exists.” “Every week someone brings a loaf back.”"
+    },
+    {
+      "text": "Nobody has to dance. We film your hands and use your voice, and there won't be a croissant in sight.",
+      "source": "Call, 6 January: “Won't dance. Hands on camera fine, voice fine, face maybe later.” “They posted stock photos of croissants. We don't even make croissants.”"
+    }
+  ],
+  "posts": [
+    {
+      "kind": "carousel",
+      "day": "Wednesday, 8 in the morning",
+      "photo": "loaf.svg",
+      "photo_alt": "Drawing of a cut country loaf",
+      "opening": "No, your sourdough hasn't gone off.",
+      "slides": [
+        {
+          "title": "It's meant to taste like that.",
+          "body": "Sour is what sourdough does. Nobody forgot anything."
+        },
+        {
+          "title": "First it sleeps.",
+          "body": "Every loaf rests 18 hours in the cold before it sees the oven. That slow night is where the tang comes from."
+        },
+        {
+          "title": "Then we get up at three.",
+          "body": "So it's on the shelf when we open at eight."
+        },
+        {
+          "title": "Got a question? Come on a Wednesday.",
+          "body": "It's our quiet day. There's bread, and time to talk about it."
+        }
+      ],
+      "caption": "Every week somebody brings a loaf back and asks what went wrong.\nNothing went wrong. It slept for 18 hours.\nCome on a Wednesday, it's quiet and there's time to talk bread. Or order ahead, the link's in our bio.",
+      "why": "It answers the question you get every week, and it gives people a reason to come on your quiet day.",
+      "source": "Call, 6 January: loaves brought back every week, 18 hours in the cold, up at 3, open at 8, Wednesdays quiet."
+    },
+    {
+      "kind": "video",
+      "day": "Friday, 5 in the afternoon",
+      "length": "20 seconds",
+      "photo": "starter.svg",
+      "photo_alt": "Drawing of a jar of sourdough starter labelled 2011",
+      "opening": "This jar is older than the shop.",
+      "shots": [
+        {
+          "show": "The jar on the bench, lid coming off",
+          "say": "This is from 2011."
+        },
+        {
+          "show": "Close up of the bubbles, then hands feeding it",
+          "say": "It's older than the shop, and it still wants breakfast."
+        },
+        {
+          "show": "The jar next to tomorrow's dough",
+          "say": "Kids always ask to see it. You can too."
+        }
+      ],
+      "caption": "Started in 2011. Still hungry every morning.\nKids always ask to see it. You can too, next time you're in.",
+      "why": "Children already ask to see the starter. Hands and voice only, so nobody has to be on camera.",
+      "source": "Call, 6 January: “Starter is from 2011, older than the shop. Kids who come in ask to see it.” Hands and voice are fine on camera."
+    },
+    {
+      "kind": "photo",
+      "day": "Sunday, 6 in the evening",
+      "photo": "shelf.svg",
+      "photo_alt": "Drawing of bakery shelves with one gap",
+      "opening": "Wednesday's shelf has your name on it.",
+      "caption": "On Saturday we're sold out by one. On Wednesday there's bread and nobody's in a hurry.\nOrder tonight, pick it up on Wednesday. Country, seeded or rye.\nThe link's in our bio.",
+      "why": "It shows people the pre-order page on the evening they plan their week.",
+      "source": "Call, 6 January: sold out by 1 on Saturdays, pre-order page unknown. The three breads are on the website. Please check that Sunday orders can be ready on Wednesday."
+    }
+  ],
+  "plan": {
+    "series": {
+      "name": "Ask the baker",
+      "idea": "One question from the counter, answered with your hands in the dough. You already hear a new one every week, so it won't run dry.",
+      "next": [
+        "Why is there a hole in my slice?",
+        "Can I freeze it?",
+        "What do I do with the last end?"
+      ]
+    },
+    "goal": "February is for one thing: people who come in on a Wednesday.",
+    "calendar": [
+      {
+        "when": "Week 1",
+        "posts": [
+          "The three posts above"
+        ]
+      },
+      {
+        "when": "Week 2",
+        "posts": [
+          "Video: why is there a hole in my slice?",
+          "Photos: the three breads, cut open",
+          "Sunday: order for Wednesday"
+        ]
+      },
+      {
+        "when": "Week 3",
+        "posts": [
+          "Video: 18 hours in the cold, in 20 seconds",
+          "Slides: can I freeze it?",
+          "Sunday: order for Wednesday"
+        ]
+      },
+      {
+        "when": "Week 4",
+        "posts": [
+          "Video: what goes into the seeded loaf",
+          "Slides: what to do with the last end",
+          "Sunday: order for Wednesday"
+        ]
+      }
+    ]
+  },
+  "price": {
+    "currency": "EUR",
+    "terms": "Excluding VAT. Stop any month with 30 days' notice.",
+    "source": "Worked out with price.py: 24 hours at €38, plus €60 for tools, at a 50% margin. Your client mentioned €2,000 as the top.",
+    "includes": [
+      "12 finished posts with captions",
+      "One hour of filming at the bakery each week",
+      "Two rounds of changes on each post",
+      "Comments answered one evening a week",
+      "Your pre-order link kept up to date"
+    ],
+    "extras": [
+      {
+        "name": "Extra filming hour, with four more posts",
+        "price": 420
+      },
+      {
+        "name": "New photos for the website",
+        "price": 350
+      }
+    ],
+    "start": {
+      "text": "Take four weeks for €1,950 with no commitment after that. We agree on a start and an end date before we begin."
+    },
+    "amount": 1950
+  },
+  "measure": [
+    "Wednesday pre-orders and loaves left over, counted by you",
+    "Taps on the pre-order link",
+    "Saves, shares and followers, from 2,140 today"
+  ],
+  "closing": "Shall we film on Tuesday?",
+  "open_questions": [
+    "Can Sunday orders be ready on Wednesday?"
+  ],
+  "asked": [
+    {
+      "ask": "Fuller Wednesdays",
+      "where": "the letter, posts 1 and 3, the month's goal",
+      "source": "Call, 6 January: wants Wednesdays fuller"
+    },
+    {
+      "ask": "More pre-orders",
+      "where": "post 3 and every Sunday in the month",
+      "source": "Call, 6 January: “They have a pre-order page, nobody knows it exists.”"
+    },
+    {
+      "ask": "No face on camera, for now",
+      "source": "Call, 6 January: “Won't dance. Hands on camera fine, voice fine, face maybe later.”",
+      "where": "the letter"
+    },
+    {
+      "ask": "Seeing what you get for the money",
+      "where": "the price, counted in posts, hours and rounds of changes",
+      "source": "Call, 6 January: “Could go to 2,000 if I can see what I'm getting.”"
+    }
+  ],
+  "next_steps": [
+    "You reply yes, or tell us what to change.",
+    "We send a one-page agreement and the first invoice.",
+    "We film on a Tuesday at 11, for one hour.",
+    "You approve the first three posts, and they go out from Wednesday."
+  ],
+  "needs": [
+    "Tuesdays at 11, one hour",
+    "A yes or a change within two days",
+    "How many loaves are left on Wednesday"
+  ]
+}
