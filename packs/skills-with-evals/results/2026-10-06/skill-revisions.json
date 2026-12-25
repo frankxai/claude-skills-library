@@ -1,0 +1,71 @@
+{
+  "schema": "skills-with-evals.skill-revisions/v1",
+  "recordedRun": "2026-10-06",
+  "runSnapshotCommit": "9cd1704",
+  "runSnapshotNote": "the first commit that carries packs/skills-with-evals and results/2026-10-06 to main; the run itself used commit d9cc179 plus the unmerged pack branch (RESULTS.md)",
+  "measuredOn": "packs/skills-with-evals/skills/*/SKILL.md",
+  "changedSinceRun": [
+    "agentic-orchestration",
+    "ai-architect-review",
+    "feynman-thinking",
+    "hooks-automation",
+    "langgraph-patterns",
+    "loop-designer",
+    "mcp-architecture",
+    "model-routing",
+    "todo-discipline",
+    "verification-quality"
+  ],
+  "skills": [
+    {
+      "name": "agentic-orchestration",
+      "runSha256": "c6234e5e62e58baebd5f0e5b2950782999b217c662cc730e33dfaebedd73ae8e",
+      "currentSha256": "cabcb35b74819404825c1c730cdb3c0be813ba71107e39e68b399b732acace90"
+    },
+    {
+      "name": "ai-architect-review",
+      "runSha256": "24d39ff51bda161fa125cc223bebdbdb3c4f594e68c3e43f1dd6090950dd001d",
+      "currentSha256": "146ad6fb2811666ccde60189abb709cee984aad171ce39fdc36fceda8fd2aa97"
+    },
+    {
+      "name": "feynman-thinking",
+      "runSha256": "e1004246c317392a0a78815e4ba130ab8db7cca2b7e8ac1e613247ddad22560b",
+      "currentSha256": "7872b7e3281967d5947856949f3b36122c3d7927965a62928392fbb64251c35c"
+    },
+    {
+      "name": "hooks-automation",
+      "runSha256": "ba0e1bfa824572c5127f5b74aac4281eade17b0b04a38f397c6737647662cce2",
+      "currentSha256": "9d5dcc93dd3069d72108550dacc00a83e919db5762f014db963318223c1f1ca0"
+    },
+    {
+      "name": "langgraph-patterns",
+      "runSha256": "fd8df29a01049898aee13f4ea1e98cec176ddf02362cc2c18c73a2d6a5af4c06",
+      "currentSha256": "8232e9e91da9081e5f61dfd94ccf8813a7b551e4af029bf537100f11c1294c3a"
+    },
+    {
+      "name": "loop-designer",
+      "runSha256": "0af939b7474cf4ed247907cb10f4cb531831f73bb6d17cba0398cb316e833b8f",
+      "currentSha256": "2ed45283863fda0bb73e8c8c59e8863fc34ee1054e41597c0e74bf09a7a7ab65"
+    },
+    {
+      "name": "mcp-architecture",
+      "runSha256": "9a5ebe71a8bde5c0b1707efd5319d8a904ce6edabd7b5261826a8211b423ba08",
+      "currentSha256": "ac0dafa62ce2b1ab45dc462b5b5352f70717e1a0b3c9088fce0c7001eed6e07c"
+    },
+    {
+      "name": "model-routing",
+      "runSha256": "397722720ac9f6a8b6988817d0c3a9baabeedbfc29701a512a6d3dbed04d79cb",
+      "currentSha256": "81179e6aa62060baa5e181215ff85e51fb4ac8ea3c16af9780c8c5d70e8d95ac"
+    },
+    {
+      "name": "todo-discipline",
+      "runSha256": "86cf74abfb11c709e98d7cc82521921e930276ce9be77f94c35849cc5f234e33",
+      "currentSha256": "dd41e2283e0971a98abaab299d292ab251b4e1ff22b7cce78607dcb7f07005ad"
+    },
+    {
+      "name": "verification-quality",
+      "runSha256": "a6e42c71bb67b6c56b5139e69de4d33e05ca5c957587b153c847f1e82955b802",
+      "currentSha256": "42917b99ca2155d602a8536d1976e8d5cdf6cb1bd0d4c19603c8c310f837bf99"
+    }
+  ]
+}
