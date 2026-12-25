@@ -1,0 +1,23 @@
+{
+  "name": "gencreator-agencies",
+  "displayName": "GenCreator for Agencies",
+  "version": "0.1.0",
+  "description": "For social media agencies of two to ten people. Turn call notes into a pitch with the client's own first week of posts and your price, then start the client, write the week and send a month-end report they'll read.",
+  "author": {
+    "name": "GenCreator",
+    "url": "https://gencreator.ai"
+  },
+  "homepage": "https://gencreator.ai",
+  "repository": "https://github.com/frankxai/claude-skills-library",
+  "license": "MIT",
+  "keywords": [
+    "social-media-agency",
+    "proposal",
+    "pitch",
+    "social-media-audit",
+    "client-onboarding",
+    "content",
+    "reporting"
+  ],
+  "privacyPolicyUrl": "https://gencreator.ai/privacy"
+}

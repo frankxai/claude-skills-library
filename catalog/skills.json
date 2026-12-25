@@ -5,7 +5,7 @@
     "name": "claude-skills-library",
     "repo": "frankxai/claude-skills-library",
     "description": "FrankX multi-brand plugin marketplace: the Agent Skills library plus validated brand packs for GenCreator creators and Starlight Academy.",
-    "pluginCount": 5
+    "pluginCount": 6
   },
   "ownership": {
     "source": "starlight-command/graph/skills.graph.json",
@@ -16,8 +16,8 @@
     "publishedAt": "2026-11-12T13:46:04.600Z"
   },
   "totals": {
-    "pluginsWithListedSkills": 2,
-    "skills": 158,
+    "pluginsWithListedSkills": 3,
+    "skills": 166,
     "skillsWithEvals": 48,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -2869,6 +2869,144 @@
         "codex": "Clone https://github.com/frankxai/starlight-academy-plugin at 68e2da44ace583d0bcf13a5bd38fae41f4057401, then copy the skill folders under plugins/starlight-department-lab/skills/ into ~/.agents/skills/ or <repo>/.agents/skills/.",
         "skillsCli": null,
         "note": "Skills live in another repo and are not listed here (not fetched). codex paths from https://learn.chatgpt.com/docs/build-skills; the plugin's skills directory layout is assumed, not verified."
+      }
+    },
+    {
+      "name": "gencreator-agencies",
+      "brand": null,
+      "description": "For social media agencies of two to ten people. Turn call notes into a pitch with the client's own first week of posts and your price, then start the client, write the week and send a month-end report.",
+      "source": {
+        "type": "local",
+        "path": "./packs/gencreator-agencies"
+      },
+      "skillCount": 8,
+      "skills": [
+        {
+          "name": "answer-a-cheaper-quote",
+          "description": "Helps a social media agency reply when a prospect has a cheaper offer, says the price is too high or asks for a discount: a short reply, a fair side by side and a smaller package at the same margin. Use when someone says \"they found someone cheaper\", \"too expensive\", \"can you do it for less\", \"they want a discount\", \"price objection\" or \"how do I justify my price\".",
+          "path": "packs/gencreator-agencies/skills/answer-a-cheaper-quote",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/answer-a-cheaper-quote"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/answer-a-cheaper-quote"
+        },
+        {
+          "name": "follow-up",
+          "description": "Writes the next message after a social media agency has sent a pitch, proposal or quote and the prospect has gone quiet or asked something. Use when someone says \"follow up\", \"they went quiet\", \"no reply to my proposal\", \"ghosted\", \"should I chase them\" or \"what do I send next\". Drafts only, never sends.",
+          "path": "packs/gencreator-agencies/skills/follow-up",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/follow-up"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/follow-up"
+        },
+        {
+          "name": "message-people-i-know",
+          "description": "Writes short personal messages to past clients, lost pitches, partners and contacts an agency owner already knows, with a real reason to write to each one. Use when a social media agency wants new clients, has an empty month, says \"how do I get clients\", \"who should I contact\", \"reconnect with old clients\", \"ask for referrals\" or pastes a list of contacts. Drafts only, never sends.",
+          "path": "packs/gencreator-agencies/skills/message-people-i-know",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/message-people-i-know"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/message-people-i-know"
+        },
+        {
+          "name": "month-end-report",
+          "description": "Writes a one-page monthly social media report a client will read: what was delivered, what changed since last month, what it means and one decision for next month. Use when an agency says \"monthly report\", \"client report\", \"month-end\", \"what do I tell the client\", \"social media report template\", or shares an analytics export or screenshots. Also finds dated proof for the next pitch.",
+          "path": "packs/gencreator-agencies/skills/month-end-report",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/month-end-report"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/month-end-report"
+        },
+        {
+          "name": "prep-the-call",
+          "description": "Prepares a social media agency for a call with a prospect: three things worth fixing, each with the post or page it was seen on, what went well, and the questions to ask. Use when someone says \"prep the call\", \"look at this account\", \"audit this Instagram\", \"social media audit\", \"check their profile\", or shares a prospect website or screenshots before a meeting.",
+          "path": "packs/gencreator-agencies/skills/prep-the-call",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/prep-the-call"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/prep-the-call"
+        },
+        {
+          "name": "start-the-client",
+          "description": "Sets up a new social media client after they say yes: what to ask for, a scope sheet with counts and change rounds, and client notes that every later job reads. Use when an agency says \"they said yes\", \"new client\", \"onboarding\", \"client onboarding checklist\", \"kickoff\", \"scope of work\", \"brand voice\" or \"client intake\".",
+          "path": "packs/gencreator-agencies/skills/start-the-client",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/start-the-client"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/start-the-client"
+        },
+        {
+          "name": "write-the-pitch",
+          "description": "Turns call notes into a pitch page a client can open on a phone: what they said, three finished posts for their first week, an answer to everything they asked for, the first month and the agency price. Use when a social media agency says \"write the pitch\", \"write a proposal\", \"social media proposal\", \"they want a quote\", \"send them something\", or pastes notes or a transcript from a client call. Works out the price from hours, cost and margin.",
+          "path": "packs/gencreator-agencies/skills/write-the-pitch",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/write-the-pitch"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/write-the-pitch"
+        },
+        {
+          "name": "write-the-week",
+          "description": "Writes a week of social media posts for a client from real material such as a recording, notes, photos or customer questions: opening lines, slides, shots, captions and an approval list. Use when an agency says \"write the week\", \"content for this week\", \"posts for my client\", \"content calendar\", \"reel ideas\", \"carousel\", \"captions\", \"turn this recording into posts\" or \"get this approved\".",
+          "path": "packs/gencreator-agencies/skills/write-the-week",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/gencreator-agencies/skills/write-the-week"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/gencreator-agencies/skills/write-the-week"
+        }
+      ],
+      "install": {
+        "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install gencreator-agencies@claude-skills-library",
+        "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
+        "skillsCli": "npx skills add frankxai/claude-skills-library",
+        "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."
       }
     }
   ]
