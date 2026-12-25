@@ -32,6 +32,16 @@ The `git diff` row drifts by a few hundred bytes as commits land, so the percent
 
 This proves RTK shrinks command output. It does not prove an agent finishes a task cheaper end to end. No same-task session has been run yet, so there is no billed-token result in this pack.
 
+### In daily use
+
+Seven days on one Windows machine to 2026-12-23, read from RTK's own database and Claude Code transcripts:
+
+- `rtk gain` claimed 9.1M tokens saved over 5,676 commands. Claude Code cuts Bash output at 30,000 characters anyway, so counting only what it would have received leaves about 1.5M.
+- 1.2M of that came from plain `ls`. RTK compares with `ls -la`, which nobody ran. On a 40-file folder `rtk ls` printed 631 bytes against 471. The hook now leaves `ls` alone, and about 0.3M a week is a fair estimate of the real saving there.
+- In auto mode the rewrite got calls refused: 142 in 7 days across 21 sessions, 48 directly and 94 as later calls in the same response. The hook now rewrites nothing in auto mode.
+
+Do not quote `rtk gain` as a saving.
+
 ## What is not proven
 
 - **headroom.** Installed here at 0.20.15 (latest upstream is v0.40.0, untested). A first library call excluded a synthetic tool result and saved nothing, so it has no number in this pack. Caveman's own benchmark, run by a competitor, reports "Headroom on the same suite got 15 of 18 right and used 6.7% fewer tokens on those 15", against 18 of 18 and 33.2% fewer input tokens for caveman's own proxy. That is a vendor comparison on one suite. It is still a reason to test headroom for answer quality before trusting it with tool results, and the reason RTK, a deterministic filter, is the only compressor the hook enables.
@@ -114,11 +124,13 @@ Without the plugin system:
 
 ```
 node packs/starlight-neutron/install.mjs --user            # dry run
-node packs/starlight-neutron/install.mjs --user --apply    # skills to ~/.claude/skills, scripts to ~/.claude/neutron
+node packs/starlight-neutron/install.mjs --user --apply    # skills to ~/.claude/skills, scripts and hook shim to ~/.claude/neutron
 node ~/.claude/neutron/scripts/neutron.mjs doctor           # see what is wired
 ```
 
-This path installs skills only, with no hook. Wire RTK's own with `rtk init -g`, which edits global hooks for every session on the machine, so run it deliberately.
+This path copies the hook shim but does not wire it: `install.mjs` never edits `settings.json`, and prints the one `hooks` entry to add (matcher `Bash|PowerShell`, command `node "<home>/.claude/neutron/hooks/rtk-rewrite.mjs"`).
+
+Do not wire RTK's raw hook with `rtk init -g`. The raw hook returns `permissionDecision: "allow"` whenever its own reading of your allow list matches (seen on `gh pr merge` on 2026-10-26), so a compressor decides permissions, and it rewrites commands your ask and deny rules cover. The shim strips the allow, skips ruled commands, and passes through two cases the rewrite breaks: git inside a worktree-isolated background job, and grep with context flags. If `rtk` warns "No hook installed" after you wire the shim, set `suppress_hook_warning = true` under `[hooks]` in its `config.toml`; do not run `rtk init -g` to silence it.
 
 Compressors (install the ones you want):
 
