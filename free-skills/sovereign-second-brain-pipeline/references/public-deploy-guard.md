@@ -288,8 +288,8 @@ uploading a different artifact is not a gate.
 ## Loopback-only cockpit server
 
 The cockpit binds `127.0.0.1` on an OS-assigned port. It prints one URL containing a per-launch
-random token. The browser exchanges the token once at `POST /session?t=<token>` for an
-`HttpOnly; SameSite=Strict` cookie. Every request checks the `Host` header. State-changing
+random token. The browser exchanges the token once at `GET /session?t=<token>` for an
+`HttpOnly; SameSite=Strict` cookie and redirects `302` to `/`. Every request checks the `Host` header. State-changing
 requests also check `Origin`. Tokens are compared in constant time over SHA-256 digests.
 
 ```js
@@ -380,9 +380,9 @@ server.listen(0, HOST, () => {
 | Request | Expected |
 |---|---|
 | `GET /` without cookie | 401 |
-| `POST /session?t=wrong` | 403 |
-| `POST /session?t=<token>` | 204 with `HttpOnly; SameSite=Strict` cookie |
-| `POST /session?t=<token>` a second time | 403 |
+| `GET /session?t=wrong` | 403 |
+| `GET /session?t=<token>` | 302 to `/` with `HttpOnly; SameSite=Strict` cookie |
+| `GET /session?t=<token>` a second time | 403 |
 | `GET /` with cookie | 200 |
 | `GET /` with cookie and `Host: evil.example` | 403 |
 | `POST /api/write` with cookie and `Origin: http://evil.example` | 403 |
