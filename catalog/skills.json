@@ -17,7 +17,7 @@
   },
   "totals": {
     "pluginsWithListedSkills": 2,
-    "skills": 158,
+    "skills": 161,
     "skillsWithEvals": 48,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 148,
+      "skillCount": 151,
       "skills": [
         {
           "name": "academy-builder",
@@ -836,6 +836,21 @@
             "path": "free-skills/curriculum-architecture"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/curriculum-architecture"
+        },
+        {
+          "name": "data-class-multi-model-routing",
+          "description": "Route agent work across models by data class and quota. Use when deciding which model or lane may touch a payload, when a weekly quota is about to reset, when a fast lane is throttled, or when a second model family must verify another family's output. Covers Data Class 1, 2, and 3 definitions, a fail-closed PII stripper, routing 75 to 85 percent of mechanical, build, and docs work to fast low-cost lanes, harvesting expiring weekly quotas, skipping windows at 85 percent or more used, explicit escalation criteria, and cross-family maker-not-checker sign-off.",
+          "path": "free-skills/data-class-multi-model-routing",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/data-class-multi-model-routing"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/data-class-multi-model-routing"
         },
         {
           "name": "defuddle",
@@ -1951,6 +1966,21 @@
           "uri": "github:frankxai/claude-skills-library/free-skills/polar-whop-human-gated-commerce"
         },
         {
+          "name": "privacy-first-chat-archive-recall",
+          "description": "Process multi-GB AI chat exports from ChatGPT, Claude, and Gemini locally without leaking private or former-employer material. Use when building or running a local archive recall pipeline, streaming sharded conversations-NNN.json zips without unpacking, deriving parent-to-child edges when December 2026 exports omit mapping children, sniffing .dat media from the first 32 bytes under bounded caps, three-stage filtering with denylist precedence and credential redaction, SHA-256 fail-closed reindex, and FTS5 plus BM25 progressive-disclosure search.",
+          "path": "free-skills/privacy-first-chat-archive-recall",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/privacy-first-chat-archive-recall"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/privacy-first-chat-archive-recall"
+        },
+        {
           "name": "product-management-expert",
           "description": "Product management expertise for strategy, discovery, prioritization, roadmaps, PRDs, metrics, and stakeholder communication. Use when defining what to build, why, and how to measure success.",
           "path": "free-skills/product-management-expert",
@@ -2113,6 +2143,21 @@
             "path": "free-skills/socratic-learner-coach"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/socratic-learner-coach"
+        },
+        {
+          "name": "sovereign-second-brain-pipeline",
+          "description": "Design and operate a local-first second brain in four layers, a human Markdown vault, a local-core agent memory MCP, a SQLite provenance recall ledger, and a staged multi-brain archive. Use when building or auditing personal knowledge pipelines, agent memory servers, provenance indexes, or private cockpits, and when deciding how notes, chat archives, and agent memory may cross into a public deploy. Covers access tiers, build-time refusal, fail-closed deploy scanning, and loopback-only cockpit security.",
+          "path": "free-skills/sovereign-second-brain-pipeline",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/sovereign-second-brain-pipeline"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/sovereign-second-brain-pipeline"
         },
         {
           "name": "sparc-methodology",
