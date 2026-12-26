@@ -287,18 +287,28 @@ def reindex(conn: sqlite3.Connection, filter_path: Path, conversations, now: str
                     conn.execute(f"DELETE FROM {table} WHERE content_sha256 = ?", (sha,))
                 excluded.add(sha)
                 continue
-            tags = stage3_tags(convo) + (["redacted"] if hits else [])
+            safe_title, title_hits = redact(convo["title"])
+            safe_messages: list[tuple[str, str]] = []
+            msg_hits: list[str] = []
+            for role, msg_text in convo["messages"]:
+                red_text, r_hits = redact(msg_text)
+                safe_messages.append((role, red_text))
+                msg_hits.extend(r_hits)
+            safe_prompt_text = "\n\n".join(t for r, t in safe_messages if r == "user")
+            safe_reply_text = "\n\n".join(t for r, t in safe_messages if r == "assistant")
+            all_hits = set(hits) | set(title_hits) | set(msg_hits)
+            tags = stage3_tags(convo) + (["redacted"] if all_hits else [])
             conn.execute(
                 "INSERT OR REPLACE INTO conversations (content_sha256, conversation_id, title, created_at, updated_at, tags) VALUES (?, ?, ?, ?, ?, ?)",
-                (sha, convo["id"], convo["title"], convo["created_at"], convo["updated_at"], json.dumps(sorted(set(tags)))),
+                (sha, convo["id"], safe_title, convo["created_at"], convo["updated_at"], json.dumps(sorted(set(tags)))),
             )
             conn.execute("DELETE FROM messages WHERE content_sha256 = ?", (sha,))
-            for seq, (role, msg_text) in enumerate(convo["messages"]):
+            for seq, (role, msg_text) in enumerate(safe_messages):
                 conn.execute("INSERT INTO messages (content_sha256, seq, role, text) VALUES (?, ?, ?, ?)", (sha, seq, role, msg_text))
             conn.execute("DELETE FROM conversations_fts WHERE content_sha256 = ?", (sha,))
             conn.execute(
                 "INSERT INTO conversations_fts (content_sha256, title, prompt_text, reply_text) VALUES (?, ?, ?, ?)",
-                (sha, convo["title"], convo["prompt_text"], convo["reply_text"]),
+                (sha, safe_title, safe_prompt_text, safe_reply_text),
             )
             kept += 1
         bad = conn.execute("SELECT COUNT(*) FROM conversations WHERE content_sha256 IN (SELECT content_sha256 FROM exclusions)").fetchone()[0]

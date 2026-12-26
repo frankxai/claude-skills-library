@@ -88,6 +88,7 @@ TIERS = {"PUBLIC", "INTERNAL", "PRIVATE", "SECRET"}
 TEXT_SUFFIXES = {".js", ".mjs", ".cjs", ".html", ".htm", ".json", ".md", ".txt", ".css", ".map", ".svg", ".xml"}
 PRIVATE_SEGMENTS = {"private", "vault-private", "secrets", "_distill", "chat-history", "raw-export"}
 MAX_MEMBER_BYTES = 8 * 1024 * 1024
+MAX_TOTAL_BYTES = 64 * 1024 * 1024
 MAX_ZIP_DEPTH = 2
 SHINGLE_WORDS = 12
 
@@ -97,7 +98,8 @@ TOKEN_RES = (
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}"),
-    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
+    re.compile(r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?)-----[\s\S]*?(?:-----END \1-----|$)"),
+    re.compile(r"-----END [A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?-----"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
 )
 NOTE_MARKERS = (
@@ -164,7 +166,7 @@ def scan_text(text: str, fingerprints: set[str], shingle: int = SHINGLE_WORDS) -
     return sorted(set(findings))
 
 
-def _scan_zip(source, fingerprints: set[str], depth: int, label: str) -> list[str]:
+def _scan_zip(source, fingerprints: set[str], depth: int, label: str, budget: dict[str, int]) -> list[str]:
     findings: list[str] = []
     with zipfile.ZipFile(source) as zf:
         for info in zf.infolist():
@@ -177,9 +179,16 @@ def _scan_zip(source, fingerprints: set[str], depth: int, label: str) -> list[st
             if info.file_size > MAX_MEMBER_BYTES:
                 findings.append(f"oversize-member:{member}")
                 continue
+            if info.file_size > budget["remaining"]:
+                findings.append(f"zip-budget-exceeded:{member}")
+                return findings
+            budget["remaining"] -= info.file_size
             suffix = Path(info.filename).suffix.lower()
-            if suffix == ".zip" and depth < MAX_ZIP_DEPTH:
-                findings.extend(_scan_zip(io.BytesIO(zf.read(info)), fingerprints, depth + 1, member))
+            if suffix == ".zip":
+                if depth >= MAX_ZIP_DEPTH:
+                    findings.append(f"zip-depth-exceeded:{member}")
+                    continue
+                findings.extend(_scan_zip(io.BytesIO(zf.read(info)), fingerprints, depth + 1, member, budget))
             elif suffix in TEXT_SUFFIXES:
                 text = zf.read(info).decode("utf-8", errors="replace")
                 findings.extend(f"{hit}:{member}" for hit in scan_text(text, fingerprints))
@@ -187,22 +196,34 @@ def _scan_zip(source, fingerprints: set[str], depth: int, label: str) -> list[st
 
 
 def scan_output(output_dir: Path, fingerprints: set[str]) -> list[str]:
+    if not output_dir.exists() or not output_dir.is_dir():
+        return [f"missing-or-invalid-output-dir:{output_dir}"]
     findings: list[str] = []
+    budget = {"remaining": MAX_TOTAL_BYTES}
+    files_scanned = 0
     for path in sorted(output_dir.rglob("*")):
         if not path.is_file():
             continue
+        files_scanned += 1
         rel = path.relative_to(output_dir).as_posix()
         if {p.lower() for p in path.relative_to(output_dir).parts} & PRIVATE_SEGMENTS:
             findings.append(f"private-folder:{rel}")
         suffix = path.suffix.lower()
+        size = path.stat().st_size
         if suffix == ".zip":
-            findings.extend(_scan_zip(path, fingerprints, 0, rel))
+            if size > budget["remaining"]:
+                findings.append(f"zip-budget-exceeded:{rel}")
+                return findings
+            budget["remaining"] -= size
+            findings.extend(_scan_zip(path, fingerprints, 0, rel, budget))
         elif suffix in TEXT_SUFFIXES:
-            if path.stat().st_size > MAX_MEMBER_BYTES:
+            if size > MAX_MEMBER_BYTES:
                 findings.append(f"oversize-file:{rel}")
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             findings.extend(f"{hit}:{rel}" for hit in scan_text(text, fingerprints))
+    if files_scanned == 0:
+        findings.append(f"empty-output-dir:{output_dir}")
     return findings
 
 
@@ -313,14 +334,15 @@ const server = http.createServer((req, res) => {
   if (!hostAllowed(req.headers.host)) return send(res, 403, "forbidden host");
   const url = new URL(req.url, `http://${HOST}:${boundPort}`);
 
-  if (url.pathname === "/session" && req.method === "POST") {
+  if (url.pathname === "/session" && req.method === "GET") {
     if (req.headers.origin && !originAllowed(req.headers.origin)) return send(res, 403, "forbidden origin");
     if (tokenUsed) return send(res, 403, "token already used");
     const supplied = url.searchParams.get("t") || "";
     if (!safeEqual(supplied, TOKEN)) return send(res, 403, "forbidden");
     tokenUsed = true;
-    res.writeHead(204, {
+    res.writeHead(302, {
       "set-cookie": `${COOKIE}=${TOKEN}; HttpOnly; SameSite=Strict; Path=/`,
+      location: "/",
       "cache-control": "no-store",
     });
     return res.end();

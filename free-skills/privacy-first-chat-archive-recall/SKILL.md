@@ -226,13 +226,13 @@ under the per-member cap. The `index_media` loop that applies these caps is in
 
 ### Stage 1: hard ID lists with denylist precedence
 
-Exact match only. Deny wins over allow. An empty allow list means allow all except denied ids.
+Exact match only. Deny wins over allow. Pass `allow=None` when no allowlist was supplied (allow all except denied IDs); an explicitly empty allowlist (`set()`) admits zero conversations.
 
 ```python
-def stage1(conversation_id: str, allow: set[str], deny: set[str]) -> str:
+def stage1(conversation_id: str, allow: set[str] | None, deny: set[str]) -> str:
     if conversation_id in deny:
         return "exclude:deny-list"
-    if allow and conversation_id not in allow:
+    if allow is not None and conversation_id not in allow:
         return "exclude:not-allow-listed"
     return "keep"
 ```
@@ -248,7 +248,7 @@ CREDENTIAL_PATTERNS = (
     ("github_token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}")),
     ("aws_access_key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
     ("slack_token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}")),
-    ("private_key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+    ("private_key", re.compile(r"-----BEGIN ([A-Z0-9 ]*PRIVATE KEY(?: BLOCK)?)-----[\s\S]*?(?:-----END \1-----|$)")),
     ("jwt", re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}")),
     ("email", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("phone", re.compile(r"(?<!\w)(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)|\d{2,4})[\s.-]\d{2,4}[\s.-]\d{2,4}(?!\w)")),
