@@ -1,10 +1,10 @@
 # 📚 Skills Catalog
-The complete index of all **148 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **151 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
 ## AI Agents & Orchestration
-_21 skills_
+_22 skills_
 
 | Skill | Description |
 |---|---|
@@ -15,6 +15,7 @@ _21 skills_
 | [`agentic-project-factory`](../free-skills/agentic-project-factory/SKILL.md) | Design project-specific AI agents and durable automations using skills first, bounded MCP tools, single-orchestrator workflows, and fail-closed human gates. Use when building pr... |
 | [`agentic-web-readiness`](../free-skills/agentic-web-readiness/SKILL.md) | Implement and audit the six-pillar agent-ready web discovery stack on Next.js and edge sites: llms.txt index, Accept text/markdown content negotiation with Vary headers, RFC 972... |
 | [`ai-architect-review`](../free-skills/ai-architect-review/SKILL.md) | Review the architecture of a system that calls a language model. Use when adding an agent loop, a retrieval path, a tool surface, or an MCP server to a codebase; when a system t... |
+| [`data-class-multi-model-routing`](../free-skills/data-class-multi-model-routing/SKILL.md) | Route agent work across models by data class and quota. Use when deciding which model or lane may touch a payload, when a weekly quota is about to reset, when a fast lane is thr... |
 | [`frontier-model-routing`](../free-skills/frontier-model-routing/SKILL.md) | Route tasks across Gemini Omni/AI Studio, Claude, Codex, capped fast models, and local LLMs by matching workload shape to pricing shape with cross-model verification. Use for mo... |
 | [`hive-mind-advanced`](../free-skills/hive-mind-advanced/SKILL.md) | Queen-led collective-intelligence coordination with consensus mechanisms and persistent shared memory. Use when orchestrating a large swarm of agents under a lead coordinator, b... |
 | [`memory-prune`](../free-skills/memory-prune/SKILL.md) | Manual reviewable prune of stale memory entries. Lists project_* entries older than 30 days with content preview; Frank decides per-entry [keep \| archive \| pin]. Keeps MEMORY.... |
@@ -183,7 +184,7 @@ _1 skill_
 | [`contribute-catalog`](../free-skills/contribute-catalog/SKILL.md) | Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyp... |
 
 ## Other
-_29 skills_
+_31 skills_
 
 | Skill | Description |
 |---|---|
@@ -211,8 +212,10 @@ _29 skills_
 | [`movement-architect`](../free-skills/movement-architect/SKILL.md) | Design a movement-led brand and the product ladder that funds it: the leader, the future-based cause and the new opportunity (Expert Secrets), market sophistication and awarenes... |
 | [`multidomain-community-integration`](../free-skills/multidomain-community-integration/SKILL.md) | Architects cache-aware, entitlement-aware multi-domain integrations connecting hosted communities with owned web apps (Next.js, Cloudflare, Supabase). Use when avoiding Admin AP... |
 | [`polar-whop-human-gated-commerce`](../free-skills/polar-whop-human-gated-commerce/SKILL.md) | Architect self-serve BYOK digital product, skill pack, and playbook funnels on Polar and Whop with SHA-256 release manifest verification, idempotent webhook entitlement delivery... |
+| [`privacy-first-chat-archive-recall`](../free-skills/privacy-first-chat-archive-recall/SKILL.md) | Process multi-GB AI chat exports from ChatGPT, Claude, and Gemini locally without leaking private or former-employer material. Use when building or running a local archive recal... |
 | [`research-to-signal-dispatch`](../free-skills/research-to-signal-dispatch/SKILL.md) | Turns primary model releases, engineering papers, open-source commits, or live benchmarks into concise, date-stamped, practitioner-tested Signals and Field Notes dispatches. Use... |
 | [`socratic-learner-coach`](../free-skills/socratic-learner-coach/SKILL.md) | Provides an isolated student-facing coaching mode that guides learners through coding, system, and creative labs using parallel examples and diagnostic hints without dumping ful... |
+| [`sovereign-second-brain-pipeline`](../free-skills/sovereign-second-brain-pipeline/SKILL.md) | Design and operate a local-first second brain in four layers, a human Markdown vault, a local-core agent memory MCP, a SQLite provenance recall ledger, and a staged multi-brain... |
 | [`technical-lesson-production`](../free-skills/technical-lesson-production/SKILL.md) | Authors complete practitioner technical lessons with paired prose, runnable starter/solution workspaces, deterministic tests, misconception-driven formative checks, and honest c... |
 | [`todo-discipline`](../free-skills/todo-discipline/SKILL.md) | Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false co... |
 | [`vercel-ui-sdk-agent-bridge`](../free-skills/vercel-ui-sdk-agent-bridge/SKILL.md) | Deconstruct client UI into headless primitive behavior machines and expose an @ui-sdk/core-compatible createAgent({ state, snapshot, act, query, allow }) runtime bridge so agent... |
