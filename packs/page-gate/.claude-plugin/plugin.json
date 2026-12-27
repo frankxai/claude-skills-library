@@ -1,0 +1,9 @@
+{
+  "name": "page-gate",
+  "version": "0.1.0",
+  "description": "Checks every web page your agent writes against six readable-design rules and hands back the fixes. Reads local files or live sites. No model calls, no dependencies.",
+  "author": { "name": "FrankX", "url": "https://github.com/frankxai" },
+  "homepage": "https://github.com/frankxai/claude-skills-library/tree/main/packs/page-gate",
+  "license": "MIT",
+  "keywords": ["web-design", "typography", "accessibility", "liquid-glass", "linter", "hooks"]
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harbor release notes</title>
+<style>
+  body {
+    margin: 0; color: #e9ecfa; font: 1.0625rem/1.6 system-ui, sans-serif;
+    background: #0b1020 radial-gradient(120% 80% at 20% 0%, #2b3f8f 0%, transparent 60%) fixed;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 16px; }
+  .pane { margin-top: 28px; padding: 24px; border-radius: 20px; background: rgb(255 255 255 / 0.08); backdrop-filter: blur(24px); }
+  .pane h2 { margin-top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Harbor resumes a broken upload</h1>
+  <p>New in this release: close the laptop halfway through a large file and Harbor picks up where it stopped when you open it again.</p>
+  <section class="pane">
+    <h2>Each file travels in 8 MB parts</h2>
+    <p>Harbor keeps a receipt for every part that arrived, so it only sends the ones that did not.</p>
+  </section>
+</main>
+</body>
+</html>

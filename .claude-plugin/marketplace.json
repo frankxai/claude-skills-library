@@ -57,6 +57,21 @@
       "license": "MIT"
     },
     {
+      "name": "page-gate",
+      "displayName": "Page gate",
+      "description": "Checks every web page your agent writes against six readable-design rules and hands back the fixes: all caps, tracked labels, kickers over headings, small text, and glass with nothing behind it. Also reads live sites. No model calls, no dependencies.",
+      "source": "./packs/page-gate",
+      "category": "design",
+      "tags": [
+        "web-design",
+        "typography",
+        "linter",
+        "hooks"
+      ],
+      "homepage": "https://github.com/frankxai/claude-skills-library/tree/main/packs/page-gate",
+      "license": "MIT"
+    },
+    {
       "name": "creator-os-core",
       "displayName": "Creator OS core",
       "description": "GenCreator / FrankX creator OS: five practices for starting work safely, reviewing a diff, writing in a stated voice, running the checks, and a clean handoff.",

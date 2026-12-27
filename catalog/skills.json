@@ -5,7 +5,7 @@
     "name": "claude-skills-library",
     "repo": "frankxai/claude-skills-library",
     "description": "FrankX multi-brand plugin marketplace: the Agent Skills library plus validated brand packs for GenCreator creators and Starlight Academy.",
-    "pluginCount": 5
+    "pluginCount": 6
   },
   "ownership": {
     "source": "starlight-command/graph/skills.graph.json",
@@ -16,8 +16,8 @@
     "publishedAt": "2026-11-12T13:46:04.600Z"
   },
   "totals": {
-    "pluginsWithListedSkills": 2,
-    "skills": 158,
+    "pluginsWithListedSkills": 3,
+    "skills": 159,
     "skillsWithEvals": 48,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
@@ -2806,6 +2806,39 @@
       ],
       "install": {
         "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install skills-with-evals@claude-skills-library",
+        "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
+        "skillsCli": "npx skills add frankxai/claude-skills-library",
+        "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."
+      }
+    },
+    {
+      "name": "page-gate",
+      "brand": null,
+      "description": "Checks every web page your agent writes against six readable-design rules and hands back the fixes: all caps, tracked labels, kickers over headings, small text, and glass with nothing behind it. Also reads live sites. No model calls, no dependencies.",
+      "source": {
+        "type": "local",
+        "path": "./packs/page-gate"
+      },
+      "skillCount": 1,
+      "skills": [
+        {
+          "name": "page-gate",
+          "description": "Checks a finished web page against six readable-design rules and fixes what fails - all caps, tracked-out labels, a kicker stacked on a heading, body text under 16px, and frosted glass with nothing behind it. Use when you have made or restyled a landing page, report, dashboard, artifact or HTML export, when someone asks why a page looks generic, dated or hard to read, when they ask for \"liquid glass\" or \"sentence case\", or before a page is published. Works on local files and on a live URL.",
+          "path": "packs/page-gate/skills/page-gate",
+          "version": null,
+          "hasEvals": false,
+          "evalSuites": [],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "packs/page-gate/skills/page-gate"
+          },
+          "uri": "github:frankxai/claude-skills-library/packs/page-gate/skills/page-gate"
+        }
+      ],
+      "install": {
+        "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install page-gate@claude-skills-library",
         "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
         "skillsCli": "npx skills add frankxai/claude-skills-library",
         "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."
