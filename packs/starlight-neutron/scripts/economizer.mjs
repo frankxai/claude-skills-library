@@ -61,11 +61,29 @@ export function envOverrides(env = process.env) {
   return names.filter((name) => env[name]);
 }
 
+// npm and uv install .cmd/.bat shims on Windows, which spawnSync cannot run directly. Each argument is
+// quoted for cmd.exe (the way probeShim in neutron.mjs handles --version), so paths keep their spaces.
+export function quoteWindowsArg(value) {
+  const text = String(value);
+  return text === '' || /[\s"&|<>^()]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+export function commandFor(cmd, args, { platform = process.platform, comspec = process.env.ComSpec || 'cmd.exe' } = {}) {
+  if (platform !== 'win32' || !/\.(cmd|bat)$/i.test(cmd)) return { file: cmd, args, options: { shell: false } };
+  const line = [cmd, ...args].map(quoteWindowsArg).join(' ');
+  return {
+    file: comspec,
+    args: ['/d', '/s', '/c', `"${line}"`],
+    options: { shell: false, windowsVerbatimArguments: true },
+  };
+}
+
 export function run(argv, cwd) {
   const [name, ...args] = argv;
   const cmd = findOnPath(name);
   if (!cmd) throw new Error(`${name} is not on PATH`);
-  const res = spawnSync(cmd, args, { cwd, encoding: 'utf8' });
+  const call = commandFor(cmd, args);
+  const res = spawnSync(call.file, call.args, { cwd, encoding: 'utf8', ...call.options });
   if (res.error) throw new Error(`${name}: ${res.error.code || res.error.message}`);
   if (res.status !== 0) throw new Error(`${argv.join(' ')} exited ${res.status}: ${(res.stderr || res.stdout).trim()}`);
   return res.stdout.trim();

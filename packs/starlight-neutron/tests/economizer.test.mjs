@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { PIN, SAFE_SETTINGS, main, parseArgs, paths, writeSafeSettings } from '../scripts/economizer.mjs';
+import { PIN, SAFE_SETTINGS, commandFor, main, parseArgs, paths, quoteWindowsArg, writeSafeSettings } from '../scripts/economizer.mjs';
 
 function sandbox(t) {
   const home = mkdtempSync(join(tmpdir(), 'economizer-'));
@@ -101,4 +101,42 @@ test('an unreadable settings file is left alone', (t) => {
   writeFileSync(file, '{ broken');
   assert.throws(() => writeSafeSettings(file));
   assert.equal(readFileSync(file, 'utf8'), '{ broken');
+});
+
+test('Windows arguments are quoted only when they need it', () => {
+  assert.equal(quoteWindowsArg('plugin'), 'plugin');
+  assert.equal(quoteWindowsArg(''), '""');
+  assert.equal(quoteWindowsArg('C:\\My Repo'), '"C:\\My Repo"');
+  assert.equal(quoteWindowsArg('a&b'), '"a&b"');
+  assert.equal(quoteWindowsArg('say "hi"'), '"say ""hi"""');
+});
+
+test('npm .cmd shims on Windows run through cmd.exe with every argument quoted', () => {
+  const call = commandFor(
+    'C:\\Users\\John Doe\\npm\\claude.cmd',
+    ['plugin', 'marketplace', 'add', 'C:\\Users\\John Doe\\.claude\\neutron\\vendor\\te-bundle', '--repo', 'C:\\My Repo'],
+    { platform: 'win32', comspec: 'C:\\Windows\\System32\\cmd.exe' },
+  );
+  assert.equal(call.file, 'C:\\Windows\\System32\\cmd.exe');
+  assert.equal(call.options.shell, false);
+  assert.equal(call.options.windowsVerbatimArguments, true);
+  assert.deepEqual(call.args.slice(0, 3), ['/d', '/s', '/c']);
+  assert.equal(
+    call.args[3],
+    '""C:\\Users\\John Doe\\npm\\claude.cmd" plugin marketplace add "C:\\Users\\John Doe\\.claude\\neutron\\vendor\\te-bundle" --repo "C:\\My Repo""',
+  );
+});
+
+test('native executables and other platforms spawn directly', () => {
+  const args = ['--version'];
+  assert.deepEqual(commandFor('C:\\Program Files\\claude.exe', args, { platform: 'win32' }), {
+    file: 'C:\\Program Files\\claude.exe',
+    args,
+    options: { shell: false },
+  });
+  assert.deepEqual(commandFor('/usr/local/bin/claude', args, { platform: 'linux' }), {
+    file: '/usr/local/bin/claude',
+    args,
+    options: { shell: false },
+  });
 });
