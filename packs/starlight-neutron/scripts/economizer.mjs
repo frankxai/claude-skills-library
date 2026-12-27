@@ -167,8 +167,16 @@ export function buildBundle({ source, bundle }, exec = run) {
   exec([python, '-I', '-m', 'compileall', '-q', join(plugin, 'lib')]);
 }
 
+// The per-session budget status checks the start hook against, in milliseconds.
+export const HOOK_LIMIT_MS = 15000;
+
+// Whether any measured run is over budget. A separate decision so it is testable without real sleeps.
+export function overLimit(times, limit = HOOK_LIMIT_MS) {
+  return times.some((ms) => ms > limit);
+}
+
 // Runs the bundle's start hook three times in an empty folder with throwaway state, exactly as hooks.json has it.
-export function timeHook(bundle) {
+export function timeHook(bundle, limit = HOOK_LIMIT_MS) {
   const plugin = join(bundle, 'tokeneconomizer');
   const { command, args } = JSON.parse(readFileSync(join(plugin, 'hooks', 'hooks.json'), 'utf8')).hooks.SessionStart[0].hooks[0];
   const scratch = mkdtempSync(join(tmpdir(), 'economizer-'));
@@ -177,7 +185,9 @@ export function timeHook(bundle) {
     const env = { ...process.env, TOKENECONOMIZER_HOME: join(scratch, 'state') };
     const times = [1, 2, 3].map(() => {
       const start = performance.now();
-      const res = spawnSync(command, args.map((a) => a.replace('${CLAUDE_PLUGIN_ROOT}', plugin)), { cwd: scratch, env, input, encoding: 'utf8' });
+      const res = spawnSync(command, args.map((a) => a.replace('${CLAUDE_PLUGIN_ROOT}', plugin)), { cwd: scratch, env, input, encoding: 'utf8', timeout: limit });
+      // A stalled hook must not hang status: spawnSync kills it at the limit and reports ETIMEDOUT.
+      if (res.error?.code === 'ETIMEDOUT') throw new Error(`hook did not finish within ${limit} ms`);
       if (res.error || res.status !== 0) throw new Error(`hook failed: ${res.error?.message ?? res.stderr.trim()}`);
       return Math.round(performance.now() - start);
     });
@@ -241,7 +251,10 @@ export function main(argv, { env = process.env, home = homedir(), exec = run, lo
     let hookOk = true;
     if (existsSync(where.bundle)) {
       try {
-        log(`hook:     ${timeHook(where.bundle).join(', ')} ms per session start (limit 15000)`);
+        const times = timeHook(where.bundle);
+        const slow = overLimit(times);
+        log(`hook:     ${times.join(', ')} ms per session start (limit ${HOOK_LIMIT_MS})${slow ? ' - over limit' : ''}`);
+        if (slow) hookOk = false;
       } catch (error) {
         hookOk = false;
         log(`hook:     ${error.message}`);

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { PIN, SAFE_SETTINGS, commandFor, main, parseArgs, paths, quoteWindowsArg, resolvePython, writeSafeSettings } from '../scripts/economizer.mjs';
+import { HOOK_LIMIT_MS, PIN, SAFE_SETTINGS, commandFor, main, overLimit, parseArgs, paths, quoteWindowsArg, resolvePython, timeHook, writeSafeSettings } from '../scripts/economizer.mjs';
 
 function sandbox(t) {
   const home = mkdtempSync(join(tmpdir(), 'economizer-'));
@@ -178,4 +178,24 @@ test('native executables and other platforms spawn directly', () => {
     args,
     options: { shell: false },
   });
+});
+
+test('a hook over its time limit fails the check', () => {
+  assert.equal(overLimit([100, 200, 300]), false);
+  assert.equal(overLimit([100, HOOK_LIMIT_MS]), false);
+  assert.equal(overLimit([100, HOOK_LIMIT_MS + 1]), true);
+  assert.equal(overLimit([100, 100], 50), true);
+});
+
+test('a stalled hook is killed at the time limit instead of hanging status', (t) => {
+  const bundle = mkdtempSync(join(tmpdir(), 'economizer-bundle-'));
+  t.after(() => rmSync(bundle, { recursive: true, force: true }));
+  const hooks = join(bundle, 'tokeneconomizer', 'hooks');
+  mkdirSync(hooks, { recursive: true });
+  const stalled = join(hooks, 'stalled.mjs');
+  writeFileSync(stalled, 'setTimeout(() => {}, 60000);\n');
+  writeFileSync(join(hooks, 'hooks.json'), JSON.stringify({ hooks: { SessionStart: [{ hooks: [{ command: process.execPath, args: [stalled] }] }] } }));
+  const start = performance.now();
+  assert.throws(() => timeHook(bundle, 150), /did not finish within 150 ms/);
+  assert.ok(performance.now() - start < 5000, 'status must not wait for the stalled hook');
 });
