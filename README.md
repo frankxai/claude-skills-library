@@ -481,6 +481,8 @@ the script and the record are MIT like the rest of the library.
 MIT. See [LICENSE](LICENSE). Imported skills retain their upstream licenses, recorded in
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and in each vendored folder.
 
+The character artwork in this README is not covered by the repository license. See the [artwork notice](assets/readme/NOTICE.md).
+
 ---
 
 <div align="center">
