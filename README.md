@@ -1,7 +1,6 @@
-<picture>
-  <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.png">
-  <img src=".github/assets/hero-dark.png" width="100%" alt="Claude Skills Library: a skills library that shows its work. Each skill climbs a four-rung proof ladder: validated, structured, specified, proven.">
-</picture>
+<p align="center">
+  <img src="assets/readme/hero.webp" width="100%" alt="Mini Frank and two robots sort slides around a card carousel in a green library">
+</p>
 
 <div align="center">
 
@@ -16,10 +15,8 @@ hooks that block "done" until the evidence exists.
 [![skills.sh](https://skills.sh/b/frankxai/claude-skills-library)](https://skills.sh/frankxai/claude-skills-library)
 [![Skills](https://img.shields.io/badge/skills-151-blue.svg)](docs/CATALOG.md)
 [![Packs](https://img.shields.io/badge/packs-9-06b6d4.svg)](#packs-skills-that-enforce)
-[![Runtimes](https://img.shields.io/badge/runtimes-6-blueviolet.svg)](#works-with-six-runtimes)
 [![Validate](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml)
 [![Pack tests](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml)
-[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 [**Install**](#install) · [**skills.sh**](https://skills.sh/frankxai/claude-skills-library) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Free Builder Atlas**](https://whop.com/starlight-intelligence/) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
 
