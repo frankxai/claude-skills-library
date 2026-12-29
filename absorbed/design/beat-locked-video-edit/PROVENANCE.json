@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/beat-locked-video-edit",
+  "source": {
+    "repository": "https://github.com/Vincentwei1021/video-shotcraft",
+    "commit": "ab34074c46f78e9bce3ea8455203d5c684f136eb",
+    "path": "references/music-beat-sync.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Translated and condensed the beat-grid fit, impact limits and post-render measurement; added a receipt, a claim rule and a music-licence check.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

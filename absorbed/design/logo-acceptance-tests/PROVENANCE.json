@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/logo-acceptance-tests",
+  "source": {
+    "repository": "https://github.com/kaankiziltug/logo-design-skill",
+    "commit": "9e92d677c1c4b971c13f492d62d81a3de7d27442",
+    "path": "skills/logo-design/references/testing-checklist.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Split the checklist into blocking and craft tests with a pass, fail or not-run record; added an outside-viewer rule; left out the logo library.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

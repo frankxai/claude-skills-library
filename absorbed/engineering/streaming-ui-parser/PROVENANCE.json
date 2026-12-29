@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "engineering/streaming-ui-parser",
+  "source": {
+    "repository": "https://github.com/thesysdev/openui",
+    "commit": "bc6ce32001122192aefd327786685fc941cc9ad5",
+    "path": "spec/language.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Generalised one language's streaming contract to any incremental format; added every-position split tests, dropped-connection handling and security rules.",
+  "distinctness": {
+    "nearest": "absorbed/harness/agent-harness-construction/SKILL.md",
+    "similarity": 0.001
+  }
+}

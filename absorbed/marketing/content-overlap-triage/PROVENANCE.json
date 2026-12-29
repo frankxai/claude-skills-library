@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "marketing/content-overlap-triage",
+  "source": {
+    "repository": "https://github.com/AgriciDaniel/claude-blog",
+    "commit": "c513e548d083446c50807536ca6bdf907c127ce1",
+    "path": "skills/blog-cannibalization/SKILL.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Reframed file-only severity as suspicion confirmed in Search Console; added a pre-publish check and 28-day follow-up; dropped the unvalidated formula.",
+  "distinctness": {
+    "nearest": "absorbed/engineering/flag-off-integration-gate/SKILL.md",
+    "similarity": 0.001
+  }
+}

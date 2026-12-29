@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/harness-flaw-attribution",
+  "source": {
+    "repository": "https://github.com/HarnessFix/HarnessFix",
+    "commit": "64796fed146871e3b6f0e4d7b456fdf079409f4f",
+    "path": "docs/motivation_study.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Turned a research taxonomy into a triage procedure; added quote-backed labels, observability-first repair and owner approval for loosened permissions.",
+  "distinctness": {
+    "nearest": "absorbed/design/logo-acceptance-tests/SKILL.md",
+    "similarity": 0.002
+  }
+}

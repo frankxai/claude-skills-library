@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "harness/security-finding-calibration",
+  "source": {
+    "repository": "https://github.com/cloudflare/security-audit-skill",
+    "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+    "path": "skills/security-audit/SKILL.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Took only the boundary test and severity anchors from a six-phase audit; added a three-way sort, separate counts and private reporting.",
+  "distinctness": {
+    "nearest": "absorbed/design/logo-acceptance-tests/SKILL.md",
+    "similarity": 0.003
+  }
+}

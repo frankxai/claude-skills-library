@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "engineering/flag-off-integration-gate",
+  "source": {
+    "repository": "https://github.com/mem0ai/mem0",
+    "commit": "01e71093f862b7a76d83384433f7be3a955da06e",
+    "path": "skills/mem0-test-integration/SKILL.md"
+  },
+  "license": "Apache-2.0",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Generalised a Mem0-only verifier into a vendor-neutral two-pass gate; added key-absent Pass A, spend approval and a mandatory not_checked list.",
+  "distinctness": {
+    "nearest": "absorbed/design/logo-acceptance-tests/SKILL.md",
+    "similarity": 0.001
+  }
+}

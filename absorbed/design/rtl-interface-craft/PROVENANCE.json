@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "design/rtl-interface-craft",
+  "source": {
+    "repository": "https://github.com/heydamir/unslop",
+    "commit": "86c7e48a902b3ebab404a79489efdf16ae068773",
+    "path": "skills/unslop/references/rtl.md"
+  },
+  "license": "CC-BY-4.0",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Condensed the RTL rules into ordered checks; left out font shortlists; added a mixed-text test string, two-direction screenshots and native-reader sign-off.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}

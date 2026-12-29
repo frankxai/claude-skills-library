@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "engineering/safe-history-backfill",
+  "source": {
+    "repository": "https://github.com/langfuse/skills",
+    "commit": "e2b82c9d6b83520c1cba5476c98b3f9973f0d42d",
+    "path": "skills/migrate-to-langfuse/references/reingest-history.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Generalised a Langfuse reingestion guide into a vendor-neutral backfill protocol; added an unknown-result list and an unexplained-count column.",
+  "distinctness": {
+    "nearest": "absorbed/design/logo-acceptance-tests/SKILL.md",
+    "similarity": 0.002
+  }
+}

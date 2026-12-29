@@ -1,0 +1,19 @@
+{
+  "schema": "starlight.absorption-provenance.v1",
+  "skill": "marketing/hreflang-validation",
+  "source": {
+    "repository": "https://github.com/AgriciDaniel/claude-seo",
+    "commit": "63e1a5905c709e2149f0143d6c29b67892baa140",
+    "path": "skills/seo-hreflang/SKILL.md"
+  },
+  "license": "MIT",
+  "absorbed": {
+    "date": "2026-12-29",
+    "by": "claude"
+  },
+  "changed": "Reordered the checks by dependency; added status and indexability, generation from one route map and a build gate; dropped regional search-unit notes.",
+  "distinctness": {
+    "nearest": null,
+    "similarity": 0
+  }
+}
