@@ -110,6 +110,9 @@ class Hook(Base):
     def test_quiet_when_the_brief_is_in_claude_md(self):
         write(os.path.join(self.home, ".claude/CLAUDE.md"), self.run_hook("--print"))
         self.assertEqual(self.run_hook(), "")
+        with open(os.path.join(self.home, ".claude/CLAUDE.md"), "ab") as fh:
+            fh.write(b"caf\xe9\n")  # Latin-1 text elsewhere in the file must not hide the marker
+        self.assertEqual(self.run_hook(), "")
 
     def test_opt_out_and_bad_input(self):
         self.assertEqual(self.run_hook(WEB_PROPOSE="0"), "")

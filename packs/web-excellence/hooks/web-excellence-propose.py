@@ -96,10 +96,10 @@ def brief(roots: list[str]) -> str:
 def speaks_elsewhere(home: str) -> bool:
     """True when another copy already covers this session."""
     try:
-        with open(os.path.join(home, ".claude", "CLAUDE.md"), encoding="utf-8") as fh:
-            if MARKER in fh.read():
+        with open(os.path.join(home, ".claude", "CLAUDE.md"), "rb") as fh:
+            if MARKER.encode() in fh.read():
                 return True  # covers the user copy too
-    except (OSError, UnicodeDecodeError):
+    except OSError:
         pass
     here = os.path.normcase(os.path.realpath(__file__))
     user = os.path.join(home, *USER_COPY.split(os.sep)[1:])
