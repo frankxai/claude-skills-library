@@ -32,7 +32,7 @@ Free, offline static checks for any folder of `SKILL.md` files: frontmatter, tri
 
 ```bash
 git clone --depth 1 https://github.com/frankxai/claude-skills-library.git
-node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs ~/.claude/skills
+node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs "$HOME/.claude/skills"
 open skills-eval-report.html    # Windows: start, Linux: xdg-open
 ```
 
