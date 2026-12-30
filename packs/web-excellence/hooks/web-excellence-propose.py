@@ -95,17 +95,15 @@ def brief(roots: list[str]) -> str:
 
 def speaks_elsewhere(home: str) -> bool:
     """True when another copy already covers this session."""
-    here = os.path.normcase(os.path.realpath(__file__))
-    user = os.path.join(home, *USER_COPY.split(os.sep)[1:])
-    if os.path.normcase(os.path.realpath(user)) == here:
-        return False  # this is the user copy
-    if os.path.isfile(user):
-        return True
     try:
         with open(os.path.join(home, ".claude", "CLAUDE.md"), encoding="utf-8") as fh:
-            return MARKER in fh.read()
+            if MARKER in fh.read():
+                return True  # covers the user copy too
     except (OSError, UnicodeDecodeError):
-        return False
+        pass
+    here = os.path.normcase(os.path.realpath(__file__))
+    user = os.path.join(home, *USER_COPY.split(os.sep)[1:])
+    return os.path.isfile(user) and os.path.normcase(os.path.realpath(user)) != here
 
 
 def main(argv: list[str]) -> int:

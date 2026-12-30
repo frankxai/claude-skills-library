@@ -104,6 +104,8 @@ class Hook(Base):
         os.makedirs(os.path.dirname(copy))
         shutil.copy(HOOK, copy)
         self.assertIn("PROPOSE", self.context(hook=copy))
+        write(os.path.join(self.home, ".claude/CLAUDE.md"), self.run_hook("--print"))
+        self.assertEqual(self.run_hook(hook=copy), "")  # never twice in one session
 
     def test_quiet_when_the_brief_is_in_claude_md(self):
         write(os.path.join(self.home, ".claude/CLAUDE.md"), self.run_hook("--print"))
@@ -149,11 +151,37 @@ class CloudSetup(Base):
         self.setup_run()
         self.assertEqual(read(mine), "my own")
 
-    def test_broken_block_is_left_alone(self):
-        text = "a\n<!-- web-excellence:cloud:begin -->\nhalf\nimportant tail\n"
-        write(self.md, text)
+    def test_a_damaged_block_is_never_touched(self):
+        b, e = "<!-- web-excellence:cloud:begin -->\n", "<!-- web-excellence:cloud:end -->\n"
+        for text in (f"a\n{b}half\nimportant tail\n", f"{b}x\n{e}mine\n{b}important tail\n",
+                     f"{e}mine\n{b}tail\n", f"{b}x\n{b}y\n{e}tail\n", f"mine\n{e}tail\n"):
+            write(self.md, text)
+            self.setup_run()
+            self.assertEqual(read(self.md), text)
+
+    def test_a_missing_last_newline_does_not_duplicate_the_block(self):
+        write(self.md, "keep this")
         self.setup_run()
-        self.assertEqual(read(self.md), text)
+        first = read(self.md)
+        self.assertTrue(first.startswith("keep this\n<!-- web-excellence:cloud:begin -->\n"))
+        self.setup_run()
+        self.assertEqual(read(self.md), first)
+
+    @unittest.skipIf(sys.platform == "win32", "needs POSIX links and modes")
+    def test_links_are_left_alone_and_a_private_file_stays_private(self):
+        shared = os.path.join(self.tmp, "shared.md")
+        write(shared, "shared\n")
+        os.makedirs(os.path.dirname(self.md))
+        os.symlink(shared, self.md)
+        self.setup_run()
+        self.assertTrue(os.path.islink(self.md))
+        self.assertEqual(read(shared), "shared\n")
+        os.unlink(self.md)
+        write(self.md, "private\n")
+        os.chmod(self.md, 0o600)
+        self.setup_run()
+        self.assertIn("PROPOSE THE BUILD", read(self.md))
+        self.assertEqual(os.stat(self.md).st_mode & 0o777, 0o600)
 
     def test_repo_hook_is_quiet_afterwards(self):
         self.setup_run()

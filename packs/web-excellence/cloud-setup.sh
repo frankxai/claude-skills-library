@@ -20,8 +20,6 @@ set -u
 
 PACK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)" || exit 0
 HOME_CLAUDE="${HOME:-/root}/.claude"
-BEGIN='<!-- web-excellence:cloud:begin -->'
-END='<!-- web-excellence:cloud:end -->'
 
 mkdir -p "$HOME_CLAUDE/skills" "$HOME_CLAUDE/agents" || exit 0
 
@@ -39,23 +37,51 @@ PY="$(command -v python3 || command -v python || true)"
 BRIEF="$("$PY" "$PACK_DIR/hooks/web-excellence-propose.py" --print)" || exit 0
 [ -n "$BRIEF" ] || exit 0
 
-FILE="$HOME_CLAUDE/CLAUDE.md"
-TMP="$(mktemp)" || exit 0
-# Drop our own earlier block, only when it is whole, and keep everything else.
-if [ -f "$FILE" ]; then
-  if grep -qxF "$BEGIN" "$FILE" && grep -qxF "$END" "$FILE"; then
-    awk -v b="$BEGIN" -v e="$END" '$0==b{skip=1} !skip{print} $0==e{skip=0}' "$FILE" >"$TMP" || exit 0
-  elif grep -qxF "$BEGIN" "$FILE"; then
-    echo "web-excellence: $FILE has a broken block, left alone"; rm -f "$TMP"; exit 0
-  else
-    cat "$FILE" >"$TMP" || exit 0
-  fi
-fi
-{
-  cat "$TMP"
-  printf '%s\n%s\n\nSkills are in ~/.claude/skills/<name>/SKILL.md. If one is not listed as a skill, read the file.\n%s\n' \
-    "$BEGIN" "$BRIEF" "$END"
-} >"$TMP.new" && mv "$TMP.new" "$FILE"
-rm -f "$TMP"
-echo "web-excellence: skills, agents and brief ready in $HOME_CLAUDE"
+# The file may hold the owner's own instructions, so nothing is replaced unless
+# every read and write worked and our block is exactly one well-formed pair.
+BRIEF="$BRIEF" "$PY" - "$HOME_CLAUDE/CLAUDE.md" <<'PYEOF' || echo "web-excellence: brief not written, CLAUDE.md left as it was"
+import os, shutil, sys, tempfile
+
+path = sys.argv[1]
+BEGIN, END = b"<!-- web-excellence:cloud:begin -->", b"<!-- web-excellence:cloud:end -->"
+if os.path.islink(path) or (os.path.exists(path) and not os.path.isfile(path)):
+    sys.exit("web-excellence: CLAUDE.md is a link or not a regular file")
+old = b""
+if os.path.exists(path):
+    with open(path, "rb") as fh:
+        old = fh.read()
+lines = old.splitlines(keepends=True)
+marks = [(i, m) for i, line in enumerate(lines) for m in (BEGIN, END) if m in line]
+if marks:
+    whole = [m for _, m in marks] == [BEGIN, END] and all(lines[i].strip() == m for i, m in marks)
+    if not whole:
+        sys.exit("web-excellence: the managed block in CLAUDE.md is damaged")
+    del lines[marks[0][0]:marks[1][0] + 1]
+keep = b"".join(lines)
+if keep and not keep.endswith(b"\n"):
+    keep += b"\n"
+note = b"\n\nSkills are in ~/.claude/skills/<name>/SKILL.md. If one is not listed as a skill, read the file.\n"
+brief = os.environ["BRIEF"].replace("\r", "").encode("utf-8", "surrogateescape")
+new = keep + BEGIN + b"\n" + brief + note + END + b"\n"
+if new == old:
+    sys.exit(0)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), prefix=".CLAUDE.md.")
+try:
+    with os.fdopen(fd, "wb") as fh:
+        fh.write(new)
+        fh.flush()
+        os.fsync(fh.fileno())
+    if os.path.exists(path):
+        shutil.copymode(path, tmp)
+        if hasattr(os, "chown"):
+            st = os.stat(path)
+            os.chown(tmp, st.st_uid, st.st_gid)
+    else:
+        os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+except BaseException:
+    os.unlink(tmp)
+    raise
+print("web-excellence: brief ready in " + path)
+PYEOF
 exit 0
