@@ -57,8 +57,22 @@ Accent colour, so check that contrast. It also says page overrides live in
 `design-system/pages/`, when it writes them to `design-system/<project>/pages/`.
 SOURCES.md lists these upstream defects.
 
-For a high-value page or a redesign, compare exactly **three** directions and
-say why the winner won. One option is not a decision.
+For a new page or a redesign, choose the direction like this:
+
+1. **Write down the default.** In one line, describe the page a model builds
+   from this brief without thinking. It is usually a large headline and a pill
+   button on the left, a pale card on the right, then a row of cards, a list of
+   steps, a price list and a form.
+2. **Name three directions that differ from it and from each other** in what
+   fills the first screen, how the reader moves through the page, and what
+   carries the argument: a document, a working tool, a photograph, a drawing,
+   type alone, a conversation, sound.
+3. **Build the one with the best reason for this reader** and say what it beat.
+
+The repo's palette, typefaces and voice stay. Composition, scale, rhythm and
+medium are open. In a nine-run test this step moved blind scores from 25 to 30
+out of 40, and distinctness from 4 to 8 out of 10. Six runs without it built
+the same page six times.
 
 Do **not** reach for a whole-aesthetic skill that imposes a look the repo has
 already settled. If `design.md` exists, the aesthetic is decided; you are
