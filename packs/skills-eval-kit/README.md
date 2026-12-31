@@ -12,7 +12,7 @@ Node only (tested on Node 22). No dependencies, no network, no model calls, no A
 
 ```bash
 git clone --depth 1 https://github.com/frankxai/claude-skills-library.git
-node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs ~/.claude/skills
+node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs "$HOME/.claude/skills"
 open skills-eval-report.html    # Linux: xdg-open, Windows: start
 ```
 

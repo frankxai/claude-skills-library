@@ -18,9 +18,9 @@ hooks that block "done" until the evidence exists.
 [![Validate](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/validate.yml)
 [![Pack tests](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml/badge.svg)](https://github.com/frankxai/claude-skills-library/actions/workflows/pack-tests.yml)
 
-[**Install**](#install) · [**skills.sh**](https://skills.sh/frankxai/claude-skills-library) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Free Builder Atlas**](https://whop.com/starlight-intelligence/) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
+[**Install**](#install) · [**skills.sh**](https://skills.sh/frankxai/claude-skills-library) · [**Proof**](#the-proof-ladder) · [**Packs**](#packs-skills-that-enforce) · [**Catalog**](docs/CATALOG.md) · [**Check your skills**](#skills-eval-kit-check-your-own-skills) · [**Web hub**](https://www.frankx.ai/skills) · [**Strategy**](docs/STRATEGY.md) · [**Contribute**](CONTRIBUTING.md) · [**FAQ**](#faq)
 
-**[Get the Free AI Builder Atlas & Eval Starter on Whop (€0)](https://whop.com/starlight-intelligence/)** · **[Subscribe to the Waitlist](https://www.frankx.ai/waitlist?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**
+**[Check the Claude skills you already have](#skills-eval-kit-check-your-own-skills)**. Free, no account, and nothing leaves your computer.
 
 </div>
 
@@ -28,27 +28,33 @@ hooks that block "done" until the evidence exists.
 
 ## Skills Eval Kit: check your own skills
 
-Free, offline static checks for any folder of `SKILL.md` files: frontmatter, trigger-description quality and overlap, size, secret patterns and broken references. Node only, no dependencies, no model calls. Scanning the 148 skills below took 0.2 seconds on our run.
+Free, offline static checks for any folder of `SKILL.md` files: frontmatter, trigger-description quality and overlap, size, secret patterns and broken references. Node only, no dependencies, no model calls. Scanning the 151 skills below took 1.4 seconds on a Windows laptop.
 
 ```bash
 git clone --depth 1 https://github.com/frankxai/claude-skills-library.git
-node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs ~/.claude/skills
-open skills-eval-report.html
+node claude-skills-library/packs/skills-eval-kit/bin/skills-eval.mjs "$HOME/.claude/skills"
+open skills-eval-report.html    # Windows: start, Linux: xdg-open
 ```
 
+No skills installed yet? Use `claude-skills-library/free-skills` as the folder and read the report on this library first.
+
 ```text
-skills-eval-kit 0.1.0: 148 skill(s) in free-skills
+skills-eval-kit 0.1.0: 151 skill(s) in free-skills
 CHECK    SEVERITY SKILLS HITS  TITLE
 TRG005   warn     3      4     Description overlaps another skill
 SIZE001  warn     13     13    SKILL.md body over 500 lines
 REF002   warn     8      12    Mentioned bundled file does not exist
 ...
-pass 119 · warn 29 · fail 0 · 0 error(s), 42 warning(s), 93 note(s)
+pass 122 · warn 29 · fail 0 · 0 error(s), 42 warning(s), 97 note(s)
 ```
 
-That is this repo's own `free-skills/`, unedited ([full demo](packs/skills-eval-kit/demo/SUMMARY.md), [HTML report](packs/skills-eval-kit/demo/free-skills/skills-eval-report.html)). It checks how a skill is written, not whether it works; [the kit README](packs/skills-eval-kit/README.md) compares it with `claude plugin eval` and skill-creator.
+That is this repo's own `free-skills/` on 30 December 2026, shortened. An earlier run is kept in full ([demo](packs/skills-eval-kit/demo/SUMMARY.md), [HTML report](packs/skills-eval-kit/demo/free-skills/skills-eval-report.html)). It checks how a skill is written, not whether it works; [the kit README](packs/skills-eval-kit/README.md) compares it with `claude plugin eval` and skill-creator.
 
-Want paid packs that ship with recorded evals? [Join the Starlight waitlist](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=skills-eval-kit).
+Want skill packs that arrive with a passing test record? They will be paid, and none is for sale yet. [Get an email when the first one opens](https://www.frankx.ai/waitlist?source=claude-skills-library&intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=skills-eval-kit). It is the FrankX launch list, so you will hear about other launches too.
+
+<!-- starter-kit:start
+Empty on purpose. The free starter kit goes here once its licence is approved. Do not link it before that.
+starter-kit:end -->
 
 ---
 
@@ -86,7 +92,7 @@ npx skills add frankxai/creator-skills    # creators: video, music, images, bran
 
 Every top-level skill also has its own row on the **[skills.sh listing](https://skills.sh/frankxai/claude-skills-library)**.
 
-> **Free companion front door (Whop):** After running `npx skills add`, grab the free **AI Builder Atlas & Eval Starter** (€0, operated by Starlight Intelligence) on **[whop.com/starlight-intelligence](https://whop.com/starlight-intelligence/)** for the multi-harness starter atlas, eval rubric templates, and release notes.
+> **After installing,** run the [free check](#skills-eval-kit-check-your-own-skills) on your skills folder. It names skills with broken links, vague descriptions or a leaked key.
 
 ```bash
 # 3. Clone and copy only what you want
@@ -136,7 +142,7 @@ The last row is the honest one. Recorded runs in skill folders are the next rung
 
 Open front doors right now:
 
-- [AI Builder Atlas & Eval Starter (free on Whop)](https://whop.com/starlight-intelligence/): €0 Starlight Intelligence front door with the starter builder atlas, eval rubric templates, and release notes.
+- [Skills Eval Kit](packs/skills-eval-kit): check any folder of skills for broken links, vague descriptions and leaked keys. Free, offline, no account.
 - [Operator lab waitlist](https://www.frankx.ai/community?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library#operator-lab): join the operator lab waitlist on the community page.
 - [Starlight playbooks](https://starlightintelligence.ai/playbooks?utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library): inspect multi-skill agent playbooks and adoption paths.
 - [Blueprint request access](https://www.agenticincome.ai/offers/blueprint#request-access): request access to the Blueprint.
@@ -156,9 +162,8 @@ For the skills themselves, see [the skill ranking](docs/SKILL-RANKING-2026-11.md
 > cases, a no-plugin baseline and the recorded output of the first run:
 > [`packs/skills-with-evals`](packs/skills-with-evals). Seven received a verdict; none passed the
 > verdict rule. [The results](packs/skills-with-evals/RESULTS.md) say why, case by case. If you would pay for
-> skills that arrive with a passing record, say which one should be rerun first and what that is worth
-> to you: **[join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**.
-> Two steps, every question skippable. Founding members name the next skill to be evaluated, and the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130) is open to everyone.
+> skills that arrive with a passing record, **[join the launch list](https://www.frankx.ai/waitlist?source=claude-skills-library&intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)**, and say
+> which skill should be rerun first in the [eval priority thread](https://github.com/frankxai/claude-skills-library/discussions/130). The thread is open to everyone.
 
 ---
 
@@ -489,6 +494,6 @@ The character artwork in this README is not covered by the repository license. S
 
 <img src="assets/logo.svg" width="64" alt="Claude Skills Library mark"/>
 
-**[Free AI Builder Atlas (Whop)](https://whop.com/starlight-intelligence/)** · **[skills.sh Listing](https://skills.sh/frankxai/claude-skills-library)** · **[Join the eval-pack list](https://www.frankx.ai/waitlist?intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
+**[Check your skills](#skills-eval-kit-check-your-own-skills)** · **[skills.sh Listing](https://skills.sh/frankxai/claude-skills-library)** · **[Launch list](https://www.frankx.ai/waitlist?source=claude-skills-library&intent=claude-skills-library&utm_source=github&utm_medium=readme&utm_campaign=claude-skills-library)** · **[Web hub](https://www.frankx.ai/skills)** · **[Star the repo](https://github.com/frankxai/claude-skills-library)** · **[Catalog](docs/CATALOG.md)** · **[Issues](https://github.com/frankxai/claude-skills-library/issues)** · **[Discussions](https://github.com/frankxai/claude-skills-library/discussions)**
 
 </div>
