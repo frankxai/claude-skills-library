@@ -16,7 +16,7 @@ It is four things:
    probe that checks it (`gpu-surface`), a recipe per engine (`liquid-logo`,
    `shader-backdrop`, `liquid-glass`, `r3f-scene`), and one material and
    surface map per site (`material-system`).
-3. **Three hooks** that make the sequence the default instead of a suggestion.
+3. **Four hooks** that make the sequence the default instead of a suggestion.
 4. **Three agents** that hold the roles: `worker-web-builder` (the maker),
    `worker-visual-qa` (the judge, on a different model), and
    `worker-web-steward` (dependency and skill upkeep). They are compiled and
@@ -46,6 +46,29 @@ Then add one line to the repo's `CLAUDE.md`:
 > Website / web-design work goes through the `web-release-gate` skill first.
 > See `.claude/skills/web-release-gate/SKILL.md`.
 
+## Cloud sessions in any repo
+
+A cloud session does not read `~/.claude` from your computer. Repo hooks run
+there, but only in repos that carry the pack. To cover every repo an environment
+opens, paste this once into that environment's **Setup script** on
+claude.ai/code:
+
+```bash
+git clone --depth 1 https://github.com/frankxai/claude-skills-library /tmp/csl \
+  && bash /tmp/csl/packs/web-excellence/cloud-setup.sh || true
+```
+
+[`cloud-setup.sh`](cloud-setup.sh) copies the skills and agents into the cloud
+machine's `~/.claude` and writes the propose-the-build brief to
+`~/.claude/CLAUDE.md`. It never overwrites a skill, agent or line that is already
+there, and always exits 0, because a failing setup script stops the session. The
+environment is cached, so an update to this pack can take about two days to
+arrive. The write and Stop hooks still need the pack in the repo.
+
+On your own machine, copy `hooks/web-excellence-propose.py` to
+`~/.starlight/hooks/` and add it as a `SessionStart` hook in
+`~/.claude/settings.json`. Repo copies then stay quiet.
+
 ## What actually enforces it
 
 Skills alone do not enforce anything. Claude Code loads a skill when the task
@@ -64,6 +87,7 @@ The hooks:
 | Hook | Event | What it does |
 |---|---|---|
 | `web-excellence-session.py` | `SessionStart` | Injects the gate contract as `additionalContext`, and names the repo's own `design.md` / `taste.md` / `tailwind.config` as outranking the pack. Records which files were already uncommitted, so the Stop hook can tell this session's shell edits from earlier work. Silent if the pack is not installed. |
+| `web-excellence-propose.py` | `SessionStart` | Asks the session to offer the page, app or tool that would serve the request better than text, to start the private and reversible part at once, and to finish in at most two look-and-fix rounds. Names only skills and agents that are on disk. Silent when a user-level copy or the cloud brief already covers the session. `WEB_PROPOSE=0` to disable. |
 | `web-excellence-gate.py` | `PreToolUse` on `Edit\|Write\|MultiEdit\|NotebookEdit` | Fires the moment a UI file is written — `app/`, `components/`, `styles/`, any `.css` — with the checklist. Skips `api/`, `lib/`, tests, `route.ts`. Never blocks. Once per session (`WEB_GATE_EVERY_EDIT=1` to repeat). |
 | `web-excellence-stop.py` | `Stop` | Closes the loop: if UI files changed (through Edit/Write, or through the shell, committed or not) and the transcript shows no executed audit and complete capture since that change began, blocks the stop **once** with what is missing. Guarded three ways against looping, and re-armed for the next change set. `WEB_GATE_NO_STOP=1` to disable. |
 
