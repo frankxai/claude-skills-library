@@ -23,7 +23,7 @@ const BRANDS = {
   "creator-os-core": "GenCreator",
   "starlight-academy": "Starlight",
   "starlight-department-lab": "Starlight",
-  "claude-skills-library": "Tooling",
+  "agent-skills-library": "Tooling",
 };
 
 const CODEX_DOCS = "https://learn.chatgpt.com/docs/build-skills";

@@ -28,7 +28,7 @@
   "versionConflicts": [],
   "plugins": [
     {
-      "name": "claude-skills-library",
+      "name": "agent-skills-library",
       "brand": "Tooling",
       "description": "The complete library of Agent Skills — AI agents & orchestration, MCP & SDKs, Oracle & cloud, frontend & animation, engineering workflow, content & brand, and creative production. Skills auto-activate when relevant.",
       "source": {
@@ -2556,7 +2556,7 @@
         }
       ],
       "install": {
-        "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install claude-skills-library@claude-skills-library",
+        "claudeCode": "/plugin marketplace add frankxai/claude-skills-library then /plugin install agent-skills-library@claude-skills-library",
         "codex": "Copy any skill folder listed under skills[].path into ~/.agents/skills/ (user) or <repo>/.agents/skills/ (project); Codex discovers SKILL.md folders there.",
         "skillsCli": "npx skills add frankxai/claude-skills-library",
         "note": "codex paths from https://learn.chatgpt.com/docs/build-skills; skillsCli syntax (owner/repo, -a codex|claude-code, -s <skill>) from https://github.com/vercel-labs/skills. Neither was executed against this repo."

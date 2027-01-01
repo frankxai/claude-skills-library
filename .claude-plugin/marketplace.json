@@ -6,9 +6,12 @@
     "name": "FrankX",
     "url": "https://github.com/frankxai"
   },
+  "renames": {
+    "claude-skills-library": "agent-skills-library"
+  },
   "plugins": [
     {
-      "name": "claude-skills-library",
+      "name": "agent-skills-library",
       "description": "The complete library of Agent Skills — AI agents & orchestration, MCP & SDKs, Oracle & cloud, frontend & animation, engineering workflow, content & brand, and creative production. Skills auto-activate when relevant.",
       "source": "./",
       "strict": false,

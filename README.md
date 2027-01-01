@@ -70,11 +70,19 @@ for the command; use that one for what your runtime needs around it.
 ```text
 # 1. Claude Code plugin — auto-updating, skills discovered on their own
 /plugin marketplace add frankxai/claude-skills-library
-/plugin install claude-skills-library@claude-skills-library
+/plugin install agent-skills-library@claude-skills-library
 
 # or only the ten skills that carry eval cases (seven have a recorded verdict)
 /plugin install skills-with-evals@claude-skills-library
 ```
+
+> **Installed this as `claude-skills-library`?** The plugin is now `agent-skills-library`, because Claude Code
+> reserves plugin names that start with `claude-`. The marketplace and this repository keep their names.
+> On Claude Code 2.1.193 or later, run `/plugin marketplace update claude-skills-library` and start a new
+> session; your install moves to the new name. On an older version, run
+> `/plugin install agent-skills-library@claude-skills-library`, then
+> `/plugin uninstall claude-skills-library@claude-skills-library`. Skills you call by full name change
+> prefix, for example `/agent-skills-library:mcp-architecture`.
 
 ```bash
 # 2. skills.sh — the top-level skills, individual skills, or a curated lane
