@@ -4,16 +4,30 @@ description: "Orchestrates primary-source editorial reference research, sub-bran
 license: MIT
 metadata:
   family: flagship-playbook
-  version: "1.0.0"
-  updated: "2026-12-14"
+  version: "1.1.0"
+  updated: "2026-12-26"
   author: "FrankX / Starlight Intelligence"
 ---
 
 # Editorial Intelligence
 
-Turn raw drafts, docs, and brand messaging into grounded, distinctly human writing anchored in real industry benchmarks, protected factual claims, and zero synthetic LLM phrasing.
+Turn raw drafts, docs, and brand messaging into grounded, distinctly human writing anchored in real industry benchmarks, explicit AI discovery language, protected factual claims, and zero synthetic LLM phrasing.
 
-Coordinates `editorial-reference-research`, `brand-voice-calibration`, `community-writing`, and `independent-editorial-curriculum-review`.
+Coordinates `editorial-reference-research`, `brand-voice-calibration`, `community-writing`, `humanizer`, and `independent-editorial-curriculum-review`.
+
+## Added Executable Assets (v1.1.0)
+- **Templates (`templates/`):**
+  - `positioning-and-offer-canvas.template.md` (Dunford 5-step + Moesta 4 Forces + BCM claim states)
+  - `sourced-page-sheet.template.md` (`Result -> Method -> Technology -> Evidence -> Limits -> One Action`)
+  - `spoken-narrative-and-manifesto.template.md` (Belief-level rhetoric + breath-unit prosody)
+  - `facilitator-capability-lab.template.md` (Two-Room Rule + Cognitive Apprenticeship + L1-L4 outcomes)
+- **Deterministic CLI:** `node scripts/evaluate-brand-language.mjs (--input <existing-file> | --text <string>) --brand <id> --level <offer|category|belief|mechanism> [--json]` (explicit-AI first-35-word gate, syntax/slop rules, cross-brand boundary leaks, breath-unit prosody, unanchored numeric claims).
+- **Fixtures & Tests:** `evals/visionaries-fixtures.json` (28 cases) + `test/evaluate-brand-language.test.mjs`.
+- **Workflow:** `workflows/visionaries-editorial-pipeline.md` (dual-order blind cross-vendor evaluation with identical fact sheets).
+
+## Explicit AI & Cultural Identity Rule
+- **Offer and Category copy** (except non-AI hospitality brand `rova`) MUST name AI, agents, models, or the AI artifact explicitly inside the first 35 words.
+- **Belief and cultural copy** may use broader **Intelligence** or **Visionaries** framing only when paired immediately with a concrete artifact, capability, or civic/scientific problem. Never substitute `"visionaries"` for buyer ICP segmentation or checkout copy.
 
 ## Activation Conditions
 - Auditing and rewriting AI-sounding product copy, documentation, release posts, essays, or academy guides.
