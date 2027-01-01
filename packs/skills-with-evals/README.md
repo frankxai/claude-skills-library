@@ -1,6 +1,8 @@
 # Skills with evals
 
-Ten agent-architecture skills from this library. Each one ships with three eval cases (two that should trigger it and are graded on the answer, one that should not trigger it), a baseline arm that runs the same prompts with no plugin loaded, and the recorded output of the first run.
+Ten agent-architecture skills from this library. Each ships at least three eval cases: two outcome cases that should trigger it and are graded on the answer, and a no-trigger case that must not fire. There are 38 cases in all; eight more were added on 2026-11-13 and 2026-11-28 and have never been run. Each skill also has a baseline arm that runs the same prompts with no plugin loaded, and the recorded output of the first run in `results/2026-10-06/`.
+
+Every skill file in `skills/` changed after that run: #117 (2026-11-13) repaired model-routing and feynman-thinking, and #143 (2026-12-04) synced the other eight copies to the free-skills versions, including ai-architect-review's frontmatter move. The table below is the record of the 2026-10-06 copies (`results/2026-10-06/skill-revisions.json`, snapshot commit `9cd1704`); it is history, not a verdict on the files you install today. No rerun has happened.
 
 The record is the point. On 2026-10-06 seven of the ten skills reached a verdict before the run hit its cost ceiling, and none passed the verdict rule. Read [RESULTS.md](RESULTS.md) before you trust any skill here, including these.
 
@@ -12,6 +14,10 @@ The record is the point. On 2026-10-06 seven of the ten skills reached a verdict
 ```
 
 That loads the ten skills. The eval cases, the raw results and the summary script come with the plugin directory, so you can rerun them or point them at your own skill.
+
+## The gift
+
+One skill with its eval cases and its recorded failures is packaged on its own for the waitlist: [`gift/ai-architect-review/`](gift/ai-architect-review/) with [`gift/README.md`](gift/README.md). The recorded result is rendered by `scripts/gift-result.mjs` from the same `aggregate-result.json` as the table below.
 
 ## What the first run showed
 
