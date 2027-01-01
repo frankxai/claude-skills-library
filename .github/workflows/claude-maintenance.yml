@@ -1,0 +1,57 @@
+name: Claude maintenance
+
+# Weekly routine: repair what is red, keep docs true, answer open bug reports.
+# Opens draft pull requests only. It never merges, deploys or touches secrets.
+# Off by default: the weekly run needs the repository variable CLAUDE_MAINTENANCE_ENABLED set to 'true'
+# and the CLAUDE_CODE_OAUTH_TOKEN secret. Turning either on is the maintainer's step.
+on:
+  schedule:
+    - cron: '59 4 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: claude-maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    if: github.event_name == 'workflow_dispatch' || vars.CLAUDE_MAINTENANCE_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HAS_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+
+      - name: Run maintenance
+        if: env.HAS_TOKEN == 'true'
+        uses: anthropics/claude-code-action@d535f5172dec02b204866b393d6b20b9b2aaf98d # v1.0.266
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+
+            Run the weekly maintenance for this repository. Read AGENTS.md, CLAUDE.md and the product, design and security standards first.
+            Work on one branch per task, named claude/maintenance-<topic>, and open each as a DRAFT pull request.
+            Never merge, never deploy, never change secrets, never edit workflows, hooks or settings. Never edit vercel.json, packs that enforce policy, or generated bands in AGENTS.md.
+
+            1. Tests. Run the commands in .claude/skills/verify. For every failure, find the cause, fix it with the smallest change and show the failing command passing. If a failure needs a decision, open an issue instead.
+            2. Docs. Compare README.md, AGENTS.md, CLAUDE.md and the standards pages with the code. Fix statements that are no longer true.
+            3. Targets. Measure each row of the Targets table in docs/standards/PRODUCT.md. Open one issue per missed target, with the number you measured.
+            4. Bug reports. For each open issue labeled bug or feedback, reproduce it, write the failing test first, then the fix. Skip any issue that needs a product decision and say why in a comment.
+            5. Missing context. If a past run or issue shows Claude lacked context, propose one line for CLAUDE.md in a single docs pull request.
+
+            Finish with one summary comment on a tracking issue titled "Claude maintenance" (create it if absent): what you fixed, what you opened, what you skipped and why.
+          claude_args: |
+            --max-turns 60
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh pr create:*),Bash(gh pr list:*),Bash(gh issue:*),Bash(python3:*),Bash(node:*)"

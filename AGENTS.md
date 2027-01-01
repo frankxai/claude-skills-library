@@ -134,12 +134,18 @@ Summarize changed files, validation run, risks, and any follow-up needed.
 
 ## Design Taste Kernel
 
-For any site, app, landing page, dashboard, visual identity, brand, motion, media, social, or frontend task, apply the shared Design Taste Kernel before handoff:
+For any site, app, landing page, dashboard, visual identity, brand, motion, media, social, or frontend task, apply the shared Design Taste Kernel before handoff. On this machine the files sit under `~/starlight/repos/`; elsewhere, use the public kernel in [starlight-design-intelligence](https://github.com/Starlight-Intelligence/starlight-design-intelligence):
 
-- C:\Users\frank\starlight\repos\DESIGN_TASTE.md
-- C:\Users\frank\starlight\repos\WEB_EXPERIENCE_STANDARD.md
-- C:\Users\frank\starlight\repos\MOTION_TASTE_RUBRIC.md
-- C:\Users\frank\starlight\repos\MULTI_AGENT_DESIGN_COUNCIL.md
-- C:\Users\frank\starlight\repos\VISUAL_QA_GATE.md
+- `DESIGN_TASTE.md`
+- `WEB_EXPERIENCE_STANDARD.md`
+- `MOTION_TASTE_RUBRIC.md`
+- `MULTI_AGENT_DESIGN_COUNCIL.md`
+- `VISUAL_QA_GATE.md`
 
 When motion, scroll, generated media, GIF/video, or premium polish matters, route through the Motion Design Studio plugin/skills and verify the result visually.
+
+## Review policy
+
+- The maker is never the checker. A pull request written by Claude is reviewed at its exact head SHA by a different provider, Codex by default (`@codex review`), before anyone merges it.
+- A Claude review of Claude's own work is useful feedback. It never counts as the independent review.
+- Changes to money, auth, permissions, migrations, secrets or workflows wait for the maintainer.
