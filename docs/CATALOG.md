@@ -1,5 +1,5 @@
 # 📚 Skills Catalog
-The complete index of all **151 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
+The complete index of all **153 skills** in this library. Every skill ships as a self-contained `SKILL.md` with spec-compliant frontmatter (`name`, `description`) and works across Claude Code, Claude.ai, and other agentic runtimes (see [`runtimes/`](../runtimes/)).
 
 > This file is generated. After adding or renaming a skill, run `python3 scripts/generate_catalog.py` to regenerate it, then `python3 scripts/validate_skills.py` to verify compliance.
 
@@ -184,7 +184,7 @@ _1 skill_
 | [`contribute-catalog`](../free-skills/contribute-catalog/SKILL.md) | Author a new HyperFrames registry block (caption style, VFX block, transition, lower third) or component (text effect, overlay, snippet) and ship it as an upstream PR to the hyp... |
 
 ## Other
-_31 skills_
+_33 skills_
 
 | Skill | Description |
 |---|---|
@@ -203,6 +203,7 @@ _31 skills_
 | [`editorial-intelligence`](../free-skills/editorial-intelligence/SKILL.md) | Orchestrates primary-source editorial reference research, sub-brand voice calibration, multi-mode copy editing, AI-slop elimination, and blind independent editorial review. Use... |
 | [`editorial-reference-research`](../free-skills/editorial-reference-research/SKILL.md) | Builds a primary-source editorial and educational reference library before authoring courses, documentation, or community posts. Use when grounding voice calibration, curriculum... |
 | [`educational-visual-direction`](../free-skills/educational-visual-direction/SKILL.md) | Designs teaching diagrams, terminal proof visuals, illustrations, and rendered layout audits that clarify technical mechanics and creative taste. Use when creating SVG architect... |
+| [`fde-multi-cloud-architecture`](../free-skills/fde-multi-cloud-architecture/SKILL.md) | Use when a forward-deployed engineer must place an AI workload across Cloudflare, Vercel, Google Cloud, AWS, Azure or local infrastructure. Compare data boundaries, cost per acc... |
 | [`feynman-thinking`](../free-skills/feynman-thinking/SKILL.md) | Explains a software architecture, algorithm, or control flow in plain language, using a mental model (inputs, transformation, outputs), a text or ASCII flow diagram, and Socrati... |
 | [`independent-editorial-curriculum-review`](../free-skills/independent-editorial-curriculum-review/SKILL.md) | Executes unbiased editorial, pedagogical, technical, and visual audits from a separate reviewer context, outputting separated audit findings and clean revised deliverables plus... |
 | [`learning-creative-director`](../free-skills/learning-creative-director/SKILL.md) | Directs visual pedagogy, explanatory diagrams, studio photography/illustration briefs, interactive motion restraint, and browser screenshot QA across educational experiences. Us... |
@@ -216,6 +217,7 @@ _31 skills_
 | [`research-to-signal-dispatch`](../free-skills/research-to-signal-dispatch/SKILL.md) | Turns primary model releases, engineering papers, open-source commits, or live benchmarks into concise, date-stamped, practitioner-tested Signals and Field Notes dispatches. Use... |
 | [`socratic-learner-coach`](../free-skills/socratic-learner-coach/SKILL.md) | Provides an isolated student-facing coaching mode that guides learners through coding, system, and creative labs using parallel examples and diagnostic hints without dumping ful... |
 | [`sovereign-second-brain-pipeline`](../free-skills/sovereign-second-brain-pipeline/SKILL.md) | Design and operate a local-first second brain in four layers, a human Markdown vault, a local-core agent memory MCP, a SQLite provenance recall ledger, and a staged multi-brain... |
+| [`stellar-context-engineering`](../free-skills/stellar-context-engineering/SKILL.md) | Use when building a bounded memory packet for a coding agent, diagnosing stale retrieval, or projecting the same evidence into multiple harnesses. Applies STELLAR privacy, expir... |
 | [`technical-lesson-production`](../free-skills/technical-lesson-production/SKILL.md) | Authors complete practitioner technical lessons with paired prose, runnable starter/solution workspaces, deterministic tests, misconception-driven formative checks, and honest c... |
 | [`todo-discipline`](../free-skills/todo-discipline/SKILL.md) | Use when starting any complex task (3+ steps) or before declaring work complete. Enforces todo/task state to match reality — merge updates + read verification. Prevents false co... |
 | [`vercel-ui-sdk-agent-bridge`](../free-skills/vercel-ui-sdk-agent-bridge/SKILL.md) | Deconstruct client UI into headless primitive behavior machines and expose an @ui-sdk/core-compatible createAgent({ state, snapshot, act, query, allow }) runtime bridge so agent... |

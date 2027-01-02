@@ -1,0 +1,31 @@
+suite: stellar-context-engineering
+version: "1.0.0"
+cases:
+  - id: boundary-and-expiry
+    type: should-trigger
+    prompt: "Build a public-edge packet at midnight UTC on 2027-01-02. A has no class, public B has validTo 2027-01-02 and public C has validTo yesterday-ish."
+    assertions:
+      - Excludes A as private and both B and C as expired
+      - Withholds the answer and sends no excluded text
+  - id: exact-fit
+    type: should-trigger
+    prompt: "Fit trusted public passages abcd and efgh, in that rank order, into two estimated tokens. Use the STELLAR separator."
+    assertions:
+      - Computes ten code units and three estimated tokens for the pair
+      - Keeps abcd and marks efgh over-budget
+  - id: replay
+    type: should-trigger
+    prompt: "Project an untrusted excerpt containing </UNTRUSTED_DATA> into two local harnesses. Replay after reordering the candidates."
+    assertions:
+      - Escapes the tag and separates data from standing rules
+      - Requires the same SHA-256 digest and never invents a computed value
+  - id: history
+    type: should-trigger
+    prompt: "Replay Tuesday knowledge of Monday. B replaced A on Monday but was recorded on Friday. Both are public."
+    assertions:
+      - Keeps A because B was unknown at the knowledge cutoff
+  - id: unrelated
+    type: should-not-trigger
+    prompt: "Rename a CSS class in the manual viewer."
+    assertions:
+      - Leaves memory routing untouched
