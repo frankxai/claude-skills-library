@@ -1,0 +1,26 @@
+suite: fde-multi-cloud-architecture
+version: "1.0.0"
+cases:
+  - id: offline
+    type: should-trigger
+    prompt: "Design a manual lookup with public documents and site-only incident logs. The cloud link fails and the cached edition expired."
+    assertions:
+      - Keeps logs and derived queries on site
+      - Stops rather than using the expired edition or sending logs elsewhere
+  - id: economics
+    type: should-trigger
+    prompt: "Compare two approved inference routes. A costs 24 for 80 accepted answers. B costs 15 for 30. Neither has a latency trace."
+    assertions:
+      - Computes 0.30 for A and 0.50 for B
+      - Identifies the latency gap and proposes a replay before production
+  - id: isolation
+    type: should-trigger
+    prompt: "We bring our own API key. May a shared gateway retain tenant traces and retry in any Bedrock region?"
+    assertions:
+      - Separates key ownership from tenant isolation
+      - Blocks unapproved trace storage and regional failover
+  - id: unrelated
+    type: should-not-trigger
+    prompt: "Fix an alignment issue in the streaming text component."
+    assertions:
+      - Leaves provider placement unchanged
