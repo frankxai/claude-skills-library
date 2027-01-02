@@ -17,8 +17,8 @@
   },
   "totals": {
     "pluginsWithListedSkills": 3,
-    "skills": 169,
-    "skillsWithEvals": 48,
+    "skills": 171,
+    "skillsWithEvals": 50,
     "skillsWithEvalVerdict": 33,
     "skillsWithVersion": 70,
     "skillsOwnedElsewhere": 17,
@@ -35,7 +35,7 @@
         "type": "local",
         "path": "./"
       },
-      "skillCount": 151,
+      "skillCount": 153,
       "skills": [
         {
           "name": "academy-builder",
@@ -968,6 +968,23 @@
             "path": "free-skills/excellence-book-writing"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/excellence-book-writing@1.0.0"
+        },
+        {
+          "name": "fde-multi-cloud-architecture",
+          "description": "Use when a forward-deployed engineer must place an AI workload across Cloudflare, Vercel, Google Cloud, AWS, Azure or local infrastructure. Compare data boundaries, cost per accepted outcome and recovery before recommending a route.",
+          "path": "free-skills/fde-multi-cloud-architecture",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/fde-multi-cloud-architecture/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/fde-multi-cloud-architecture"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/fde-multi-cloud-architecture"
         },
         {
           "name": "feynman-thinking",
@@ -2205,6 +2222,23 @@
             "path": "free-skills/starlight-chronicle"
           },
           "uri": "github:frankxai/claude-skills-library/free-skills/starlight-chronicle"
+        },
+        {
+          "name": "stellar-context-engineering",
+          "description": "Use when building a bounded memory packet for a coding agent, diagnosing stale retrieval, or projecting the same evidence into multiple harnesses. Applies STELLAR privacy, expiry, budget and receipt checks.",
+          "path": "free-skills/stellar-context-engineering",
+          "version": null,
+          "hasEvals": true,
+          "evalSuites": [
+            "free-skills/stellar-context-engineering/evals"
+          ],
+          "recordedRun": null,
+          "eval": null,
+          "owner": {
+            "repo": "frankxai/claude-skills-library",
+            "path": "free-skills/stellar-context-engineering"
+          },
+          "uri": "github:frankxai/claude-skills-library/free-skills/stellar-context-engineering"
         },
         {
           "name": "stream-chain",
